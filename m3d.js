@@ -57,7 +57,7 @@
     all: { lng: 130.64, lat: 33.74, dist: 62, pol: 0.98, az: -0.3 },
     kita: { lng: 130.84, lat: 33.86, dist: 30, pol: 0.98, az: -0.5 },
     chiku: { lng: 130.70, lat: 33.72, dist: 24, pol: 0.98, az: -0.2 },
-    iri: { lng: 130.74, lat: 33.80, dist: 30, pol: 0.98, az: -0.3 },
+    iri: { lng: 130.60, lat: 33.66, dist: 50, pol: 0.95, az: -0.05 },   // 12/7 平川さん：全体は北九州から福岡まで入るように
     fuku: { lng: 130.42, lat: 33.61, dist: 30, pol: 0.98, az: 0.28 },
   };
 
