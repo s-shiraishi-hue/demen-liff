@@ -257,7 +257,7 @@
   .hero.map.is-3d{height:calc(37vh - 30px);min-height:200px;max-height:340px}   /* 帯が30高くなった分、地図を30低くして下のアイコンの位置は今のまま */
   /* 12/8 平川さん「アイコンが入らなくなった」：けさ（帯＝時計の高さだけ）より帯が約75高い → 名前の下の余白を8に詰め、地図をその分(約70)低くしてアイコンの位置をけさと同じに */
   .capband{padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:8px}   /* 平川さん「両方を少しずつ」：帯は上を8詰める（ぼかしに少し近づく） */
-  .hero.map.is-3d{height:calc(37vh - 60px);min-height:170px;max-height:310px}
+  .hero.map.is-3d{height:calc(37vh - 110px);min-height:150px;max-height:260px}   /* 12/8 平川さん「スクロールしないで1画面に・地図をもう少し上げて」→ さらに50低く（iPhone の上下の余白込みで OTHER まで入る） */
   .capband .m3-title{position:static;display:flex;align-items:center;gap:10px}
   .capband .m3-title::before{width:2px;height:16px;margin:0}
   .capband .m3-title b{font-size:19px;color:rgba(255,255,255,.92);text-shadow:none;mix-blend-mode:normal}
@@ -789,7 +789,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261208-8";
+var BUILD_ID = "20261208-9";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
