@@ -233,9 +233,9 @@
   .h-pin.is-other .h-pin-name{bottom:calc(var(--h) + 9px);padding:0 4px;border-left-width:2px;font-size:9.5px;line-height:1.45;background:rgba(8,14,38,.55);color:#dfe7ff}   /* 11/26 今日以外の現場は小さく名前 */
   .m3-title{position:absolute;z-index:5;left:18px;top:52px;pointer-events:none;color:#fff}
   .m3-title::before{content:"";display:block;width:20px;height:2px;margin-bottom:7px;border-radius:2px;background:rgba(255,212,61,.75);box-shadow:0 0 10px rgba(255,212,61,.45)}
-  .m3-title b{display:block;font:500 15px/1 'Cormorant Garamond',serif;letter-spacing:.4em;color:rgba(255,255,255,.88);text-shadow:0 0 18px rgba(255,255,255,.25),0 1px 4px rgba(5,12,40,.8)}
-  .m3-title small{display:block;margin-top:5px;font:500 8px/1 'Noto Sans JP',sans-serif;letter-spacing:.34em;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(5,12,40,.8)}
-  .m3-title span{display:block;margin-top:6px;font:500 10px/1 'Noto Sans JP',sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(5,12,40,.8)}
+  .m3-title b{display:block;font:500 20px/1 'Cormorant Garamond',serif;letter-spacing:.4em;color:rgba(255,255,255,.88);text-shadow:0 0 18px rgba(255,255,255,.25),0 1px 4px rgba(5,12,40,.8)}
+  .m3-title small{display:block;margin-top:6px;font:500 10.5px/1 'Noto Sans JP',sans-serif;letter-spacing:.34em;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(5,12,40,.8)}
+  .m3-title span{display:block;margin-top:7px;font:500 12.5px/1 'Noto Sans JP',sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(5,12,40,.8)}
   .m3-credit{position:absolute;right:10px;bottom:3px;z-index:5;font:500 8.5px/1 "Noto Sans JP",sans-serif;color:rgba(255,255,255,.55);pointer-events:none}
   /* 12/7 今日の現場（PCと同じ考え）：正方形を左から並べ、多いときは横に流す。背景はその現場の航空写真 */
   .today{padding:0 0 10px;border-bottom:1px solid rgba(17,17,17,.12)}
@@ -740,7 +740,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-16";
+var BUILD_ID = "20261207-17";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = (d.getUTCMonth() + 1) + "月" + d.getUTCDate() + "日（" + "日月火水木金土"[d.getUTCDay()] + "）"; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
