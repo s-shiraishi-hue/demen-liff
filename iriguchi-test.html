@@ -231,10 +231,11 @@
   .h-pin-name{position:absolute;bottom:calc(var(--h) + 13px);left:0;transform:translateX(-50%);padding:1px 6px;border-left:3px solid var(--co,#9cc3ff);border-radius:3px;background:rgba(8,14,38,.66);color:#e6ecff;font:500 10px/1.5 "Noto Sans JP",sans-serif;white-space:nowrap}
   .h-pin.no-name .h-pin-name{display:none}   /* 重なる名前だけ隠す */
   .h-pin.is-other .h-pin-name{bottom:calc(var(--h) + 9px);padding:0 4px;border-left-width:2px;font-size:9.5px;line-height:1.45;background:rgba(8,14,38,.55);color:#dfe7ff}   /* 11/26 今日以外の現場は小さく名前 */
-  .m3-title{position:absolute;right:10px;bottom:12px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#fff;text-shadow:0 1px 4px rgba(5,12,40,.9);pointer-events:none;font-family:"Noto Sans JP",sans-serif}
-  .m3-title b{font:800 13px/1 "Inter",sans-serif;letter-spacing:.14em}
-  .m3-title small{font:700 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.06em}
-  .m3-title span{font-size:11px;font-weight:500;opacity:.9}
+  .m3-title{position:absolute;z-index:5;left:18px;top:52px;pointer-events:none;color:#fff}
+  .m3-title::before{content:"";display:block;width:20px;height:2px;margin-bottom:7px;border-radius:2px;background:rgba(255,212,61,.75);box-shadow:0 0 10px rgba(255,212,61,.45)}
+  .m3-title b{display:block;font:500 15px/1 'Cormorant Garamond',serif;letter-spacing:.4em;color:rgba(255,255,255,.88);text-shadow:0 0 18px rgba(255,255,255,.25),0 1px 4px rgba(5,12,40,.8)}
+  .m3-title small{display:block;margin-top:5px;font:500 8px/1 'Noto Sans JP',sans-serif;letter-spacing:.34em;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(5,12,40,.8)}
+  .m3-title span{display:block;margin-top:6px;font:500 10px/1 'Noto Sans JP',sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(5,12,40,.8)}
   .m3-credit{position:absolute;right:10px;bottom:3px;z-index:5;font:500 8.5px/1 "Noto Sans JP",sans-serif;color:rgba(255,255,255,.55);pointer-events:none}
   /* 12/7 今日の現場（PCと同じ考え）：正方形を左から並べ、多いときは横に流す。背景はその現場の航空写真 */
   .today{padding:0 0 10px;border-bottom:1px solid rgba(17,17,17,.12)}
@@ -308,7 +309,7 @@
   <div id="tiles" aria-hidden="true"></div>
   <div id="labels" aria-hidden="true"></div>
   <div id="pins"></div>
-  <div class="m3-title"><b>SHIRAISHI <small>業務管理</small></b><span id="m3date"></span></div>   <!-- 12/7 平川さん：名前と日付を、ぼやけない地図の下の右に -->
+  <div class="m3-title"><b>SHIRAISHI</b><small>業務管理</small><span id="m3date"></span></div>   <!-- 12/7 平川さん：前の字体のまま左上に。上の時計の帯のぼかし(約45px)より下に置く -->
   <!-- 12/7 出典「国土地理院」は平川さん：最後に出す（それまで外す）。戻すときは <span class="m3-credit">国土地理院</span> -->
 </header>   <!-- 11/26 出典「国土地理院」の文字はいったん外す（白石さん：後で入れる） -->
 
@@ -739,7 +740,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-15";
+var BUILD_ID = "20261207-16";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = (d.getUTCMonth() + 1) + "月" + d.getUTCDate() + "日（" + "日月火水木金土"[d.getUTCDay()] + "）"; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
