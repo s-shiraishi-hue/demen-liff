@@ -41,6 +41,9 @@
   body{font-family:"Inter","Noto Sans JP","Hiragino Sans",sans-serif;font-feature-settings:"palt";-webkit-font-smoothing:antialiased;color:var(--ink);
     background:radial-gradient(80% 40% at 0% 22%,var(--wg1),transparent 70%),radial-gradient(70% 40% at 100% 40%,var(--wg2),transparent 70%),var(--bg);min-height:100vh}
   a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  /* 12/7 平川さん「まだ白い」：iPhone の Safari は上の時計の帯をページの地の色（body）でぼかして塗る。地を紺にして、白いのはアイコンの部分（main）だけにする */
+  body{background:#070F2E!important}
+  main{background:radial-gradient(80% 40% at 0% 22%,var(--wg1),transparent 70%),radial-gradient(70% 40% at 100% 40%,var(--wg2),transparent 70%),var(--bg);min-height:calc(100vh - 37vh - 40px);box-sizing:border-box}
   .wrap{max-width:520px;margin:0 auto}
 
   /* 上の帯：紺のグラデーション＋屋根の波板のような細い縦線＋右下の光 */
@@ -646,7 +649,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-3";
+var BUILD_ID = "20261207-4";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
