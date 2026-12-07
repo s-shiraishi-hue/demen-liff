@@ -242,6 +242,12 @@
   .m3-title::before{content:"";display:block;width:20px;height:2px;margin-bottom:7px;border-radius:2px;background:rgba(255,212,61,.75);box-shadow:0 0 10px rgba(255,212,61,.45)}
   .m3-title b{display:block;font:500 20px/1 'Cormorant Garamond',serif;letter-spacing:.4em;color:rgba(255,255,255,.62);text-shadow:0 0 18px rgba(255,255,255,.25);mix-blend-mode:screen}   /* 12/7 平川さん「透けていい」：前と同じ透け方 */
   .m3-title span{display:block;margin-top:8px;font:500 14px/1 'Cormorant Garamond',serif;letter-spacing:.28em;color:rgba(255,255,255,.62);text-shadow:0 0 18px rgba(255,255,255,.25);mix-blend-mode:screen}   /* 12/7 日付も SHIRAISHI と同じ字体・透け方 */
+  /* 12/8 平川さん「ほかの（アプリ）はうまく上にタイトルを入れている」：名前を地図の上からはずし、時計の下の紺の帯の中に1行で。地図はこの帯の下から */
+  .capband{padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 12px}
+  .capband .m3-title{position:static;display:flex;align-items:center;gap:10px}
+  .capband .m3-title::before{width:2px;height:16px;margin:0}
+  .capband .m3-title b{font-size:19px;color:rgba(255,255,255,.92);text-shadow:none;mix-blend-mode:normal}
+  .capband .m3-title span{margin-top:0;font-size:12.5px;letter-spacing:.2em;color:rgba(255,255,255,.62);text-shadow:none;mix-blend-mode:normal}
   .m3-credit{position:absolute;right:10px;bottom:3px;z-index:5;font:500 8.5px/1 "Noto Sans JP",sans-serif;color:rgba(255,255,255,.55);pointer-events:none}
   /* 12/7 今日の現場（PCと同じ考え）：正方形を左から並べ、多いときは横に流す。背景はその現場の航空写真 */
   .today{padding:0 0 10px;border-bottom:1px solid rgba(17,17,17,.12)}
@@ -308,14 +314,14 @@
 <div class="topcap" aria-hidden="true"></div>   <!-- 11/26 夜 上の時計の帯を紺で固定（iOS が上の帯の色をこれで決める） -->
 <div class="bar" id="bar">業務管理</div>
 <div class="m3-card" id="m3card" hidden role="dialog" aria-live="polite"></div>
-<div class="capband" aria-hidden="true"></div>   <!-- 12/7 平川さん：上の時計の帯が地図で灰色に曇る → 紺でべったり塗った帯にして、名前はその中へ -->
+<div class="capband" aria-hidden="true"><div class="m3-title"><b>SHIRAISHI</b><span id="m3date"></span></div></div>   <!-- 12/8 名前と日付はこの帯の中（地図の上からは外した） -->   <!-- 12/7 平川さん：上の時計の帯が地図で灰色に曇る → 紺でべったり塗った帯にして、名前はその中へ -->
 <header class="hero map" id="map">
   <div class="m3-stage" id="m3stage" hidden><div class="m3-plane" id="m3plane"></div></div>
   <div class="m3-views" id="m3views" hidden role="group" aria-label="地図の見る場所"><button type="button" data-view="iri" class="on">全体</button><button type="button" data-view="kita">北九州</button><button type="button" data-view="fuku">福岡</button><button type="button" data-view="kyushu">九州</button></div>   <!-- 12/7 平川さん：回るボタンは要らない（回る動きはそのまま）、九州を足す、左に寄せる -->
   <div id="tiles" aria-hidden="true"></div>
   <div id="labels" aria-hidden="true"></div>
   <div id="pins"></div>
-  <div class="m3-title"><b>SHIRAISHI</b><span id="m3date"></span></div>   <!-- 12/7 平川さん：前の字体のまま左上に。上の時計の帯のぼかし(約45px)より下に置く -->
+  <!-- 12/8 名前と日付は上の紺の帯(.capband)へ移した。前は地図の左上（top:52px・透け） -->
   <!-- 12/7 出典「国土地理院」は平川さん：最後に出す（それまで外す）。戻すときは <span class="m3-credit">国土地理院</span> -->
 </header>   <!-- 11/26 出典「国土地理院」の文字はいったん外す（白石さん：後で入れる） -->
 
@@ -765,7 +771,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261208-2";
+var BUILD_ID = "20261208-3";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
