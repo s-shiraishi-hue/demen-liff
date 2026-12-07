@@ -245,7 +245,7 @@
   .td-card{position:relative;flex:none;width:96px;height:96px;border:0;padding:0;border-radius:12px;overflow:hidden;scroll-snap-align:start;background:#16204a no-repeat;color:#fff;text-align:left;cursor:pointer;font-family:"Noto Sans JP",sans-serif;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
   .td-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,15,46,.15) 0%,rgba(7,15,46,.25) 40%,rgba(7,15,46,.82) 100%)}
   .td-card>*{position:absolute;z-index:1}
-  .td-card .ln{left:6px;top:6px;padding:2px 5px;border-radius:5px;background:#06C755;font:700 8.5px/1.2 "Inter",sans-serif;letter-spacing:.02em}
+  .td-card .ln{left:6px;top:6px;padding:2px 5px;border-radius:5px;background:var(--co,#5AA9FF);color:#0b1640;font:700 8.5px/1.2 "Noto Sans JP",sans-serif;letter-spacing:.04em}
   .td-card .n{right:6px;top:6px;padding:2px 6px;border-radius:999px;background:rgba(7,15,46,.72);font:700 10px/1.3 "Inter",sans-serif}
   .td-card .n i{font-style:normal;font:500 8.5px "Noto Sans JP",sans-serif;margin-left:1px}
   .td-card b{left:7px;right:6px;bottom:22px;font-size:11.5px;line-height:1.25;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -451,7 +451,7 @@ function renderToday(){
   var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
   var hhmm = function(t){ var d = new Date(t + 9 * 3600000); return d.getUTCHours() + ':' + ('0' + d.getUTCMinutes()).slice(-2); };
   // LINE の会話が新しい現場から先に。会話が無い現場は人数の多い順
-  list = list.slice().sort(function(a, b){ return (LN_LAST[b.name] || 0) - (LN_LAST[a.name] || 0) || (b.n || 0) - (a.n || 0); });
+  list = list.slice().sort(function(a, b){ return (b.n || 0) - (a.n || 0); });   // 人数の多い順
   var total = list.reduce(function(k, p){ return k + (p.n || 0); }, 0);
   document.getElementById('tdHead').textContent = '今日の現場 ' + list.length + 'か所・' + total + '人';
   row.innerHTML = list.map(function(p){
@@ -464,7 +464,7 @@ function renderToday(){
     var mem = (p.mem || []).map(function(m){ return String(m).replace(/[（(].*$/, '').trim(); }).filter(Boolean);
     var chips = mem.slice(0, 4).map(function(m){ return '<span>' + esc(m.charAt(0)) + '</span>'; }).join('') + (mem.length > 4 ? '<em>+' + (mem.length - 4) + '</em>' : '');
     return '<button type="button" class="td-card co-' + (p.own || 'sh') + '" data-site="' + esc(p.name) + '" style="' + bg + '"><i class="bar"></i>'
-      + (LN_LAST[p.name] ? '<span class="ln">LINE ' + hhmm(LN_LAST[p.name]) + '</span>' : '')
+      + '<span class="ln">' + ({ sh: '白石工業', nk: '中嶋板金', ym: '山下板金' }[p.own || 'sh'] || '') + '</span>'   // 12/7 平川さん：LINEの時刻は要らない、会社名に
       + '<span class="n">' + (p.n || 0) + '<i>人</i></span><b>' + esc(p.name) + '</b><span class="mem">' + chips + '</span></button>';
   }).join('');
   box.hidden = false;
@@ -739,7 +739,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-19";
+var BUILD_ID = "20261207-20";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
