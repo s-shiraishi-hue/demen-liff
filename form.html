@@ -22,11 +22,8 @@
   #fail button{flex:1;padding:13px;border-radius:12px;font-size:15px;border:1px solid #d6d3cc;background:#fff}
   #fail button.go{background:#1a1a18;color:#fff;border:none}
   #wait{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:4;padding:0 20px 170px;box-sizing:border-box}
-  #wait svg{width:170px;max-width:100%;height:auto}
-  #wait .g{display:grid;grid-template-columns:repeat(16,1fr);gap:1px;width:170px;padding:2px;background:#14264F;box-sizing:border-box}
-  #wait .g span{height:7px;background:#2A3C69}
-  #wait .g span.on{background:#FFC81E}
-  #wait .x{font-family:"DotGothic16","Hiragino Sans","Yu Gothic UI",sans-serif;font-size:16px;line-height:1.3;color:#14264F;display:flex}
+  #wait canvas{width:170px;height:170px}
+  #wait .x{font-family:"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:13px;line-height:1.3;color:#14264F;letter-spacing:.24em;display:flex}
   #wait .x i{font-style:normal;display:inline-block;width:1.6em;font-size:12px;align-self:flex-end}
   #pv{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;z-index:6}
   #pv .h{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px}
@@ -44,7 +41,7 @@
 </head>
 <body>
 <div id="bar">準備中…</div>
-<div id="wait"><svg id="wait-house" viewBox="0 0 220 170" aria-hidden="true"></svg><div class="g" id="wait-g"></div><div class="x"><span id="wait-text">読み込み中</span><i id="wait-d"></i></div></div>
+<div id="wait"><canvas id="wait-house" width="340" height="340" aria-hidden="true"></canvas><div class="x"><span id="wait-text">読み込み中</span><i id="wait-d"></i></div></div>
 <iframe id="frame" allow="camera; microphone; clipboard-write"></iframe>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -126,78 +123,48 @@ function renderViewer(v) {
   requestAnimationFrame(() => requestAnimationFrame(() => { jump(); s.style.scrollSnapType = ''; }));
 }
 
-// 読み込み画面（2026-11-05）：職人が屋根を葺き、ゲージが増える。フォームの準備ができるまで消さない
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const svgEl = (p, n, a) => { const e = document.createElementNS(SVG_NS, n); Object.keys(a).forEach(k => e.setAttribute(k, a[k])); p.appendChild(e); return e; };
-const ROOF_N = 8, GAUGE_N = 16;
-let waitP = 0, waitTarget = 0, waitTimer = null, waitParts = [], waitWorker = null, waitArm = null;
+// 待ち画面（2026-12-07）：光が家の形をなぞり、通ったあとに線が残る。一周で家ができたら閉じる
+// 線の長さ＝進み具合。止まって見えないよう、先の光はいつも脈打たせる
+const WAIT_HOUSE = [[25, 100], [25, 62], [65, 28], [105, 62], [105, 100], [25, 100]];
+const WAIT_SEG = WAIT_HOUSE.slice(1).map((p, i) => Math.hypot(p[0] - WAIT_HOUSE[i][0], p[1] - WAIT_HOUSE[i][1]));
+const WAIT_LEN = WAIT_SEG.reduce((a, b) => a + b, 0);
+let waitP = 0, waitTimer = null, waitCtx = null;
 function buildWait() {
-  const s = document.getElementById('wait-house'), L = '#14264F';
-  svgEl(s, 'rect', { x: 6, y: 160, width: 208, height: 3, fill: L });
-  [[12, 155, 7], [24, 153, 9], [202, 154, 8]].forEach(b => svgEl(s, 'circle', { cx: b[0], cy: b[1], r: b[2], fill: '#7E9C86' }));
-  svgEl(s, 'rect', { x: 136, y: 40, width: 12, height: 26, fill: '#F7F8FA', stroke: L, 'stroke-width': 1.5 });
-  svgEl(s, 'rect', { x: 133, y: 37, width: 18, height: 4, fill: L });
-  svgEl(s, 'polygon', { points: '22,100 60,62 98,100 98,160 22,160', fill: '#F7F8FA', stroke: L, 'stroke-width': 2, 'stroke-linejoin': 'round' });
-  svgEl(s, 'rect', { x: 98, y: 100, width: 106, height: 60, fill: '#EEF1F5', stroke: L, 'stroke-width': 2 });
-  for (let x = 107; x < 204; x += 9) svgEl(s, 'line', { x1: x, y1: 102, x2: x, y2: 159, stroke: '#D5DAE2', 'stroke-width': 1 });
-  svgEl(s, 'rect', { x: 50, y: 122, width: 20, height: 38, fill: '#C9D3E2', stroke: L, 'stroke-width': 2 });
-  svgEl(s, 'circle', { cx: 65, cy: 142, r: 1.6, fill: L });
-  svgEl(s, 'rect', { x: 46, y: 118, width: 28, height: 4, fill: L });
-  svgEl(s, 'circle', { cx: 60, cy: 92, r: 7, fill: '#DCEBFA', stroke: L, 'stroke-width': 2 });
-  [114, 158].forEach(x => {
-    svgEl(s, 'rect', { x: x, y: 114, width: 30, height: 24, fill: '#DCEBFA', stroke: L, 'stroke-width': 2 });
-    svgEl(s, 'line', { x1: x + 15, y1: 114, x2: x + 15, y2: 138, stroke: L, 'stroke-width': 1.5 });
-    svgEl(s, 'rect', { x: x - 2, y: 138, width: 34, height: 3, fill: L });
-  });
-  svgEl(s, 'polygon', { points: '60,60 170,60 210,100 100,100', fill: '#E9EDF5', stroke: L, 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
-  const w = 110 / ROOF_N;
-  for (let i = 0; i < ROOF_N; i++) {
-    const ex = 100 + i * w, rx = 60 + i * w, g = svgEl(s, 'g', { opacity: 0 });
-    svgEl(g, 'polygon', { points: [rx, 60, rx + w, 60, ex + w, 100, ex, 100].join(' '), fill: '#3A4F7A' });
-    svgEl(g, 'line', { x1: rx + w, y1: 60, x2: ex + w, y2: 100, stroke: L, 'stroke-width': 1.5 });
-    waitParts.push({ f: g, x: rx + w / 2 + 20 });
-  }
-  svgEl(s, 'rect', { x: 58, y: 57, width: 114, height: 4, fill: L });
-  svgEl(s, 'rect', { x: 98, y: 100, width: 114, height: 4, fill: '#70747C' });
-  svgEl(s, 'rect', { x: 206, y: 100, width: 4, height: 60, fill: '#70747C' });
-  svgEl(s, 'line', { x1: 18, y1: 104, x2: 60, y2: 60, stroke: L, 'stroke-width': 4, 'stroke-linecap': 'round' });
-  svgEl(s, 'line', { x1: 60, y1: 60, x2: 102, y2: 104, stroke: L, 'stroke-width': 4, 'stroke-linecap': 'round' });
-  waitWorker = svgEl(s, 'g', {});
-  svgEl(waitWorker, 'circle', { cx: 0, cy: -24, r: 6, fill: L });
-  svgEl(waitWorker, 'path', { d: 'M-8 -25 Q0 -36 8 -25 Z', fill: '#FFC81E' });
-  svgEl(waitWorker, 'rect', { x: -4, y: -18, width: 8, height: 13, rx: 2, fill: L });
-  svgEl(waitWorker, 'line', { x1: -2, y1: -5, x2: -3, y2: 2, stroke: L, 'stroke-width': 3, 'stroke-linecap': 'round' });
-  svgEl(waitWorker, 'line', { x1: 2, y1: -5, x2: 3, y2: 2, stroke: L, 'stroke-width': 3, 'stroke-linecap': 'round' });
-  waitArm = svgEl(waitWorker, 'g', {});
-  svgEl(waitArm, 'line', { x1: 3, y1: -15, x2: 12, y2: -11, stroke: L, 'stroke-width': 3, 'stroke-linecap': 'round' });
-  svgEl(waitArm, 'rect', { x: 10, y: -15, width: 7, height: 5, fill: '#0017C1' });
-  const g = document.getElementById('wait-g');
-  for (let i = 0; i < GAUGE_N; i++) g.appendChild(document.createElement('span'));
+  waitCtx = document.getElementById('wait-house').getContext('2d');
+  waitCtx.setTransform(340 / 130, 0, 0, 340 / 130, 0, 0);
 }
 function drawWait() {
-  const p = waitP;
-  waitParts.forEach((q, i) => {
-    const t = Math.max(0, Math.min(1, p * ROOF_N - i));
-    q.f.setAttribute('opacity', t > 0 ? 1 : 0);
-    q.f.setAttribute('transform', 'translate(0 ' + (-16 * (1 - (1 - (1 - t) * (1 - t)))) + ')');
-  });
-  const v = Math.min(ROOF_N - .01, p * ROOF_N), i = Math.floor(v), l = v - i;
-  const x = waitParts[i].x + (waitParts[Math.min(ROOF_N - 1, i + 1)].x - waitParts[i].x) * l;
-  waitWorker.setAttribute('transform', 'translate(' + x + ' 79)');
-  waitArm.setAttribute('transform', 'rotate(' + (Math.sin(Date.now() / 90) * 22) + ' 3 -15)');
-  Array.prototype.forEach.call(document.getElementById('wait-g').children, (c, n) => { c.className = p * GAUGE_N > n ? 'on' : ''; });
+  const g = waitCtx, H = WAIT_HOUSE;
+  g.clearRect(0, 0, 130, 130);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.strokeStyle = 'rgba(20,38,79,.12)'; g.lineWidth = 1;
+  g.beginPath(); H.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+  let d = Math.min(1, waitP) * WAIT_LEN, tip = H[0];
+  g.strokeStyle = '#14264F'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(H[0][0], H[0][1]);
+  for (let i = 0; i < WAIT_SEG.length; i++) {
+    if (d >= WAIT_SEG[i]) { g.lineTo(H[i + 1][0], H[i + 1][1]); tip = H[i + 1]; d -= WAIT_SEG[i]; continue; }
+    const f = d / WAIT_SEG[i];
+    tip = [H[i][0] + (H[i + 1][0] - H[i][0]) * f, H[i][1] + (H[i + 1][1] - H[i][1]) * f];
+    g.lineTo(tip[0], tip[1]); break;
+  }
+  g.stroke();
+  const pulse = (Math.sin(Date.now() / 260) + 1) / 2;
+  g.fillStyle = '#E0863F';
+  g.globalAlpha = .12 + .1 * pulse; g.beginPath(); g.arc(tip[0], tip[1], 7 + 3 * pulse, 0, 7); g.fill();
+  g.globalAlpha = 1; g.beginPath(); g.arc(tip[0], tip[1], 3.4, 0, 7); g.fill();
   document.getElementById('wait-d').textContent = '...'.slice(0, Math.floor(Date.now() / 400) % 4);
 }
 // 本当の進みは測れないので、見せ方で作る（2026-11-05）
 // 目安の時間で85%まで一定の速さで進み、そこからは少しずつ。終わったら一気に加速して100%にする
 let waitDone = false, waitSpeed = 0, waitLast = 0;
 function showWait(text) {
-  if (!waitParts.length) buildWait();
+  if (!waitCtx) buildWait();
   document.getElementById('wait-text').textContent = text || '読み込み中';
   waitP = 0; waitDone = false; waitSpeed = .85 / (text ? 3 : 5); waitLast = Date.now(); drawWait();
   document.getElementById('wait').style.display = 'flex';
-  clearInterval(waitTimer);
-  waitTimer = setInterval(() => {
+  cancelAnimationFrame(waitTimer);
+  const step = () => {
     const now = Date.now(), dt = (now - waitLast) / 1000;
     waitLast = now;
     if (waitDone) { waitSpeed *= 1.25; waitP += waitSpeed * dt; }
@@ -205,11 +172,13 @@ function showWait(text) {
     else if (waitP < .96) waitP += .01 * dt;
     waitP = Math.min(1, waitP);
     drawWait();
-    if (waitDone && waitP >= 1) setTimeout(hideWait, 120);
-  }, 50);
+    if (waitDone && waitP >= 1) { setTimeout(hideWait, 220); return; }
+    waitTimer = requestAnimationFrame(step);
+  };
+  waitTimer = requestAnimationFrame(step);
 }
 const waitTo = v => { if (v >= 1 && !waitDone) { waitDone = true; waitSpeed = Math.max(waitSpeed, .8); } };
-const hideWait = () => { clearInterval(waitTimer); document.getElementById('wait').style.display = 'none'; };
+const hideWait = () => { cancelAnimationFrame(waitTimer); document.getElementById('wait').style.display = 'none'; };
 
 let lineUserId = '';   // 写真を貼った人を見分けるために報告と一緒に残す（2026-11-05）
 async function main() {
