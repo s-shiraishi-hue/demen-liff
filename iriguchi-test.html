@@ -460,16 +460,17 @@ function lnSave(){ try { var k = Object.keys(LN_SEEN); if (k.length > 200) k.sli
 var LN_LAST = {};
 // ===== 12/7 今日の現場（PCの「今日の現場」を携帯にも・平川さん）。中身は地図のピンと同じ（合言葉のあとだけ） =====
 // 12/8 平川さん「実際の工事の写真に」：案件フォルダの一番新しい工事写真を窓口から1回だけもらう（無ければ上空写真のまま）
-var TD_PHOTO = {}; try { TD_PHOTO = JSON.parse(sessionStorage.getItem('gyomu-td-photo') || '{}') || {}; } catch(e){}
-var tdPhotoWait = {};
+var TD_PHOTO = {}; try { TD_PHOTO = JSON.parse(sessionStorage.getItem('gyomu-td-photo2') || '{}') || {}; } catch(e){}
+var tdPhotoWait = {}, TD_PHOTO_T = {};   // 12/8 写真が無かった現場は5分たったら聞き直す（窓口の覚えが古いと一度「無し」が返るため）
 function tdPhoto(folder){
-  if (tdPhotoWait[folder] || !getPass()) return; tdPhotoWait[folder] = 1;
+  if (tdPhotoWait[folder] || !getPass()) return; tdPhotoWait[folder] = 1; TD_PHOTO_T[folder] = Date.now();
   fetch(CHECK_API + '?photo=1&f=' + encodeURIComponent(folder) + '&p=' + encodeURIComponent(getPass())).then(function(r){ return r.json(); }).then(function(j){
+    tdPhotoWait[folder] = 0;
     if (!j || !j.ok) return;
     TD_PHOTO[folder] = /^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(j.img || '') ? j.img : '';
-    try { sessionStorage.setItem('gyomu-td-photo', JSON.stringify(TD_PHOTO)); } catch(e){}
+    if (TD_PHOTO[folder]) try { sessionStorage.setItem('gyomu-td-photo2', JSON.stringify(TD_PHOTO)); } catch(e){}
     if (TD_PHOTO[folder]) renderToday();
-  }).catch(function(){});
+  }).catch(function(){ tdPhotoWait[folder] = 0; });
 }
 function renderToday(){
   var box = document.getElementById('today'), row = document.getElementById('tdRow'); if (!box || !row) return;
@@ -490,7 +491,7 @@ function renderToday(){
     }
     var ph = /^https:\/\/drive\.google\.com\//.test(p.folder || '') ? TD_PHOTO[p.folder] : '';
     if (ph) bg = 'background-image:url(' + ph + ');background-position:center;background-size:cover;';   // 12/8 実際の工事写真（窓口が返すとき）
-    else if (p.folder && ph == null) tdPhoto(p.folder);
+    else if (p.folder && (ph == null || Date.now() - (TD_PHOTO_T[p.folder] || 0) > 300000)) tdPhoto(p.folder);
     var mem = (p.mem || []).map(function(m){ return String(m).replace(/[（(].*$/, '').trim(); }).filter(Boolean);
     var chips = mem.slice(0, 4).map(function(m){ return '<span>' + esc(m.charAt(0)) + '</span>'; }).join('') + (mem.length > 4 ? '<em>+' + (mem.length - 4) + '</em>' : '');
     return '<button type="button" class="td-card co-' + (p.own || 'sh') + '" data-site="' + esc(p.name) + '" style="' + bg + '"><i class="bar"></i>'
@@ -771,7 +772,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261208-3";
+var BUILD_ID = "20261208-4";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
