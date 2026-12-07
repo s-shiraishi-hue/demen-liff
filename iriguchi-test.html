@@ -244,6 +244,9 @@
   .m3-title span{display:block;margin-top:8px;font:500 14px/1 'Cormorant Garamond',serif;letter-spacing:.28em;color:rgba(255,255,255,.62);text-shadow:0 0 18px rgba(255,255,255,.25);mix-blend-mode:screen}   /* 12/7 日付も SHIRAISHI と同じ字体・透け方 */
   /* 12/8 平川さん「ほかの（アプリ）はうまく上にタイトルを入れている」：名前を地図の上からはずし、時計の下の紺の帯の中に1行で。地図はこの帯の下から */
   .capband{padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 12px}
+  /* 12/8 平川さん「まだ曇ってる」（携帯の画面）：iPhone は時計の下 約45 までをぼかす。名前がその中にあり、地図のかすみも帯の上ににじんでいた → 名前をぼかしの下まで下げ、ぼかす所は紺だけにする */
+  .capband{padding-top:calc(env(safe-area-inset-top,0px) + 44px)}
+  .hero.map.is-3d{height:calc(37vh - 30px);min-height:200px;max-height:340px}   /* 帯が30高くなった分、地図を30低くして下のアイコンの位置は今のまま */
   .capband .m3-title{position:static;display:flex;align-items:center;gap:10px}
   .capband .m3-title::before{width:2px;height:16px;margin:0}
   .capband .m3-title b{font-size:19px;color:rgba(255,255,255,.92);text-shadow:none;mix-blend-mode:normal}
