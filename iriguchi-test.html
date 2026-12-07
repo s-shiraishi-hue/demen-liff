@@ -267,6 +267,7 @@
   .m3-credit{position:absolute;right:10px;bottom:3px;z-index:5;font:500 8.5px/1 "Noto Sans JP",sans-serif;color:rgba(255,255,255,.55);pointer-events:none}
   /* 12/7 今日の現場（PCと同じ考え）：正方形を左から並べ、多いときは横に流す。背景はその現場の航空写真 */
   .today{padding:0 0 10px;border-bottom:1px solid rgba(17,17,17,.12)}
+  #menu .today:not([hidden]) + div .grp:first-child{padding-top:10px}   /* 12/8 平川さん「SITEと線が近い」：TODAY の下の線から SITE まで、FACTORY・OTHER と同じ間をあける */
   .today h2{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px;font:600 10.5px/1 "Inter",sans-serif;letter-spacing:.34em;color:#111}
   .today h2 .td-r{display:flex;align-items:center;gap:8px}
   .today .td-tg{display:inline-flex;align-items:center;gap:5px;border:0;margin:0;padding:5px 9px 5px 11px;border-radius:999px;background:#16204a;color:#fff;font:600 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.08em;cursor:pointer}
@@ -809,7 +810,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261208-11";
+var BUILD_ID = "20261208-12";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
