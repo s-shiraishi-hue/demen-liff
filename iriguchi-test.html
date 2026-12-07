@@ -266,13 +266,13 @@
   .capband .m3-title span{margin-top:0;font-size:12.5px;letter-spacing:.2em;color:rgba(255,255,255,.62);text-shadow:none;mix-blend-mode:normal}
   .m3-credit{position:absolute;right:10px;bottom:3px;z-index:5;font:500 8.5px/1 "Noto Sans JP",sans-serif;color:rgba(255,255,255,.55);pointer-events:none}
   /* 12/7 今日の現場（PCと同じ考え）：正方形を左から並べ、多いときは横に流す。背景はその現場の航空写真 */
-  .today{padding:0 0 10px;border-bottom:1px solid rgba(17,17,17,.12)}
+  .today{padding:0 0 10px;border-bottom:1px solid #111}   /* 12/8 仕上げ：区切りの線を SITE・FACTORY・OTHER と同じ黒に */
   #menu .today:not([hidden]) + div .grp:first-child{padding-top:10px}   /* 12/8 平川さん「SITEと線が近い」：TODAY の下の線から SITE まで、FACTORY・OTHER と同じ間をあける */
   .today h2{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px;font:600 10.5px/1 "Inter",sans-serif;letter-spacing:.34em;color:#111}
   .today h2 .td-r{display:flex;align-items:center;gap:8px}
   .today .td-tg{display:inline-flex;align-items:center;gap:5px;border:0;margin:0;padding:5px 9px 5px 11px;border-radius:999px;background:#16204a;color:#fff;font:600 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.08em;cursor:pointer}
-  .today .td-tg i{width:6px;height:6px;border-right:1.6px solid #ffd43d;border-bottom:1.6px solid #ffd43d;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
-  .today .td-tg[aria-expanded="true"] i{transform:translateY(1px) rotate(-135deg)}
+  .today .td-tg svg{width:10px;height:10px;fill:none;stroke:#ffd43d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease}
+  .today .td-tg[aria-expanded="true"] svg{transform:rotate(180deg)}
   .today .td-row[hidden]{display:none}
   .today:has(.td-row[hidden]) h2{margin-bottom:0}
   .today h2 #tdHead{font:500 10.5px/1 "Noto Sans JP",sans-serif;letter-spacing:.14em;color:rgba(17,17,17,.55)}
@@ -331,6 +331,10 @@
   #toast.on{opacity:1;transform:none}
   .top{padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 4px}
   .top h1{margin:0;font:700 28px/1.15 "Inter","Noto Sans JP",sans-serif;letter-spacing:.02em;color:var(--ink)}
+
+  /* ===== 12/8 平川さん「全体のバランスを仕上げて・美しく」 ===== */
+  .hero.map.is-3d::before{height:42%;background:linear-gradient(180deg,#070F2E 0%,rgba(7,15,46,.82) 30%,rgba(7,15,46,.35) 68%,rgba(7,15,46,0) 100%)}   /* 地図の上のはしの海の継ぎ目を、紺の帯からなめらかにつなぐ */
+  body:has(.hero.map.is-3d) #menu{margin-top:2px}   /* 地図と TODAY の間を、ほかの区切りに近づける */
 </style>
 </head>
 <body>
@@ -350,7 +354,7 @@
 
 <main>
   <div class="wrap" id="menu" hidden>
-    <section class="today" id="today" hidden aria-label="今日の現場"><h2>TODAY <span class="td-r"><span id="tdHead">今日の現場</span><button type="button" class="td-tg" id="tdToggle" aria-expanded="false" aria-controls="tdRow">現場確認<i></i></button></span></h2><div class="td-row" id="tdRow"></div></section>   <!-- 12/7 平川さん：PCの「今日の現場」を携帯にも -->
+    <section class="today" id="today" hidden aria-label="今日の現場"><h2>TODAY <span class="td-r"><span id="tdHead">今日の現場</span><button type="button" class="td-tg" id="tdToggle" aria-expanded="false" aria-controls="tdRow">現場確認<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.6 5 6.6 8 3.6"/></svg></button></span></h2><div class="td-row" id="tdRow"></div></section>   <!-- 12/7 平川さん：PCの「今日の現場」を携帯にも -->
     <div id="groups"></div>
     <p class="addhint" id="addhint" hidden></p>
   </div>
@@ -810,7 +814,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261208-12";
+var BUILD_ID = "20261208-13";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
