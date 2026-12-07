@@ -231,7 +231,7 @@
   .h-pin.no-name .h-pin-name{display:none}   /* 重なる名前だけ隠す */
   .h-pin.is-other .h-pin-name{bottom:calc(var(--h) + 9px);padding:0 4px;border-left-width:2px;font-size:9.5px;line-height:1.45;background:rgba(8,14,38,.55);color:#dfe7ff}   /* 11/26 今日以外の現場は小さく名前 */
   .co-sh{--co:#5AA9FF}.co-nk{--co:#3DDC97}.co-ym{--co:#FF8A5B}
-  .m3-views{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;display:flex;gap:6px;justify-content:center}
+  .m3-views{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;display:flex;gap:6px;justify-content:flex-start}
   .m3-views button{flex:none;border:0;border-radius:999px;padding:10px 12px;min-height:34px;background:rgba(10,18,48,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 11.5px/1 "Noto Sans JP",sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);cursor:pointer}
   .m3-views button.on{background:rgba(255,255,255,.92);color:#0B1A48}
   .m3-views button[data-orbit].on{background:rgba(255,212,61,.18);color:#FFD43D;box-shadow:inset 0 0 0 1.5px #FFD43D}
@@ -266,6 +266,7 @@
   .m3-card .go a.sub{background:#EEF1F8;color:#0B1A48}
   .m3-card .x{position:absolute;right:6px;top:4px;width:40px;height:40px;border:0;background:none;font-size:20px;color:#5A6385;cursor:pointer}
   .m3-stage.is-space .h-pin,.m3-stage.is-space .h-town{opacity:0}
+  .m3-stage.is-far .h-town{opacity:0}   /* 12/7 九州まで引いたときは地名を隠す（重なるので） */
   #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:30;padding:14px 16px;border-radius:14px;background:rgba(20,25,43,.94);color:#fff;font:600 14px/1.5 "Noto Sans JP",sans-serif;text-align:center;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
   #toast.on{opacity:1;transform:none}
   .top{padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 4px}
@@ -278,9 +279,8 @@
 <div class="m3-card" id="m3card" hidden role="dialog" aria-live="polite"></div>
 <div class="capband" aria-hidden="true"></div>   <!-- 12/7 平川さん：上の時計の帯が地図で灰色に曇る → 紺でべったり塗った帯にして、名前はその中へ -->
 <header class="hero map" id="map">
-  <div class="brand" aria-label="SHIRAISHI 業務管理"><b>SHIRAISHI</b><small>業務管理</small></div>   <!-- 12/7 平川さん：帯の中だとぼやける → 前の透ける形に戻して、地図の上の少し下に -->
   <div class="m3-stage" id="m3stage" hidden><div class="m3-plane" id="m3plane"></div></div>
-  <div class="m3-views" id="m3views" hidden role="group" aria-label="地図の見る場所"><button type="button" data-view="iri" class="on">全体</button><button type="button" data-view="kita">北九州</button><button type="button" data-view="fuku">福岡</button><button type="button" data-orbit="1" aria-pressed="true" class="on">↻ 回る</button></div>
+  <div class="m3-views" id="m3views" hidden role="group" aria-label="地図の見る場所"><button type="button" data-view="iri" class="on">全体</button><button type="button" data-view="kita">北九州</button><button type="button" data-view="fuku">福岡</button><button type="button" data-view="kyushu">九州</button></div>   <!-- 12/7 平川さん：回るボタンは要らない（回る動きはそのまま）、九州を足す、左に寄せる -->
   <div id="tiles" aria-hidden="true"></div>
   <div id="labels" aria-hidden="true"></div>
   <div id="pins"></div>
@@ -310,7 +310,7 @@
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.M3D_LITE = true; window.M3D_START = 'iri'; window.MAP_PATCHES = [];</script>
-<script defer src="m3d.js?v=7"></script>
+<script defer src="m3d.js?v=8"></script>
 <script>
 var LIFF = '2011897591-HBBipfnN';
 var PASS_KEY = 'gyomu-pass';
@@ -673,7 +673,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-8-fm";
+var BUILD_ID = "20261207-9";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){

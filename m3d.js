@@ -9,7 +9,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const EXAGGERATE = 3.4;
   // 地球：今の地図を接平面として、同じ縮尺の球を足もとに置く。だから寄ると地図へそのままつながる
-  const MAX_DIST = window.M3D_LITE ? 120 : 26000, EARTH_DIST = 15500;
+  const MAX_DIST = window.M3D_LITE ? 560 : 26000, EARTH_DIST = 15500;
   const RAD = Math.PI / 180;
   const LAT0 = 2 * Math.atan(Math.exp((merc(B.n) + merc(B.s)) / 2)) - Math.PI / 2, LNG0 = (B.w + B.e) / 2 * RAD;
   const EARTH_R = WIDTH / ((B.e - B.w) * RAD * Math.cos(LAT0));
@@ -57,7 +57,8 @@
     all: { lng: 130.64, lat: 33.74, dist: 62, pol: 0.98, az: -0.3 },
     kita: { lng: 130.84, lat: 33.86, dist: 30, pol: 0.98, az: -0.5 },
     chiku: { lng: 130.70, lat: 33.72, dist: 24, pol: 0.98, az: -0.2 },
-    iri: { lng: 130.60, lat: 33.66, dist: 50, pol: 0.95, az: -0.05 },   // 12/7 平川さん：全体は北九州から福岡まで入るように
+    iri: { lng: 130.60, lat: 33.66, dist: 50, pol: 0.95, az: -0.05 },
+    kyushu: { lng: 130.8, lat: 32.4, dist: 360, pol: 0.3, az: -0.05 },   // 12/7 平川さん：九州くらいまで   // 12/7 平川さん：全体は北九州から福岡まで入るように
     fuku: { lng: 130.42, lat: 33.61, dist: 30, pol: 0.98, az: 0.28 },
   };
 
@@ -153,6 +154,15 @@
       material = new THREE.MeshBasicMaterial({ color: 0x0c1c52, transparent: true, alphaMap: mapEdgeTexture() });
       mapMesh = new THREE.Mesh(geo, material);
       scene.add(mapMesh);
+      // 12/7 携帯：まわりに九州全体の写真を平らに敷く（北九州〜福岡の細かい地図の下）
+      if (window.M3D_LITE) new THREE.TextureLoader().load(`${base}kyushu.jpg`, tex => {
+        if (!alive) { tex.dispose(); return; }
+        const kb = { w: 127.5, e: 134.5, n: 35, s: 29.5 }, kw = toX(kb.e) - toX(kb.w), kd = toZ(kb.s) - toZ(kb.n);
+        const kg = new THREE.PlaneBufferGeometry(kw, kd); kg.rotateX(-Math.PI / 2);
+        const km = new THREE.Mesh(kg, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.95, depthWrite: false }));
+        km.position.set((toX(kb.w) + toX(kb.e)) / 2, -0.6, (toZ(kb.n) + toZ(kb.s)) / 2); km.renderOrder = -2;
+        textures.kyushu = tex; scene.add(km);
+      });
       applyLayer(layerName);
       // 今日の現場の足もとに光の輪
       items.forEach(it => {
@@ -552,7 +562,7 @@
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       // 地図から地球へ入れ替える
-      const mapOn = 1 - smooth(110, 175, now.dist), air = smooth(400, 1500, now.dist), starOn = smooth(400, 2500, now.dist);
+      const mapOn = window.M3D_LITE ? 1 : 1 - smooth(110, 175, now.dist), air = smooth(400, 1500, now.dist), starOn = smooth(400, 2500, now.dist);
       renderer.setClearColor(clearColor.copy(BG_NEAR).lerp(BG_FAR, smooth(150, 2500, now.dist)));
       if (material) { material.opacity = mapOn; mapMesh.visible = mapOn > 0; }
       rings.concat(dots).forEach(o => { o.visible = mapOn > 0.6; });
@@ -569,7 +579,7 @@
       }
       stars.visible = starOn > 0;
       if (stars.visible) { stars.position.copy(camera.position); stars.scale.setScalar(camera.far * 0.8); stars.material.opacity = starOn; }
-      stage.classList.toggle('is-space', now.dist > 125);
+      stage.classList.toggle('is-space', !window.M3D_LITE && now.dist > 125); stage.classList.toggle('is-far', !!window.M3D_LITE && now.dist > 140);
       { const k = clamp(now.dist / 62, 0.12, 1.3); dots.forEach(o => o.scale.set(k, k, k)); }
       // 11/26 止まっているときは1秒に8回だけ描く（電池・熱のため）。名前のよけ方は動いたときと1秒ごとに
       const camKey = camera.position.x.toFixed(3) + ',' + camera.position.y.toFixed(3) + ',' + camera.position.z.toFixed(3);
@@ -587,7 +597,7 @@
       stage.classList.toggle('is-near', now.dist < 42);
       if (patches.length && !(patchTick++ % 8)) updatePatches();
       renderer.render(scene, camera);
-      if (now.dist < 160) { place(stage.clientWidth, stage.clientHeight); if (!window.M3D_LITE || doDeclutter) declutter(); }
+      if (now.dist < (window.M3D_LITE ? 600 : 160)) { place(stage.clientWidth, stage.clientHeight); if (!window.M3D_LITE || doDeclutter) declutter(); }
     };
     requestAnimationFrame(frame);
 
