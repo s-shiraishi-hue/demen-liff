@@ -261,8 +261,6 @@
   .m3-card .row span{padding:5px 8px;border-radius:999px;background:#EEF1F8;color:#3A4466}
   .m3-card .row span.today{background:#ffd43d;color:#16204a}
   .m3-card .mem{display:flex;flex-wrap:wrap;gap:4px 10px;font:500 12px/1.5 "Noto Sans JP",sans-serif;color:#2A3352}
-  .m3-card .mem .lead{font-weight:700}
-  .m3-card .mem .lead::before{content:"職長 ";font-size:10px;color:#8A93AE}
   .m3-card .go{display:flex;gap:8px;margin-top:2px}
   .m3-card .go a{flex:1;text-align:center;padding:12px 0;border-radius:10px;background:#0B1A48;color:#fff;text-decoration:none;font:700 12.5px/1 "Noto Sans JP",sans-serif}
   .m3-card .go a.sub{background:#EEF1F8;color:#0B1A48}
@@ -675,7 +673,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-8";
+var BUILD_ID = "20261207-8-fm";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
