@@ -444,6 +444,18 @@ var LN_Q = [], lnBusy = false, lnTimer = 0, lnFirst = true;
 function lnSave(){ try { var k = Object.keys(LN_SEEN); if (k.length > 200) k.slice(0, k.length - 200).forEach(function(x){ delete LN_SEEN[x]; }); sessionStorage.setItem('gyomu-line-seen', JSON.stringify(LN_SEEN)); } catch(e){} }
 var LN_LAST = {};
 // ===== 12/7 今日の現場（PCの「今日の現場」を携帯にも・平川さん）。中身は地図のピンと同じ（合言葉のあとだけ） =====
+// 12/8 平川さん「実際の工事の写真に」：案件フォルダの一番新しい工事写真を窓口から1回だけもらう（無ければ上空写真のまま）
+var TD_PHOTO = {}; try { TD_PHOTO = JSON.parse(sessionStorage.getItem('gyomu-td-photo') || '{}') || {}; } catch(e){}
+var tdPhotoWait = {};
+function tdPhoto(folder){
+  if (tdPhotoWait[folder] || !getPass()) return; tdPhotoWait[folder] = 1;
+  fetch(CHECK_API + '?photo=1&f=' + encodeURIComponent(folder) + '&p=' + encodeURIComponent(getPass())).then(function(r){ return r.json(); }).then(function(j){
+    if (!j || !j.ok) return;
+    TD_PHOTO[folder] = /^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(j.img || '') ? j.img : '';
+    try { sessionStorage.setItem('gyomu-td-photo', JSON.stringify(TD_PHOTO)); } catch(e){}
+    if (TD_PHOTO[folder]) renderToday();
+  }).catch(function(){});
+}
 function renderToday(){
   var box = document.getElementById('today'), row = document.getElementById('tdRow'); if (!box || !row) return;
   var list = (PINS || []).filter(function(p){ return !p.other; });
@@ -461,6 +473,9 @@ function renderToday(){
       for (var i = 0; i < 4; i++) { var dx = i & 1, dy = i >> 1; im.push('url(https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/' + z + '/' + (tx + dx) + '/' + (ty + dy) + '.jpg)'); ps.push(Math.round(ox + dx * 256) + 'px ' + Math.round(oy + dy * 256) + 'px'); }
       bg = 'background-image:' + im.join(',') + ';background-position:' + ps.join(',') + ';background-size:256px 256px;';
     }
+    var ph = /^https:\/\/drive\.google\.com\//.test(p.folder || '') ? TD_PHOTO[p.folder] : '';
+    if (ph) bg = 'background-image:url(' + ph + ');background-position:center;background-size:cover;';   // 12/8 実際の工事写真（窓口が返すとき）
+    else if (p.folder && ph == null) tdPhoto(p.folder);
     var mem = (p.mem || []).map(function(m){ return String(m).replace(/[（(].*$/, '').trim(); }).filter(Boolean);
     var chips = mem.slice(0, 4).map(function(m){ return '<span>' + esc(m.charAt(0)) + '</span>'; }).join('') + (mem.length > 4 ? '<em>+' + (mem.length - 4) + '</em>' : '');
     return '<button type="button" class="td-card co-' + (p.own || 'sh') + '" data-site="' + esc(p.name) + '" style="' + bg + '"><i class="bar"></i>'
@@ -741,7 +756,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-22";
+var BUILD_ID = "20261208-1";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
