@@ -765,7 +765,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261208-1";
+var BUILD_ID = "20261208-2";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
