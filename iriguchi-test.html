@@ -181,6 +181,10 @@
   #menu .app{gap:6px}
   #menu .tile{width:52px;height:52px}
   #menu .tile svg.gl{width:24px;height:24px}
+  /* 12/7 夜 平川さん「SITEの上をほんの少し狭めて、下を少しだけ上げる」 */
+  main{padding-top:6px}
+  #menu .grp:first-child{padding-top:0}
+  #menu .grp{padding-bottom:8px}
   .addhint{color:rgba(17,17,17,.5)}
   /* 地図の左上のロゴ（11/26 D-9：細い飾りつきの字・透ける） */
   .brand{position:absolute;z-index:3;left:18px;top:calc(env(safe-area-inset-top,0px) + 16px);pointer-events:none;color:#fff;transition:opacity .3s}
@@ -201,6 +205,10 @@
   .capband{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
   .capband .brand b{color:#fff;text-shadow:none;font-weight:600}
   .capband .brand small{color:rgba(255,255,255,.85)}
+  /* 12/7 夜 平川さん「紺はもう少し上げて」「名前は前みたいに透けて下に」：紺の帯は時計の高さだけ、名前は地図の上（夜空の紺の上）へ戻す */
+  .capband{padding:env(safe-area-inset-top,0px) 0 0}
+  .hero.map .brand{top:40px}   /* iPhone は時計の帯の下 約45 までぼかす。地図はその帯のすぐ下から始まるので、名前は40下げる */
+  .hero.map.is-3d::before{height:76px}
   /* ===== 立体の地図（11/26 PC の業務管理と同じ作り。three.js＋m3d.js） ===== */
   .hero.map.is-3d{height:37vh;min-height:230px;max-height:370px;background:#070f2e}   /* 12/7 平川さん「もう少し下まで広げて」→広げすぎてアイコンが見えなくなったので1/5ほど戻す */   /* 11/26 前の7割くらい */
   /* 11/26 夜 上が白く曇って見えた（地図の遠くのかすみが時計の帯の下に出る）→ 上の帯だけ夜空の紺でしめる。ピンにはかからない高さ */
@@ -270,8 +278,9 @@
 <div class="topcap" aria-hidden="true"></div>   <!-- 11/26 夜 上の時計の帯を紺で固定（iOS が上の帯の色をこれで決める） -->
 <div class="bar" id="bar">業務管理</div>
 <div class="m3-card" id="m3card" hidden role="dialog" aria-live="polite"></div>
-<div class="capband"><div class="brand" aria-label="SHIRAISHI 業務管理"><b>SHIRAISHI</b><small>業務管理</small></div></div>   <!-- 12/7 平川さん：上の時計の帯が地図で灰色に曇る → 紺でべったり塗った帯にして、名前はその中へ -->
+<div class="capband" aria-hidden="true"></div>   <!-- 12/7 平川さん：上の時計の帯が地図で灰色に曇る → 紺でべったり塗った帯にして、名前はその中へ -->
 <header class="hero map" id="map">
+  <div class="brand" aria-label="SHIRAISHI 業務管理"><b>SHIRAISHI</b><small>業務管理</small></div>   <!-- 12/7 平川さん：帯の中だとぼやける → 前の透ける形に戻して、地図の上の少し下に -->
   <div class="m3-stage" id="m3stage" hidden><div class="m3-plane" id="m3plane"></div></div>
   <div class="m3-views" id="m3views" hidden role="group" aria-label="地図の見る場所"><button type="button" data-view="iri" class="on">全体</button><button type="button" data-view="kita">北九州</button><button type="button" data-view="fuku">福岡</button><button type="button" data-orbit="1" aria-pressed="true" class="on">↻ 回る</button></div>
   <div id="tiles" aria-hidden="true"></div>
@@ -666,7 +675,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-7";
+var BUILD_ID = "20261207-8";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){

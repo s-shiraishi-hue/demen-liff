@@ -29,6 +29,11 @@
   html,body{margin:0;min-height:100%;-webkit-text-size-adjust:100%}
   body{background:var(--ground);color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",sans-serif;font-feature-settings:"palt";-webkit-font-smoothing:antialiased}
   button{font-family:inherit}
+  /* 12/7 平川さん「人員配置の上もぼやける」：iPhone の Safari は上の時計の帯を body の地の色でぼかし、さらに帯の下 約45 まで中身をぼかす。
+     → 地を帯と同じ青にして白く曇らないように、帯の文字はぼける範囲の下から始める。白いのは本文（main）だけ */
+  html,body{background:var(--band)}
+  main.body{background:var(--ground);min-height:100vh}
+  .band{padding-top:calc(env(safe-area-inset-top,0px) + 40px)}
 
   .band{background:var(--band);color:var(--band-ink);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 12px;position:sticky;top:0;z-index:5}
   .row1{display:flex;align-items:center;gap:8px}
@@ -427,7 +432,7 @@ if (getPass()) go(); else askPass();
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261126-3";
+var BUILD_ID = "20261207-1";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
