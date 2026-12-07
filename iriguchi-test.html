@@ -182,7 +182,7 @@
   .capband .brand b{color:rgba(255,255,255,.88);mix-blend-mode:normal}
   .capband .brand small{color:rgba(255,255,255,.62)}
   /* ===== 立体の地図（11/26 PC の業務管理と同じ作り。three.js＋m3d.js） ===== */
-  .hero.map.is-3d{height:46vh;min-height:260px;max-height:460px;background:#070f2e}   /* 12/7 平川さん「もう少し下まで広げて」 */   /* 11/26 前の7割くらい */
+  .hero.map.is-3d{height:37vh;min-height:230px;max-height:370px;background:#070f2e}   /* 12/7 平川さん「もう少し下まで広げて」→広げすぎてアイコンが見えなくなったので1/5ほど戻す */   /* 11/26 前の7割くらい */
   /* 11/26 夜 上が白く曇って見えた（地図の遠くのかすみが時計の帯の下に出る）→ 上の帯だけ夜空の紺でしめる。ピンにはかからない高さ */
   .hero.map.is-3d::before{display:block;content:"";position:absolute;left:0;right:0;top:0;bottom:auto;height:36px;z-index:2;background:linear-gradient(180deg,rgba(7,15,46,.92) 0%,rgba(7,15,46,.7) 45%,rgba(7,15,46,0) 100%);pointer-events:none}   /* 11/26 ピンが暗くならないように（地図の上はもともと夜空） */
   .m3-stage{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -646,7 +646,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-2";
+var BUILD_ID = "20261207-3";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
