@@ -456,8 +456,9 @@
     // ===== 12/7 携帯：寄った所だけ国土地理院の写真（seamlessphoto）をその場で取ってきて敷く =====
     // 平川さん「長崎セントラルやGUDENが荒い」。九州全体を1枚で細かくすると携帯で開けないので、地図アプリと同じ小分けのタイルにする
     // 地図の横はそのまま経度、縦はメルカトルなので、タイル1枚が地面の四角にぴったり重なる。北九州〜福岡の立体の地図の下に敷く
-    const TILE_ON = !!window.M3D_LITE, TILE_MIN_Z = 10, TILE_MAX_Z = 17, TILE_KEEP = 160;
+    const TILE_ON = !!window.M3D_LITE, TILE_MIN_Z = 9, TILE_MAX_Z = 17, TILE_KEEP = 200;
     const TILE_ROOT = { w: 127.5, e: 134.5, n: 35, s: 29.5 };   // 九州の下敷きと同じ範囲
+    const tiles = new Map();
     let tileLoading = 0, tileTick = 0, tileFrame = 0;
     const tileFrustum = new THREE.Frustum(), tileProj = new THREE.Matrix4(), tileBox = new THREE.Box3(), tileV1 = new THREE.Vector3(), tileV2 = new THREE.Vector3();
     const latOfMerc = m => (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180 / Math.PI;
@@ -507,7 +508,7 @@
       tileFrustum.setFromProjectionMatrix ? tileFrustum.setFromProjectionMatrix(tileProj) : tileFrustum.setFromMatrix(tileProj);
       const px = stage.clientHeight * Math.min(window.devicePixelRatio || 1, 2) / (2 * Math.tan(camera.fov * Math.PI / 360));
       const want = [];
-      let budget = 90;
+      let budget = 120;
       const visit = (z, x, y) => {
         if (budget <= 0) return;
         const w = tileLng(x, z), e = tileLng(x + 1, z), n = tileLat(y, z), s = tileLat(y + 1, z);
@@ -515,7 +516,7 @@
         tileBox.set(tileV1.set(toX(w), -1, toZ(n)), tileV2.set(toX(e), 1.5, toZ(s)));
         if (!tileFrustum.intersectsBox(tileBox)) return;
         const size = (toX(e) - toX(w)) / Math.max(0.5, tileBox.distanceToPoint(camera.position)) * px;
-        if (size > 380 && z < TILE_MAX_Z) { budget--; for (let i = 0; i < 4; i++) visit(z + 1, x * 2 + (i & 1), y * 2 + (i >> 1)); return; }
+        if (size > 300 && z < TILE_MAX_Z) { budget--; for (let i = 0; i < 4; i++) visit(z + 1, x * 2 + (i & 1), y * 2 + (i >> 1)); return; }
         if (z < 13 && w >= INNER.w && e <= INNER.e && n <= INNER.n && s >= INNER.s) return;   // 立体の地図より粗い段は、その内側では敷かない
         if (z >= TILE_MIN_Z) { want.push(tileGet(z, x, y)); budget--; }
       };
