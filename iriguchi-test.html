@@ -333,7 +333,7 @@
   .top h1{margin:0;font:700 28px/1.15 "Inter","Noto Sans JP",sans-serif;letter-spacing:.02em;color:var(--ink)}
 
   /* ===== 12/8 平川さん「全体のバランスを仕上げて・美しく」 ===== */
-  .hero.map.is-3d::before{height:42%;background:linear-gradient(180deg,#070F2E 0%,rgba(7,15,46,.82) 30%,rgba(7,15,46,.35) 68%,rgba(7,15,46,0) 100%)}   /* 地図の上のはしの海の継ぎ目を、紺の帯からなめらかにつなぐ */
+  .hero.map.is-3d::before{display:none}   /* 12/8 平川さん「SHIRAISHIの下も薄くかけてない？工事名が見えづらい」「いるんだっけ」：地図の上のぼかしはやめる（無くても帯との境目は目立たない） */
   body:has(.hero.map.is-3d) #menu{margin-top:2px}   /* 地図と TODAY の間を、ほかの区切りに近づける */
 </style>
 </head>
@@ -814,7 +814,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261208-13";
+var BUILD_ID = "20261208-14";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
