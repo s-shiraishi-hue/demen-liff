@@ -266,7 +266,7 @@ function colsFor(n) { return n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4; }
 const liffUrl = q => 'https://liff.line.me/' + LIFF_ID + '/' + (location.pathname.split('/').pop() || 'form.html') + '?' + q;
 const okReportId = v => /^R\d{14}$/.test(v || '');
 
-// 報告カード（2026-12-07 決定形「⑤A 日めくり・小さい文字」）：幅deca、左上に日めくり、右に現場名と札。下に名前/人工/残業の表・合計・報告・車両・メモ。写真はカードに入れない
+// 報告カード（2026-12-07 決定形「B 色の帯」）：幅deca、一番上の色の帯に題と日付、その下に現場名1行。下に名前/人工/残業の表・合計・報告・車両・メモ。写真はカードに入れない
 function buildCard(r, photos, reportId, edit) {
   const INK = '#1B1D21', SUB = '#7A7E86', NAVY = '#14264F', LINE_C = '#DDE1E7';
   const t = (s, o) => Object.assign({ type: 'text', text: String(s), size: '13px', color: INK, wrap: true }, o || {});
@@ -298,36 +298,30 @@ function buildCard(r, photos, reportId, edit) {
   const num = n => Number(n || 0).toFixed(1);
   const shortCo = s => String(s || '').replace(/株式会社|有限会社|合同会社|[(（][株有合個][^)）]*[)）]/g, '').replace(/^[\s　]+|[\s　]+$/g, '') || String(s || '');
 
-  // 日付：日めくり（12月／8／火曜）。曜日は日付から出す
+  // 日付：12/8（火）。曜日は日付から出す
   const dm = String(r.date || '').match(/^(\d{4})\/0?(\d+)\/0?(\d+)/);
-  const youbi = dm ? '日月火水木金土'.charAt(new Date(+dm[1], +dm[2] - 1, +dm[3]).getDay()) + '曜' : '';
+  const dayText = dm ? +dm[2] + '/' + +dm[3] + '（' + '日月火水木金土'.charAt(new Date(+dm[1], +dm[2] - 1, +dm[3]).getDay()) + '）' : String(r.date || '');
   const co = String(r.company || '');
   // 白石の現場は会社名を出さない。中嶋・山下のときだけ短く出す
   const coShort = co.indexOf('白石') >= 0 ? '' : co.replace(/工業$|板金.*$/, '');
-  // 区分ごとの色：施工は紺、施工完了は黄、現調・打合せは緑
+  // 一番上の色の帯で「本日の作業終了」「施工完了」「現調・打合せ」を分ける（2026-12-07 決定「B」）
   const gencho = !!r.gencho || r.kubun !== '施工';   // 色だけ。表を出さない形にするのは r.gencho のときだけ（前と同じ）
   const done = !gencho && r.end === '完了';
-  const theme = gencho ? { c: '#17633E', chipBg: '#E3F1E8', chipFg: '#17633E', label: r.kubun && r.kubun !== '施工' ? r.kubun : '現調・打合せ' }
-    : done ? { c: '#B88700', chipBg: '#FFF1B8', chipFg: '#5A4500', label: '🎉 施工完了' }
-    : { c: NAVY, chipBg: '#E9EDF5', chipFg: NAVY, label: '施工 作業終了' };
-  const cal = { type: 'box', layout: 'vertical', width: '54px', flex: 0, borderWidth: '2px', borderColor: theme.c, cornerRadius: '10px', contents: dm ? [
-    { type: 'box', layout: 'vertical', backgroundColor: theme.c, paddingTop: '2px', paddingBottom: '2px', contents: [t(+dm[2] + '月', { size: '11px', weight: 'bold', color: '#FFFFFF', align: 'center' })] },
-    t(String(+dm[3]), { size: '22px', weight: 'bold', color: theme.c, align: 'center', wrap: false }),
-    { type: 'box', layout: 'vertical', paddingBottom: '2px', contents: [t(youbi || ' ', { size: '11px', color: SUB, align: 'center' })] }
-  ] : [t(r.date || ' ', { size: '11px', align: 'center' })] };
-  const chip = { type: 'box', layout: 'horizontal', margin: 'xs', contents: [
-    { type: 'box', layout: 'vertical', flex: 0, backgroundColor: theme.chipBg, cornerRadius: '10px', paddingStart: '8px', paddingEnd: '8px', paddingTop: '1px', paddingBottom: '1px',
-      contents: [t(theme.label, { size: '11px', color: theme.chipFg, weight: done ? 'bold' : 'regular', wrap: false })] },
-    { type: 'filler' } ] };
-  const right = [t(r.genba, { size: '14px', weight: 'bold' })];
-  if (coShort) right.push(t(coShort, { size: '11px', color: SUB }));
-  right.push(chip);
-  const head = { type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', paddingTop: '14px', paddingBottom: '10px', paddingStart: '14px', paddingEnd: '14px', contents: [
-    cal, { type: 'box', layout: 'vertical', flex: 1, contents: right } ] };
-
+  const theme = gencho ? { band: '#17633E', fg: '#FFFFFF', title: r.kubun && r.kubun !== '施工' ? r.kubun : '現調・打合せ' }
+    : done ? { band: '#FFC81E', fg: INK, title: '🎉 施工完了' }
+    : { band: NAVY, fg: '#FFFFFF', title: '本日の作業終了' };
+  const band = { type: 'box', layout: 'horizontal', backgroundColor: theme.band, paddingTop: '8px', paddingBottom: '8px', paddingStart: '14px', paddingEnd: '14px', contents: [
+    t(theme.title, { size: '15px', weight: 'bold', color: theme.fg, flex: 1, wrap: false, gravity: 'center' }),
+    t(dayText || ' ', { size: '11px', color: theme.fg, flex: 0, wrap: false, gravity: 'center' }) ] };
+  // 現場名は1行に収める。長い名前だけ自動で字が小さくなる
+  const genbaRows = [t(r.genba || ' ', { size: '15px', weight: 'bold', wrap: false, adjustMode: 'shrink-to-fit' })];
+  if (coShort) genbaRows.push(t(coShort, { size: '11px', color: SUB }));
+  const genbaBox = { type: 'box', layout: 'vertical', paddingTop: '10px', paddingBottom: '10px', paddingStart: '14px', paddingEnd: '14px', contents: genbaRows };
   const body = [];
   if (edit) body.push(editBand(edit));
-  body.push(head);
+  body.push(band);
+  if (done) body.push({ type: 'box', layout: 'vertical', backgroundColor: '#FFF1B8', paddingTop: '3px', paddingBottom: '3px', paddingStart: '14px', contents: [t('お疲れさまでした！', { size: '11px', weight: 'bold', color: '#5A4500' })] });
+  body.push(genbaBox);
   const inner = [];
 
   if (r.gencho) {
