@@ -509,7 +509,7 @@ function lnNext(){
 setInterval(loadLine, 45000);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) loadLine(); });
 // 立体が使えるときは立体、使えないとき（古い携帯など）は今までの平らな写真の地図
-var M3 = null, orbiting = true;   // 最初から ゆっくり回る
+var M3 = null, orbiting = false;   // 12/7 平川さん「回転せんでいい」：自動では回さない（2本指でひねれば回る）
 function draw3d(){
   var stage = document.getElementById('m3stage'), plane = document.getElementById('m3plane');
   var snap = null;
@@ -682,7 +682,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-12";
+var BUILD_ID = "20261207-13";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = (d.getUTCMonth() + 1) + "月" + d.getUTCDate() + "日（" + "日月火水木金土"[d.getUTCDay()] + "）"; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
