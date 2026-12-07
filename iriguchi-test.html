@@ -472,6 +472,8 @@ function renderToday(){
 document.addEventListener('click', function(e){
   var c = e.target.closest && e.target.closest('.td-card'); if (!c) return;
   var name = c.dataset.site, i = -1;
+  var f = (PINS || []).filter(function(q){ return !q.other && q.name === name && /^https:\/\/drive\.google\.com\//.test(q.folder || ''); })[0];
+  if (f) { openOut(f.folder); return; }   // 12/7 平川さん：TODAY を押したらその工事のフォルダ（窓口が folder を送るようになってから。無いときは地図で寄る）
   PIN_LIST.forEach(function(p, k){ if (i < 0 && !p.other && p.name === name) i = k; });
   var p = PIN_LIST[i];
   if (!p || !M3 || !M3.flyToLngLat) { toast('この現場は地図の場所が未登録です'); return; }
@@ -739,7 +741,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-21";
+var BUILD_ID = "20261207-22";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
