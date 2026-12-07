@@ -702,6 +702,7 @@
     }
     return {
       flyTo(name) { stopIntro(); const v = viewOf(name); let d = v.az - goal.az; d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; v.az = goal.az + d; Object.assign(goal, v); touched = name !== 'all'; if (name === 'all') swayT = 0; },
+      flyToLngLat(lng, lat, dist) { stopIntro(); Object.assign(goal, { x: toX(lng), z: toZ(lat), dist: clamp(dist || 14, 2.2, MAX_DIST) }); touched = true; },   // 12/7 今日の現場カードを押したらその現場へ
       zoom(f) { stopIntro(); goal.dist = clamp(goal.dist * stepOf(f), 2.2, MAX_DIST); touched = true; },
       setLayer: applyLayer,
       orbit(on) { orbitOn = !!on; touched = true; },
