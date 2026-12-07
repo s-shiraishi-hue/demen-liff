@@ -184,6 +184,11 @@
   .capband .brand{position:static;top:auto;left:auto}
   .capband .brand b{color:rgba(255,255,255,.88);mix-blend-mode:normal}
   .capband .brand small{color:rgba(255,255,255,.62)}
+  /* 12/7 平川さん「もう少し地図上げて」：帯を細く。名前は1行（SHIRAISHI 業務管理）、飾りの線はやめる */
+  .capband{padding:calc(env(safe-area-inset-top,0px) + 4px) 18px 6px}
+  .capband .brand{display:flex;align-items:baseline;gap:10px}
+  .capband .brand::before{display:none}
+  .capband .brand small{margin-top:0}
   /* ===== 立体の地図（11/26 PC の業務管理と同じ作り。three.js＋m3d.js） ===== */
   .hero.map.is-3d{height:37vh;min-height:230px;max-height:370px;background:#070f2e}   /* 12/7 平川さん「もう少し下まで広げて」→広げすぎてアイコンが見えなくなったので1/5ほど戻す */   /* 11/26 前の7割くらい */
   /* 11/26 夜 上が白く曇って見えた（地図の遠くのかすみが時計の帯の下に出る）→ 上の帯だけ夜空の紺でしめる。ピンにはかからない高さ */
@@ -649,7 +654,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-4";
+var BUILD_ID = "20261207-5";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
