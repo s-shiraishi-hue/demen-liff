@@ -151,7 +151,7 @@
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) pos.setY(i, h.ys[i] || 0);
-      material = new THREE.MeshBasicMaterial({ color: 0x0c1c52, transparent: true, alphaMap: mapEdgeTexture() });
+      material = new THREE.MeshBasicMaterial({ color: 0x0c1c52, transparent: true, alphaMap: mapEdgeTexture(), depthWrite: !window.M3D_LITE });   // 12/7 携帯：寄った所の細かい写真を上にかぶせるので、奥行きを書かない（北から南へ塗る順で山の前後は保たれる）
       mapMesh = new THREE.Mesh(geo, material);
       scene.add(mapMesh);
       // 12/7 携帯：まわりに九州全体の写真を平らに敷く（北九州〜福岡の細かい地図の下）
@@ -452,6 +452,89 @@
     const patches = (window.MAP_PATCHES || []).map((b, id) => ({ id, b, cx: toX((b[0] + b[1]) / 2), cz: toZ((b[2] + b[3]) / 2), meshes: {} }));
     const patchTextures = [];
     let patchLoading = 0, patchTick = 0, edgeMap = null;
+
+    // ===== 12/7 携帯：寄った所だけ国土地理院の写真（seamlessphoto）をその場で取ってきて敷く =====
+    // 平川さん「長崎セントラルやGUDENが荒い」。九州全体を1枚で細かくすると携帯で開けないので、地図アプリと同じ小分けのタイルにする
+    // 地図の横はそのまま経度、縦はメルカトルなので、タイル1枚が地面の四角にぴったり重なる。北九州〜福岡の立体の地図の下に敷く
+    const TILE_ON = !!window.M3D_LITE, TILE_MIN_Z = 10, TILE_MAX_Z = 17, TILE_KEEP = 160;
+    const TILE_ROOT = { w: 127.5, e: 134.5, n: 35, s: 29.5 };   // 九州の下敷きと同じ範囲
+    let tileLoading = 0, tileTick = 0, tileFrame = 0;
+    const tileFrustum = new THREE.Frustum(), tileProj = new THREE.Matrix4(), tileBox = new THREE.Box3(), tileV1 = new THREE.Vector3(), tileV2 = new THREE.Vector3();
+    const latOfMerc = m => (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180 / Math.PI;
+    const tileLng = (x, z) => x / Math.pow(2, z) * 360 - 180;
+    const tileLat = (y, z) => latOfMerc(Math.PI * (1 - 2 * y / Math.pow(2, z)));
+    const tileX = (lng, z) => Math.floor((lng + 180) / 360 * Math.pow(2, z));
+    const tileY = (lat, z) => Math.floor((1 - merc(lat) / Math.PI) / 2 * Math.pow(2, z));
+    // 立体の地図のふち（ぼかしてある所）より内側は、立体の地図が上に乗るので取りにいかない
+    const INNER = { w: B.w + (B.e - B.w) * 0.08, e: B.e - (B.e - B.w) * 0.08, n: B.n - (B.n - B.s) * 0.08, s: B.s + (B.n - B.s) * 0.08 };
+    const tileLoader = new THREE.TextureLoader(); tileLoader.setCrossOrigin('anonymous');
+    const tileGet = (z, x, y) => {
+      const key = z + '/' + x + '/' + y;
+      let t = tiles.get(key);
+      if (!t) { t = { key, z, x, y, mesh: null, state: 0, used: 0 }; tiles.set(key, t); }
+      return t;
+    };
+    const tileLoad = t => {
+      if (t.state || tileLoading >= 6) return;
+      t.state = 1; tileLoading++;
+      tileLoader.load(`https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${t.z}/${t.x}/${t.y}.jpg`, tex => {
+        tileLoading--;
+        if (!alive) { tex.dispose(); return; }
+        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        const w = tileLng(t.x, t.z), e = tileLng(t.x + 1, t.z), n = tileLat(t.y, t.z), s = tileLat(t.y + 1, t.z);
+        // 立体の地図にかかるタイルは、山の高さに沿わせて上にかぶせる（寄ったとき、久留米なども細かく見えるように）
+        const cx = (toX(w) + toX(e)) / 2, cz = (toZ(n) + toZ(s)) / 2, tw = toX(e) - toX(w), td = toZ(s) - toZ(n);
+        const onMap = e > B.w && w < B.e && n > B.s && s < B.n;
+        const seg = onMap && heights ? clamp(Math.ceil(tw / (WIDTH / heights.w) / 3), 2, 24) : 1;
+        const g = new THREE.PlaneBufferGeometry(tw, td, seg, seg); g.rotateX(-Math.PI / 2);
+        if (onMap) { const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const gx = cx + pos.getX(i), gz = cz + pos.getZ(i); pos.setY(i, gx < B.w || gx > B.e ? 0 : heightSmooth(gx, gz)); } }
+        const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        m.position.set(cx, onMap ? 0.03 : -0.55 + t.z * 0.01, cz);
+        m.renderOrder = onMap ? 1 + t.z * 0.01 : -1.9 + t.z * 0.05;   // 立体の地図にかかるものはその上、外は九州の下敷き(-2)の上
+        m.visible = false;
+        scene.add(m);
+        t.mesh = m; t.state = 2;
+      }, undefined, () => { tileLoading--; t.state = 3; });   // 海などで写真が無い所は何もしない
+    };
+    const tileDrop = t => {
+      if (t.mesh) { scene.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.map?.dispose(); t.mesh.material.dispose(); }
+      tiles.delete(t.key);
+    };
+    function updateTiles() {
+      if (!TILE_ON) return;
+      tileFrame++;
+      tileProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      tileFrustum.setFromProjectionMatrix ? tileFrustum.setFromProjectionMatrix(tileProj) : tileFrustum.setFromMatrix(tileProj);
+      const px = stage.clientHeight * Math.min(window.devicePixelRatio || 1, 2) / (2 * Math.tan(camera.fov * Math.PI / 360));
+      const want = [];
+      let budget = 90;
+      const visit = (z, x, y) => {
+        if (budget <= 0) return;
+        const w = tileLng(x, z), e = tileLng(x + 1, z), n = tileLat(y, z), s = tileLat(y + 1, z);
+        if (e < TILE_ROOT.w || w > TILE_ROOT.e || s > TILE_ROOT.n || n < TILE_ROOT.s) return;
+        tileBox.set(tileV1.set(toX(w), -1, toZ(n)), tileV2.set(toX(e), 1.5, toZ(s)));
+        if (!tileFrustum.intersectsBox(tileBox)) return;
+        const size = (toX(e) - toX(w)) / Math.max(0.5, tileBox.distanceToPoint(camera.position)) * px;
+        if (size > 380 && z < TILE_MAX_Z) { budget--; for (let i = 0; i < 4; i++) visit(z + 1, x * 2 + (i & 1), y * 2 + (i >> 1)); return; }
+        if (z < 13 && w >= INNER.w && e <= INNER.e && n <= INNER.n && s >= INNER.s) return;   // 立体の地図より粗い段は、その内側では敷かない
+        if (z >= TILE_MIN_Z) { want.push(tileGet(z, x, y)); budget--; }
+      };
+      const z0 = 7;
+      for (let x = tileX(TILE_ROOT.w, z0); x <= tileX(TILE_ROOT.e, z0); x++) for (let y = tileY(TILE_ROOT.n, z0); y <= tileY(TILE_ROOT.s, z0); y++) visit(z0, x, y);
+      // 近いものから読む。読み終わるまでは、もう読めている1つ上の段の写真で代わりにうめる
+      want.sort((a, b) => b.z - a.z);
+      const show = new Set();
+      want.forEach(t => {
+        t.used = tileFrame; tileLoad(t);
+        if (t.state === 2) { show.add(t); return; }
+        for (let z = t.z - 1, x = t.x >> 1, y = t.y >> 1; z >= TILE_MIN_Z; z--, x >>= 1, y >>= 1) {
+          const p = tiles.get(z + '/' + x + '/' + y);
+          if (p && p.state === 2) { p.used = tileFrame; show.add(p); break; }
+        }
+      });
+      tiles.forEach(t => { if (t.mesh) t.mesh.visible = show.has(t); });
+      if (tiles.size > TILE_KEEP) [...tiles.values()].filter(t => t.used < tileFrame && t.state !== 1).sort((a, b) => a.used - b.used).slice(0, tiles.size - TILE_KEEP).forEach(tileDrop);
+    }
     const heightSmooth = (x, z) => {
       if (!heights) return 0;
       const u = clamp((x + WIDTH / 2) / WIDTH * (heights.w - 1), 0, heights.w - 1.001), v = clamp((z + DEPTH / 2) / DEPTH * (heights.h - 1), 0, heights.h - 1.001);
@@ -596,6 +679,7 @@
       });
       stage.classList.toggle('is-near', now.dist < 42);
       if (patches.length && !(patchTick++ % 8)) updatePatches();
+      if (TILE_ON && !(tileTick++ % 4)) updateTiles();
       renderer.render(scene, camera);
       if (now.dist < (window.M3D_LITE ? 600 : 160)) { place(stage.clientWidth, stage.clientHeight); if (!window.M3D_LITE || doDeclutter) declutter(); }
     };

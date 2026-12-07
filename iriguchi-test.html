@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-gyomu-512.png">
 <meta name="apple-mobile-web-app-title" content="業務管理">
 <link rel="manifest" href="gyomu.webmanifest">
-<link rel="preload" as="image" href="m3d-kyushu.jpg">   <!-- 12/7 九州の下敷きを先に読んでおく（押してから出るのを待たない） -->
+<link rel="preload" as="image" href="m3d-kyushu.jpg" crossorigin="anonymous">   <!-- 12/7 九州の下敷きを先に読んでおく（押してから出るのを待たない） -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#070F2E">
@@ -231,6 +231,11 @@
   .h-pin-name{position:absolute;bottom:calc(var(--h) + 13px);left:0;transform:translateX(-50%);padding:1px 6px;border-left:3px solid var(--co,#9cc3ff);border-radius:3px;background:rgba(8,14,38,.66);color:#e6ecff;font:500 10px/1.5 "Noto Sans JP",sans-serif;white-space:nowrap}
   .h-pin.no-name .h-pin-name{display:none}   /* 重なる名前だけ隠す */
   .h-pin.is-other .h-pin-name{bottom:calc(var(--h) + 9px);padding:0 4px;border-left-width:2px;font-size:9.5px;line-height:1.45;background:rgba(8,14,38,.55);color:#dfe7ff}   /* 11/26 今日以外の現場は小さく名前 */
+  .m3-title{position:absolute;right:10px;bottom:16px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#fff;text-shadow:0 1px 4px rgba(5,12,40,.9);pointer-events:none;font-family:"Noto Sans JP",sans-serif}
+  .m3-title b{font:800 13px/1 "Inter",sans-serif;letter-spacing:.14em}
+  .m3-title small{font:700 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.06em}
+  .m3-title span{font-size:11px;font-weight:500;opacity:.9}
+  .m3-credit{position:absolute;right:10px;bottom:3px;z-index:5;font:500 8.5px/1 "Noto Sans JP",sans-serif;color:rgba(255,255,255,.55);pointer-events:none}
   .co-sh{--co:#5AA9FF}.co-nk{--co:#3DDC97}.co-ym{--co:#FF8A5B}
   .h-pin.is-today.co-nk .h-pin-head,.h-pin.is-today.co-ym .h-pin-head{box-shadow:0 6px 16px rgba(4,9,32,.55),0 0 0 3px var(--co)}   /* 12/7 中嶋・山下の今日の現場は札のふちも会社の色 */
   .m3-views{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;display:flex;gap:6px;justify-content:flex-start}
@@ -286,6 +291,8 @@
   <div id="tiles" aria-hidden="true"></div>
   <div id="labels" aria-hidden="true"></div>
   <div id="pins"></div>
+  <div class="m3-title"><b>SHIRAISHI <small>業務管理</small></b><span id="m3date"></span></div>   <!-- 12/7 平川さん：名前と日付を、ぼやけない地図の下の右に -->
+  <span class="m3-credit" aria-hidden="true">国土地理院</span>   <!-- 12/7 寄った所の写真をその場で国土地理院から取るので、出典を小さく出す -->
 </header>   <!-- 11/26 出典「国土地理院」の文字はいったん外す（白石さん：後で入れる） -->
 
 <main>
@@ -312,7 +319,7 @@
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.M3D_LITE = true; window.M3D_START = 'iri'; window.MAP_PATCHES = [];</script>
-<script defer src="m3d.js?v=8"></script>
+<script defer src="m3d.js?v=9"></script>
 <script>
 var LIFF = '2011897591-HBBipfnN';
 var PASS_KEY = 'gyomu-pass';
@@ -675,7 +682,8 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-11";
+var BUILD_ID = "20261207-12";
+(function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = (d.getUTCMonth() + 1) + "月" + d.getUTCDate() + "日（" + "日月火水木金土"[d.getUTCDay()] + "）"; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
