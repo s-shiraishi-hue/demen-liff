@@ -173,7 +173,9 @@
   #menu .lb{font:500 11.5px/1 "Noto Sans JP",sans-serif;letter-spacing:.12em;color:#111}
   #menu .en{margin-top:-3px;font:600 7.5px/1 "Inter",sans-serif;letter-spacing:.22em;color:rgba(17,17,17,.45)}
   #menu .app.soon .tile,#menu .app.soon .lb,#menu .app.soon .en{opacity:.3;filter:none}
-  #menu .app.soon .cs{display:none}
+  /* 12/8 平川さん：まだできていないものは「予定」。英語の小さい字の代わりに同じ場所へ（高さを増やさない） */
+  #menu .app.soon .en{display:none}
+  #menu .app.soon .cs{margin-top:-3px;font:500 8.5px/1 "Noto Sans JP",sans-serif;letter-spacing:.2em;color:rgba(17,17,17,.45)}
   /* 12/7 平川さん：下のアイコンが少しはみ出る → 丸とすき間を少し詰めて1画面に */
   #menu .grp{padding:9px 0 10px}
   #menu .grp:first-child{padding-top:2px}
@@ -182,6 +184,11 @@
   #menu .app{gap:6px}
   #menu .tile{width:52px;height:52px}
   #menu .tile svg.gl{width:24px;height:24px}
+  /* 12/8 平川さん：アイコンに色（見本③ 淡い色の丸）。丸はうすい色・絵は濃い色。押すと濃い色に白い絵。予定は色を抜いて薄く */
+  #menu .tile{border:0;background:var(--lt)}
+  #menu .tile svg.gl{stroke:var(--dk);stroke-width:1.5}
+  #menu .app:active .tile{background:var(--dk)}
+  #menu .app.soon .tile{filter:saturate(0)}
   /* 12/7 夜 平川さん「SITEの上をほんの少し狭めて、下を少しだけ上げる」 */
   main{padding-top:6px}
   #menu .grp:first-child{padding-top:0}
@@ -371,10 +378,11 @@ var GROUPS = [
     { k:'hai', label:'人員配置',     c:['#2FC4B2','#0B7F73'], href:'haichi-view-test.html' },
     { k:'dai', label:'台帳登録',     c:['#9B7BFF','#5B34D6'], href:'daicho.html' }   // 11/26 工事台帳に新規登録（社長／専務を選ぶ）
   ]],
-  ['加工', [ { k:'kak', label:'加工管理', c:['#FFA24D','#E0620F'], dyn:'kako' },
-              { k:'req', label:'加工依頼', c:['#FFC24D','#D9822B'], line:'kako-req' } ]],   // 11/26 白石さんOK：職人は Google が無いので、依頼は LINE の通り道（kako-test.html）で開く。加工管理は Google にログインした人だけ
+  // 12/8 平川さん：加工管理・加工依頼・アルコール・勤怠はまだ完成していないので「予定」（薄く・押せない）。できたら yotei:1 を消すだけで元に戻る
+  ['加工', [ { k:'kak', label:'加工管理', c:['#FFA24D','#E0620F'], dyn:'kako', yotei:1 },
+              { k:'req', label:'加工依頼', c:['#FFC24D','#D9822B'], line:'kako-req', yotei:1 } ]],   // 11/26 白石さんOK：職人は Google が無いので、依頼は LINE の通り道（kako-test.html）で開く。加工管理は Google にログインした人だけ
    // 11/26 管理と依頼を分ける（依頼は ?open=request でフォームから開く）。iPad は画面の幅で自動で iPad の形   // 11/26：昨日の練習用 Web 版を開く。アドレスは合言葉のあとに受け取る
-  ['その他', [ { k:'alc', label:'アルコール', c:['#5BC8F5','#1680C9'], dyn:'alc' }, { k:'kin', label:'勤怠', c:['#FF7A6B','#D9363E'], dyn:'kin' } ]]   // 11/26 白石さん「両方おいてみて」：行き先は加工管理と同じく合言葉のあとに受け取る
+  ['その他', [ { k:'alc', label:'アルコール', c:['#5BC8F5','#1680C9'], dyn:'alc', yotei:1 }, { k:'kin', label:'勤怠', c:['#FF7A6B','#D9363E'], dyn:'kin', yotei:1 } ]]   // 11/26 白石さん「両方おいてみて」：行き先は加工管理と同じく合言葉のあとに受け取る
 ];
 // iPhone のアイコンの角（なめらかな四角）
 var SQ = (function(s){ var r=s/2,p=[]; for(var i=0;i<96;i++){ var t=i/96*2*Math.PI,c=Math.cos(t),n=Math.sin(t); p.push((r+r*Math.sign(c)*Math.pow(Math.abs(c),.4)).toFixed(2)+','+(r+r*Math.sign(n)*Math.pow(Math.abs(n),.4)).toFixed(2)); } return 'M'+p.join('L')+'Z'; })(62);
@@ -382,13 +390,14 @@ var k = 0;
 document.getElementById('groups').innerHTML = GROUPS.map(function(g, gi){
   return '<section class="grp in" style="animation-delay:'+(.1+gi*.07)+'s"><h2>'+(EN_GRP[g[0]]||g[0])+'<span>'+g[0]+'</span></h2><div class="grid">'+g[1].map(function(a){
     var id = k++;
-    var tile = '<span class="tile"><svg class="sh" width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><defs>'+
+    var tile = '<span class="tile" style="--lt:'+a.c[0]+'26;--dk:'+a.c[1]+'"><svg class="sh" width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><defs>'+
       '<linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop class="b" offset="0" stop-color="'+a.c[0]+'" stop-opacity=".78"/><stop class="b" offset="1" stop-color="'+a.c[1]+'" stop-opacity=".86"/></linearGradient>'+
       '<linearGradient id="h'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
       '<radialGradient id="r'+id+'" cx=".28" cy=".18" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
       '<linearGradient id="e'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>'+
       '</defs><path d="'+SQ+'" fill="url(#g'+id+')"/><path d="'+SQ+'" fill="url(#h'+id+')"/><path d="'+SQ+'" fill="url(#r'+id+')"/><path d="'+SQ+'" fill="none" stroke="url(#e'+id+')" stroke-width="1.4"/></svg>'+
       '<svg class="gl" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+GL[a.k]+'</svg></span><span class="lb">'+a.label+'</span><span class="en">'+(EN_LB[a.k]||'')+'</span>';
+    if (a.yotei) return '<span class="app soon" aria-disabled="true">'+tile+'<span class="cs">予定</span></span>';
     if (a.dyn) return '<a class="app" href="#" data-dyn="'+a.dyn+'">'+tile+'</a>';
     if (a.line) return '<a class="app" href="#" data-line="'+a.line+'">'+tile+'</a>';
     if (a.href) return '<a class="app" href="'+a.href+'">'+tile+'</a>';
