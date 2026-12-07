@@ -296,7 +296,7 @@
       }
       stopIntro();
       dragging = true; touched = true; moved = 0; px = e.clientX; py = e.clientY; pointerKind = e.pointerType;
-      dragMode = e.button === 2 || e.ctrlKey || e.metaKey || (e.pointerType === 'touch' && window.M3D_LITE) ? 'rotate' : 'pan';
+      dragMode = e.button === 2 || e.ctrlKey || e.metaKey ? 'rotate' : 'pan';   // 12/7 平川さん：携帯も1本指はそのまま移動（回すのは2本指をひねる）
       stage.classList.add('is-grabbing');
     };
     const onPointerMove = e => {
