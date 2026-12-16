@@ -31,7 +31,7 @@
   .must { font-size: 10.5px; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 1px 6px; }
   .opt { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
   .hint { margin: 0; font-size: 11.5px; color: var(--muted); }
-  input[type=text], input[type=date], select { font: inherit; font-size: 16px; width: 100%; color: var(--ink); background: var(--field); border: 1.5px solid var(--line); border-radius: 9px; padding: 11px 12px; }
+  input[type=text],input[type=password], input[type=date], select { font: inherit; font-size: 16px; width: 100%; color: var(--ink); background: var(--field); border: 1.5px solid var(--line); border-radius: 9px; padding: 11px 12px; }
   .bad input, .bad select { border-color: var(--warn); background: var(--warn-bg); }
   .err { margin: 0; font-size: 12px; color: var(--warn); font-weight: 700; }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
@@ -65,7 +65,22 @@
 <div class="wrap">
   <header><a class="back" href="iriguchi.html" id="toiriguchi" hidden>‹ 業務管理</a><h1>工事台帳 新規登録</h1></header>
 
-  <form class="card" id="screen-form" novalidate>
+  <form class="card" id="screen-pass" hidden novalidate>
+    <div class="f">
+      <label for="pass">合言葉</label>
+      <input type="password" id="pass" autocomplete="off" maxlength="50">
+      <p class="err" id="err-pass" hidden></p>
+    </div>
+    <button type="submit" class="submit" id="pass-go">開く</button>
+    <p class="note">業務管理の入口と同じ合言葉です。1回入れると、この携帯が覚えます。</p>
+  </form>
+
+  <section class="card" id="screen-load" aria-live="polite">
+    <p style="margin:0;font-family:var(--font-d);font-weight:700;font-size:16px" id="load-msg">読み込んでいます…</p>
+    <button type="button" class="again" id="load-again" hidden>もう一度読み込む</button>
+  </section>
+
+  <form class="card" id="screen-form" hidden novalidate>
     <div class="f">
       <label id="lab-co">会社 <span class="must">必須</span></label>
       <div class="seg" role="group" aria-labelledby="lab-co">
@@ -180,7 +195,8 @@
 
 <script>
 (function () {
-  var TOKEN = 'shiraishi-daicho-2026-7Qp3';
+  // 登録用の鍵はやめた。入口と同じ合言葉を送り、台帳の受付が確かめる（2026-12-17 平川さん）
+  var PASS_KEY = 'gyomu-pass';   // 入口と同じ（この携帯が覚えている）
 
   var EXEC = {
     '白石': 'https://script.google.com/macros/s/AKfycbxPnfp9I3xgo_lBTbr8-QZZuBQW5XLXz9A3bcQvanXElK7_xJnKQDI6gs9zfCA0aMc/exec',
@@ -188,65 +204,9 @@
     '山下': 'https://script.google.com/macros/s/AKfycbygE_QrjJv73NnFUtBq7Muop5amA_D0cXPSnoA4XXYHPNW1H5q8I6Qub7xyn-k5ku8q/exec'
   };
 
-  // 顧客は会社ごとに別。白石は「よく使う」も持っている
-  var CUST_CO = {
-    '白石': {
-    'あ': ['アルテック', '青山ルーフ 株式会社', 'アサヒ鐵鋼販売', 'アクアライン', 'アートビルド', 'アリ・ユアーズ', '青井管材', '秋重板金', '淺原淨士建築', '旭鐵鋼販売', '安全工業', 'アルカナデザイン', 'アキモト', 'あゆみ工務店', 'あつお建設'],
-    'い': ['池田興業 株式会社', '株式会社 石蔵商店', '伊原金属 株式会社', '伊藤健次', '今村組', '稲益造船 株式会社', '池田', 'イシダ組', '飯沼設備', 'イノクリート', '井上ルーフテック', '石橋医院', '犬丸', '池田冷熱', '到津の森', '入江製菓', '井上板金加工所', 'インテリア多村', 'イマサ', 'IRIE'],
-    'う': ['ウォーリスト', '株式会社占部建築板金'],
-    'え': ['エレベーターコミュニケーションズ 株式会社 北九州支店', 'エスワークス', 'エムイーシーテクノ', '江田建設'],
-    'お': ['岡田宮', '小野美装', '奥村組', 'ONグループ', '小田工業', '大石建設', '大江鉄工所', '緒方組', '太田博商店', '大石工務店', '大島建設', '大山土木', 'オーエヌグループ', 'お富久', 'おおひら'],
-    'か': ['カフェ四稀', '株式会社 金城工業', '兼平組', '川原硝子', '河野板金', '神村鉄工', '河村建設', '川頭創設', '甲斐鈑金', '片島塗装', '河津工務店', '柏木板金', '川崎板金', 'カネタケ'],
-    'が': ['元旦'],
-    'き': ['北九州市教育委員会', '北工業', '北九州管工', '九州アート', '機設', '協和', '北九州日産20191012', '九州電話サービス(株)　20201009', '九州米油', '九州トレード', '九商', '北九州印刷'],
-    'く': ['久保工務店', 'クロキ創建', '黒木創建　山口', '葛西組', '窪田建設工業', '熊手銀天街アーケード', '熊手商店街', '熊手アーケード', '栗丸工業', '熊野神社'],
-    'け': ['建築板金サポート', 'ケントク'],
-    'こ': ['コンパス', '小林板金', '小柳建設', '高栄自動車', '江南', '小林建設', '古賀技研', '児玉', '光栄産業', '上津役幼稚園', 'コーケン', 'コストコ', 'コア企画', '功建工業株式会社'],
-    'ご': ['後藤金属'],
-    'さ': ['三協工業 株式会社', '三光ハウス 株式会社', 'SASAKEN 株式会社', '三晃金属工業 株式会社', '坂本窯業', '迫田板金', '坂井正記商店', '佐藤工務店', 'サンロードスチール'],
-    'し': ['株式会社 SHIMIZU', '株式会社 シノダ建工', '株式会社 Joy Creator', 'シラザワ技建工業 株式会社', 'ジョウセイ 株式会社', '信和鋼板 株式会社', '下上津役幼稚園', '重光工業', '白石産業', '白瀧', '白澤技建', '新栄建設', '心明土木', '尚和', '市立病院'],
-    'じ': ['ジュピター'],
-    'す': ['株式会社 すまいえ', 'スカイルーフ', 'スカイルーフ玉川', '末吉建設', '須原建材', 'スマイルホーム(藤井)'],
-    'せ': ['青州建設', 'セキノ興産'],
-    'ぞ': ['造夢'],
-    'た': ['田代建設 株式会社', '株式会社 田中商店(ニューテック)', '有限会社 ダイコク', '有限会社 大貫工業', '多恵馬建設(緒方組)', '太平運輸 株式会社', 'タカキライフサービス', '高野興産', '高装', '高砂', '高田工業所', '辰義工業株式会社', '辰巳屋', '竹永板金', '田向工業', '泰平住建', '太平プレテック', 'ダイムワカイ'],
-    'だ': ['株式会社 大智', 'ダイワ設備', '大功建設', '大雄建設', '大栄', 'ダイト工業'],
-    'ち': ['有限会社 中央テント', '千誠工業', '千々木工業', '忠和建設'],
-    'つ': ['有限会社 鶴嶋工業', '有限会社 坪井板金工業所', '津上産業 株式会社', 'つのだ', '筒井建装', '津田産業', 'ツバサ'],
-    'て': ['テスト顧客株式会社', '寺沢板金', 'デンヒチ', 'DSテック'],
-    'で': ['ディーエステック', 'Decorate Company'],
-    'と': ['株式会社 トモテック', '株式会社 東祥', '徳永建設', '東昇', 'トーヨー化成', '遠見建材', '東洋緑地建設', '東洋不動産', '東洋ビルド', '旧東洋ルーフ大森　ハルディンルーフ', 'トーケン設計'],
-    'な': ['株式会社 中嶋板金工業', '株式会社 那智商会 夕原工場', '株式会社 中川工業']
-  },
-    '中嶋': {
-      'う': ['有限会社嬉野板金'],
-      'こ': ['鋼和ルーフ 株式会社'],
-      'さ': ['株式会社三新建設', '有限会社坂田工務店'],
-      'し': ['下関福永鉄工所'],
-      'せ': ['西部システム・エンジニアリング 株式会社', '有限会社千成興産'],
-      'た': ['株式会社大洋建設', '太平運輸 株式会社'],
-      'つ': ['津上産業 株式会社'],
-      'て': ['株式会社テイル'],
-      'と': ['株式会社友田組', 'トータルスタッフ'],
-      'な': ['仲建設株式会社', '株式会社ナンリ', '株式会社中川工業'],
-      'に': ['日鉄テックスエンジ 株式会社'],
-      'び': ['ビルドサポート・N'],
-      'ふ': ['藤高組', 'フクナガ'],
-      'ま': ['株式会社松本建築工房'],
-      'め': ['株式会社メタルテック'],
-      'も': ['門司福永鉄工'],
-      'や': ['株式会社山口総合建設'],
-      'よ': ['吉田建設'],
-      'る': ['Roofers craft']
-    },
-    '山下': {}
-  };
-
-  var FREQ_CO = {
-    '白石': ['三協工業 株式会社', '三光ハウス 株式会社', '田代建設 株式会社', 'ONグループ', 'PROTECQS', 'SASAKEN 株式会社', 'アサヒ鐵鋼販売', 'オーエヌグループ', 'カネタケ', 'カフェ四稀', 'グローバル･ソリューション', 'ジョウセイ 株式会社', 'シラザワ技建工業 株式会社', 'スカイルーフ', 'セキノ興産', 'ダイムワカイ', 'ディーエステック', 'デンヒチ', 'ニナキ板金', 'ファーバン都市開発', 'フォレスト・ブルー', 'マスタックエフ 株式会社', 'マツゲン', 'マルヨ', 'ライムイシモト', 'ワイズアイデア 有限会社', '井上板金加工所', '稲益造船 株式会社', '岡田宮', '下上津役幼稚園', '株式会社 Joy Creator', '株式会社 SHIMIZU', '株式会社 シノダ建工', '株式会社 トモテック', '株式会社 ハウテックス 北九州営業所', '株式会社 安成工務店 福岡支店 福岡建築事業部', '株式会社 金城工業', '株式会社 古川板金工業', '株式会社 石蔵商店', '株式会社 中嶋板金工業', '株式会社 田中商店(ニューテック)', '株式会社 渡辺藤吉本店', '株式会社 那智商会 夕原工場', '株式会社 明建', '株式会社ミリオンテック', '株式会社三吉', '機設', '宮川産業', '協和', '九州米油', '熊手商店街', '建築板金サポート', '元旦', '功建工業株式会社', '江田建設', '甲斐鈑金', '三晃金属工業 株式会社', '山岡建工'],
-    '中嶋': [],
-    '山下': []
-  };
+  // 顧客の一覧は、このページには書かない。合言葉が合った携帯にだけ、台帳の受付から渡す（2026-12-17 平川さん）
+  var CUST_CO = { '白石': {}, '中嶋': {}, '山下': {} };
+  var FREQ_CO = { '白石': [], '中嶋': [], '山下': [] };
 
   var $ = function (id) { return document.getElementById(id); };
   var co = '白石', kcMode = 'exist', genbaTouched = false;
@@ -381,7 +341,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
-        token: TOKEN, tanto: tanto, isNew: isNew, kokyaku: kokyaku, kana: kana,
+        p: getPass(), tanto: tanto, isNew: isNew, kokyaku: kokyaku, kana: kana,
         ankenmei: anken, genba: genba, keiyaku: keiyaku,
         jusho: $('jusho').value.trim(), kigen: $('kigen').value
       })
@@ -391,6 +351,9 @@
         $('done-id').textContent = res.id;
         $('done-name').textContent = genba;
         $('screen-done').hidden = false;
+      } else if (res && res.bad) {
+        // 合言葉が変わったとき。入れた内容は残したまま聞き直す
+        setPass(''); askPass('合言葉が変わりました。もう一度入れてください');
       } else {
         showFail((res && res.error) || '登録できませんでした');
       }
@@ -427,7 +390,41 @@
     window.scrollTo(0, 0);
   });
 
-  rebuildKana();
+  // ===== 合言葉と顧客の一覧 =====
+  var loaded = false;
+  function getPass() { try { return localStorage.getItem(PASS_KEY) || ''; } catch (e) { return memPass; } }
+  var memPass = '';
+  function setPass(v) { memPass = v; try { if (v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); } catch (e) {} }
+  function only(id) {
+    ['screen-pass', 'screen-load', 'screen-form', 'screen-busy', 'screen-done', 'screen-fail'].forEach(function (x) { $(x).hidden = x !== id; });
+  }
+  function askPass(msg) {
+    only('screen-pass');
+    $('err-pass').textContent = msg || ''; $('err-pass').hidden = !msg;
+    $('pass').value = ''; $('pass').focus();
+  }
+  function load(v) {
+    only('screen-load'); $('load-msg').textContent = '読み込んでいます…'; $('load-again').hidden = true;
+    fetch(EXEC['白石'], {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ p: v, act: 'kokyaku' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.cust) {
+        setPass(v);
+        if (!loaded) { CUST_CO = j.cust; FREQ_CO = j.freq; loaded = true; rebuildKana(); }
+        only('screen-form');
+      } else if (j && j.bad) { setPass(''); askPass(j.error); }
+      else loadFail((j && j.error) || '読み込めませんでした');
+    }).catch(function () { loadFail('つながりませんでした。電波のよいところでもう一度'); });
+  }
+  function loadFail(msg) { $('load-msg').textContent = msg; $('load-again').hidden = false; }
+  $('load-again').addEventListener('click', function () { if (getPass()) load(getPass()); else askPass(''); });
+  $('screen-pass').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('pass').value.trim();
+    if (v) load(v);
+  });
+  if (getPass()) load(getPass()); else askPass('');
 })();
 </script>
 </body>
