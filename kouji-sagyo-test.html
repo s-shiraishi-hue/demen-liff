@@ -17,6 +17,7 @@ h1{font-size:24px;margin:18px 0 12px}h2{font-size:17px;margin:26px 0 4px}h2 smal
 .rw{display:flex;align-items:center;gap:10px;min-height:62px;border-bottom:1px solid #f0ede8}.rw:last-child{border:0}.rw .w{flex:1;font-size:16px;font-weight:600}.rw .w small{display:block;font-weight:400;font-size:12.5px;color:#6f6d66}
 .st{width:48px;height:48px;border-radius:12px;border:1.5px solid #cfcbc2;background:#fff;font-size:24px;line-height:1}.st:disabled{opacity:.3;cursor:default}
 .v{width:4.6em;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.v small{font-size:12.5px;font-weight:400}.v.z{color:#a3401f}
+.rw:has(+.dt){border:0}.dt{padding:2px 0 12px;border-bottom:1px solid #f0ede8}.dt:last-child{border:0}.dt .ch{gap:6px}.dt .ch button{min-height:42px;min-width:0;padding:0 13px;font-size:14.5px;font-weight:500;border-radius:999px}.dt label{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:#6f6d66}.dt input{width:92px;min-height:42px;font-size:16px;text-align:right;padding:0 10px;border:1.5px solid #cfcbc2;border-radius:10px;background:#fff}
 .auto{width:106px;text-align:center;font-size:12.5px;color:#28544A;background:#DDEDEA;border-radius:8px;padding:6px 0}
 .sum{margin-top:10px;font-size:14.5px;padding:10px 14px;border-radius:12px;background:#DDEDEA;color:#1f4a40}.sum.ng{background:#FBE9DF;color:#8a3416}
 .go{width:100%;min-height:56px;margin-top:26px;border:0;border-radius:14px;background:#1a1a18;color:#fff;font-size:17px;font-weight:600}
@@ -43,40 +44,46 @@ var SITES=DATA.reports.slice().sort(function(a,b){var x=a[C['日付']]+a[C['送�
   return{n:esc(d.alias[0]?d.alias[0]+'（'+n+'）':n),own:esc(r[C['自社メンバー']].split(',').join('、')||'なし'),a:+r[C['自社人工']]||0,p:+r[C['協力人工(合計)']]||0,ps:esc(r[C['協力会社(人工/残業)']].replace(/×([\d.]+)\(残\d+分\)/g,' $1').replace(/, /g,'、')||'なし'),w:d.work.split(/[,、]\s*/).filter(String).map(esc)}}).filter(function(x){return x.a+x.p>0}).slice(0,6);
 if(!SITES.length){document.body.innerHTML='<p style="padding:40px 0">まだ報告がありません。</p>';return}
 var ALL=['屋根','外壁','樋','役物','板金','補修','解体','その他'];
-var s,pick,val,more,$=function(i){return document.getElementById(i)};
+// 作業ごとの詳しい項目。★仮：中身は職長に聞いて決める。k＝押して選ぶもの、u＝数量の単位。無い作業は何も出ない
+var DET={'屋根':{k:['下地','本体','棟・けらば'],u:'㎡'},'外壁':{k:['下地','本体','水切り'],u:'㎡'},'樋':{k:['軒樋','竪樋','受け金物'],u:'m'},'役物':{k:['加工','取付'],u:'m'}};
+var s,pick,val,det,more,$=function(i){return document.getElementById(i)};
 $('site').innerHTML=SITES.map(function(x,i){return'<option value="'+i+'">'+x.n+'</option>'}).join('');
 $('site').onchange=function(){load(+this.value)};
-function load(i){s=SITES[i];s.t=s.a+s.p;pick=[];val={};more=!s.w.length;
+function load(i){s=SITES[i];s.t=s.a+s.p;pick=[];val={};det={};more=!s.w.length;
   $('info').innerHTML='<div class="ln"><span>自社</span><span>'+s.own+'</span></div><div class="ln"><span>協力</span><span>'+s.ps+'</span></div><div class="ln"><span>人工</span><span><b>'+s.t+'</b> 人工（自社 '+s.a+'・協力 '+s.p+'）</span></div>';
   $('hint').textContent=s.w.length?'この現場の作業から選びます。':'台帳に工事内容がない現場なので、全部の作業が出ます。';draw()}
 // 最後に選んだ作業が「残り」。ほかの作業で使った分を引いて自動で決まる
+function dt(w){var D=DET[w],v=det[w]||(det[w]={k:[],q:''});if(!D)return'';return'<div class="dt"><div class="ch">'+D.k.map(function(x){return'<button data-x="'+x+'" data-o="'+w+'" aria-pressed="'+(v.k.indexOf(x)>=0)+'">'+x+'</button>'}).join('')+'</div><label>数量 <input data-q="'+w+'" inputmode="decimal" maxlength="7" value="'+v.q+'"> '+D.u+'</label></div>'}
+function dtx(w){var v=det[w];if(!v||!DET[w])return'';return v.k.concat(v.q?[v.q+DET[w].u]:[]).join('・')}
 function rest(){return s.t-pick.slice(0,-1).reduce(function(t,w){return t+val[w]},0)}
 function left(){return pick.slice(0,-1).filter(function(w){return!val[w]})}
 function draw(){
   var show=more?s.w.concat(ALL.filter(function(w){return s.w.indexOf(w)<0})):s.w;
   $('ch').innerHTML=show.map(function(w){var on=pick.indexOf(w)>=0;return'<button data-w="'+w+'" aria-pressed="'+on+'"'+(!on&&pick.length&&rest()<1?' disabled':'')+'>'+w+'</button>'}).join('')+(more?'':'<button class="ot" data-m="1">ほかの作業</button>');
   if(!pick.length){$('rows').innerHTML='';return}
-  if(pick.length===1){$('rows').innerHTML='<div class="sum">'+pick[0]+'に '+s.t+'人工ぜんぶ入ります。</div>';return}
+  if(pick.length===1){$('rows').innerHTML='<div class="sum">'+pick[0]+'に '+s.t+'人工ぜんぶ入ります。</div>'+(DET[pick[0]]?'<div class="box" style="margin-top:10px">'+dt(pick[0])+'</div>':'');return}
   var L=left();
   $('rows').innerHTML='<div class="box" style="margin-top:12px">'+pick.map(function(w,i){var last=i===pick.length-1,v=last?rest():val[w];
     return'<div class="rw"><span class="w">'+w+'</span>'+(last?'<span class="v">'+v+'<small> 人工</small></span><span class="auto">残りが入ります</span>'
-     :'<button class="st" data-d="-0.5" data-k="'+w+'" aria-label="'+w+'をへらす"'+(v<=0?' disabled':'')+'>−</button><span class="v'+(v?'':' z')+'">'+v+'<small> 人工</small></span><button class="st" data-d="0.5" data-k="'+w+'" aria-label="'+w+'をふやす"'+(rest()<=0.5?' disabled':'')+'>＋</button>')+'</div>'}).join('')
+     :'<button class="st" data-d="-0.5" data-k="'+w+'" aria-label="'+w+'をへらす"'+(v<=0?' disabled':'')+'>−</button><span class="v'+(v?'':' z')+'">'+v+'<small> 人工</small></span><button class="st" data-d="0.5" data-k="'+w+'" aria-label="'+w+'をふやす"'+(rest()<=0.5?' disabled':'')+'>＋</button>')+'</div>'+dt(w)}).join('')
    +'</div>'+(L.length?'<div class="sum ng">'+L.join('と')+'の人工を ＋ で入れてください。</div>':'<div class="sum">合計 '+s.t+'人工で、今日の人工と合っています。</div>')}
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
   if(d.m){more=true;draw()}
-  else if(d.w){var i=pick.indexOf(d.w);if(i>=0){pick.splice(i,1);delete val[d.w]}else{pick.push(d.w);val[d.w]=0}draw()}
+  else if(d.x){var a=det[d.o].k,n=a.indexOf(d.x);n>=0?a.splice(n,1):a.push(d.x);b.setAttribute('aria-pressed',n<0)}
+  else if(d.w){var i=pick.indexOf(d.w);if(i>=0){pick.splice(i,1);delete val[d.w];delete det[d.w]}else{pick.push(d.w);val[d.w]=0}draw()}
   else if(d.k){val[d.k]+=+d.d;draw();var f=document.querySelector('[data-k="'+d.k+'"][data-d="'+d.d+'"]');if(f&&!f.disabled)f.focus({preventScroll:true})}});
+document.addEventListener('input',function(e){var w=e.target.dataset.q;if(w){e.target.value=e.target.value.normalize('NFKC').replace(/[^\d.]/g,'');det[w].q=e.target.value}});
 $('go').onclick=function(){
   if(left().length){$('rows').scrollIntoView({block:'center'});return}
   var r=pick.map(function(w,i){return[w,i===pick.length-1?rest():val[w]]}),D=$('dlg');
-  D.innerHTML='<h2>この内容で送りますか？</h2><div class="ln"><span>現場</span><span>'+s.n+'</span></div><div class="ln"><span>人工</span><span>'+s.t+' 人工</span></div><div class="ln"><span>作業</span><span>'+(r.map(function(x){return x[0]+' '+x[1]}).join('、')||'選んでいません')+'</span></div><button class="go" id="ok">送信する</button><button class="bk" id="no">修正する</button>';
+  D.innerHTML='<h2>この内容で送りますか？</h2><div class="ln"><span>現場</span><span>'+s.n+'</span></div><div class="ln"><span>人工</span><span>'+s.t+' 人工</span></div><div class="ln"><span>作業</span><span>'+(r.map(function(x){return'<span style="display:block">'+x[0]+' '+x[1]+'人工'+(dtx(x[0])?'（'+dtx(x[0])+'）':'')+'</span>'}).join('')||'選んでいません')+'</span></div><button class="go" id="ok">送信する</button><button class="bk" id="no">修正する</button>';
   D.showModal();$('no').onclick=function(){D.close()};
   $('ok').onclick=function(){var mx=Math.max.apply(null,r.map(function(x){return x[1]}));
-    D.innerHTML='<h2>工事別ページでは、こう見えます</h2><p class="hint">'+s.n+'　今日の分。見本なので送っていません。</p>'+(r.length?r.map(function(x){return'<div class="g"><span>'+x[0]+'</span><i style="width:'+x[1]/mx*100+'%"></i><span>'+x[1]+' 人工</span></div>'}).join(''):'<div class="g" style="grid-template-columns:1fr 6em"><span>作業の記入なし</span><span>'+s.t+' 人工</span></div>')+'<button class="bk" id="no">閉じる</button>';$('no').onclick=function(){D.close()}}};
+    D.innerHTML='<h2>工事別ページでは、こう見えます</h2><p class="hint">'+s.n+'　今日の分。見本なので送っていません。</p>'+(r.length?r.map(function(x){return'<div class="g"><span>'+x[0]+'</span><i style="width:'+x[1]/mx*100+'%"></i><span>'+x[1]+' 人工</span></div>'+(dtx(x[0])?'<p class="hint" style="margin:0 0 6px 4.6em">'+dtx(x[0])+'</p>':'')}).join(''):'<div class="g" style="grid-template-columns:1fr 6em"><span>作業の記入なし</span><span>'+s.t+' 人工</span></div>')+'<button class="bk" id="no">閉じる</button>';$('no').onclick=function(){D.close()}}};
 load(0);
 }
 
-var API='https://script.google.com/macros/s/AKfycbyDZq8hjR28Tw8AQGZHOJFyVfxSRww9-v5kK8BVmRt8pGRju5KraTQL3aScdLquH7Uw/exec',PASS_KEY='gyomu-pass',BUILD_ID="20261216-1";   // 合言葉は入口と同じもの（携帯が覚える）
+var API='https://script.google.com/macros/s/AKfycbyDZq8hjR28Tw8AQGZHOJFyVfxSRww9-v5kK8BVmRt8pGRju5KraTQL3aScdLquH7Uw/exec',PASS_KEY='gyomu-pass',BUILD_ID="20261216-2";   // 合言葉は入口と同じもの（携帯が覚える）
 function getPass(){try{return localStorage.getItem(PASS_KEY)||''}catch(e){return''}}
 function setPass(v){try{v?localStorage.setItem(PASS_KEY,v):localStorage.removeItem(PASS_KEY)}catch(e){}}
 function gmsg(x){var b=document.getElementById('gate');b.innerHTML='<p></p>';b.firstChild.textContent=x;return b}
