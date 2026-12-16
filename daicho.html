@@ -38,7 +38,7 @@
   .seg.two { grid-template-columns: repeat(2, 1fr); }
   .seg button { font: inherit; font-family: var(--font-d); font-weight: 700; font-size: 14.5px; padding: 12px 4px; border-radius: 9px; cursor: pointer; border: 1.5px solid var(--line); background: var(--field); color: var(--ink); }
   .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .pair { display: grid; grid-template-columns: 116px minmax(0,1fr); gap: 8px; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 7px; }
   .chips label { position: relative; font-family: var(--font-d); font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--field); cursor: pointer; }
   .chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

@@ -170,7 +170,7 @@
   #menu .tile svg.gl{width:26px;height:26px;stroke:#111;stroke-width:1.4}
   #menu .app:active .tile{background:#111}
   #menu .app:active .tile svg.gl{stroke:#fff}
-  #menu .lb{font:500 11.5px/1 "Noto Sans JP",sans-serif;letter-spacing:.12em;color:#111}
+  #menu .lb{font:500 11.5px/1 "Noto Sans JP",sans-serif;letter-spacing:clamp(0em,calc((100vw - 340px)/100),.12em);white-space:nowrap;color:#111}
   #menu .en{margin-top:-3px;font:600 7.5px/1 "Inter",sans-serif;letter-spacing:.22em;color:rgba(17,17,17,.45)}
   #menu .app.soon .tile,#menu .app.soon .lb,#menu .app.soon .en{opacity:.3;filter:none}
   /* 12/8 平川さん：まだできていないものは「予定」。英語の小さい字の代わりに同じ場所へ（高さを増やさない） */
@@ -270,7 +270,8 @@
   #menu .today:not([hidden]) + div .grp:first-child{padding-top:10px}   /* 12/8 平川さん「SITEと線が近い」：TODAY の下の線から SITE まで、FACTORY・OTHER と同じ間をあける */
   .today h2{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px;font:600 10.5px/1 "Inter",sans-serif;letter-spacing:.34em;color:#111}
   .today h2 .td-r{display:flex;align-items:center;gap:8px}
-  .today .td-tg{display:inline-flex;align-items:center;gap:5px;border:0;margin:0;padding:5px 9px 5px 11px;border-radius:999px;background:#16204a;color:#fff;font:600 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.08em;cursor:pointer}
+  .today .td-tg::after{content:"";position:absolute;inset:-11px -6px}
+  .today .td-tg{position:relative;flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;border:0;margin:0;padding:5px 9px 5px 11px;border-radius:999px;background:#16204a;color:#fff;font:600 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.08em;cursor:pointer}
   .today .td-tg svg{width:10px;height:10px;fill:none;stroke:#ffd43d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease}
   .today .td-tg[aria-expanded="true"] svg{transform:rotate(180deg)}
   .today .td-row[hidden]{display:none}
@@ -814,7 +815,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261216-1";
+var BUILD_ID = "20261216-2";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){

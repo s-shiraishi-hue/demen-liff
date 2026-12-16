@@ -321,6 +321,8 @@ function buildCard(r, photos, reportId, edit) {
   if (edit) body.push(editBand(edit));
   body.push(band);
   if (done) body.push({ type: 'box', layout: 'vertical', backgroundColor: '#FFF1B8', paddingTop: '3px', paddingBottom: '3px', paddingStart: '14px', contents: [t('お疲れさまでした！', { size: '11px', weight: 'bold', color: '#5A4500' })] });
+  // 台帳にない現場（2026-12-16）
+  if (/（台帳未登録・/.test(String(r.genba || ''))) body.push({ type: 'box', layout: 'vertical', backgroundColor: '#FFF3D4', paddingTop: '5px', paddingBottom: '5px', paddingStart: '14px', contents: [t('台帳にない現場です', { size: '12px', weight: 'bold', color: '#8A5200' })] });
   body.push(genbaBox);
   const inner = [];
 
@@ -419,10 +421,13 @@ window.addEventListener('message', async ev => {
 // D：保存はできたがLINEに送れなかった → 帯をタップするともう一度送る
 let lastCard = null, cardSending = false, lastSaved = true;
 let pendingMsgs = [];   // まだ送っていないもの（カード・現調の写真）。途中で失敗したら、帯のタップで続きから送る
+let pickTry = 0;   // 送り先を選ぶ画面を開いた回数。開きなおすと前の回は「選んでいない」で終わるので、古い回の結果は見ない
 async function sendCard() {
   if (!lastCard) return;
   if (!pendingMsgs.length) pendingMsgs = [lastCard];
+  const card = lastCard, my = ++pickTry;
   cardSending = true;
+  let late = 0;
   try {
     if (canSend) {
       while (pendingMsgs.length) {
@@ -431,33 +436,48 @@ async function sendCard() {
       }
     } else {
       waitTo(1);   // 送り先を選ぶ画面が隠れないように、先に読み込み画面を閉じる
-      const res = await liff.shareTargetPicker(pendingMsgs.slice(0, 5));   // 11/26 本番と同じに戻した：isMultiple:false にすると友だちしか選べなくなる（現調の写真は4枚まで）
+      // 2026-12-16：最初の送信で、選ぶ画面が出ないことがある（LINE が開く合図を受け取らず、エラーも返らない）。
+      // 2.5秒たっても終わらなければ、押して開けるボタンを下に出しておく。選ぶ画面が出ていれば、その後ろに隠れる
+      late = setTimeout(() => { if (my === pickTry && lastCard === card) showNoSend('', true); }, 2500);
+      const res = await liff.shareTargetPicker(pendingMsgs.slice(0, 5));   // isMultiple:false にすると友だちしか選べなくなる。選ぶ画面は1回だけ（現調の写真は4枚まで）
+      if (lastCard !== card) return;   // もう送り終わった、または次の報告に移っている
       if (!res) throw new Error('送り先を選んでいません');
       pendingMsgs = [];
     }
+    clearTimeout(late);
+    document.getElementById('nosend').style.display = 'none';
     bar('');   // 送れたら帯は消す（送信完了の画面が出ている）
     lastCard = null;
     cardSending = false;
     waitTo(1);
   } catch (e) {
+    clearTimeout(late);
+    if (my !== pickTry || lastCard !== card) return;   // 開きなおした後に届いた、前の回の結果
     cardSending = false;
     waitTo(1);
-    // 11/26 細い帯だと見落とすので、画面いっぱいに出す。送り終わるまで下のフォームのボタンは押せない
-    showNoSend(canSend ? '' : String((e && (e.message || e.code)) || e));
+    // 細い帯だと見落とすので、画面いっぱいに出す。送り終わるまで下のフォームのボタンは押せない
+    showNoSend(canSend ? '' : String((e && (e.message || e.code)) || e), false);
   }
 }
 
-function showNoSend(why) {
+// opening：選ぶ画面を開いている途中（出ない人のために、先にボタンを置いておく）
+function showNoSend(why, opening) {
   const box = document.getElementById('nosend');
   document.getElementById('nosend-why').textContent = why && why !== '送り先を選んでいません' ? '（' + why + '）' : '';
-  document.getElementById('nosend-p').innerHTML = lastSaved
-    ? '報告は保存できています。<br>このあと送り先のグループを選ばないと、<br>事務やグループの人には届きません。'
-    : '報告がスプレッドシートに入りませんでした。<br>グループに送ると、事務が代わりに入れます。<br>必ず送ってください。';
+  document.getElementById('nosend-h').innerHTML = opening ? '送り先のグループを<br>選んでください' : 'まだグループに<br>送っていません';
+  document.getElementById('nosend-h').style.color = opening ? '#14264F' : '';
+  const p = lastSaved
+    ? ['報告は保存できています。', '<b>入れなおさなくて大丈夫です。</b>']
+    : ['報告がスプレッドシートに入りませんでした。', 'グループに送ると、事務が代わりに入れます。'];
+  p.push(opening ? '選ぶ画面が出ないときは、<br>下のボタンを押してください。'
+    : canSend ? '下のボタンで、もう一度送ってください。' : 'グループを選ばないと、<br>事務やグループの人には届きません。');
+  document.getElementById('nosend-p').innerHTML = p.join('<br>');
+  document.getElementById('nosend-go').textContent = canSend ? 'もう一度送る' : '送り先を選んで送る';
   box.style.display = 'flex';
   document.getElementById('nosend-go').onclick = () => { box.style.display = 'none'; sendCard(); };
   document.getElementById('nosend-later').onclick = () => {
     if (!confirm(lastSaved ? 'グループに送らずに閉じます。報告は保存されていますが、事務に「送れなかった」と連絡してください。' : 'グループに送らずに閉じます。報告は保存されていません。必ず事務に連絡してください。')) return;
-    box.style.display = 'none'; lastCard = null; pendingMsgs = [];
+    box.style.display = 'none'; lastCard = null; pendingMsgs = []; cardSending = false;
     bar('グループには送っていません。事務に連絡してください', true);
   };
 }

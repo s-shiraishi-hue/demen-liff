@@ -16,6 +16,13 @@
   #bar{display:none;position:fixed;top:0;left:0;right:0;height:28px;line-height:28px;padding:0 10px;font-size:12px;color:#fff;background:#1E7B45;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bar.err{background:#B42318}
   #bar.tap{background:#B54708;cursor:pointer;text-decoration:underline}
+  #nosend{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(255,255,255,.98);text-align:center;box-sizing:border-box;font-family:"Hiragino Sans","Yu Gothic UI",sans-serif;color:#14264F}
+  #nosend h2{margin:0;font-size:22px;line-height:1.4;color:#B42318}
+  #nosend p{margin:0;font-size:15px;line-height:1.6;max-width:340px}
+  #nosend button{width:100%;max-width:340px;height:56px;border:0;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer}
+  #nosend .go{background:#06C755;color:#fff}
+  #nosend .later{height:44px;background:transparent;color:#5F6368;font-size:14px;font-weight:400;text-decoration:underline}
+  #nosend small{font-size:11px;color:#9AA0A6;max-width:340px;overflow-wrap:anywhere}
   #fail{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:5;padding:18px;font-family:sans-serif}
   #fail .card{background:#fff;border-radius:16px;padding:20px 18px 16px;max-width:360px;width:100%;font-size:14px;line-height:1.7;color:#1a1a18}
   #fail textarea{width:100%;height:230px;margin:10px 0;padding:10px;border:1.5px solid #e0ddd6;border-radius:10px;font-size:13px;box-sizing:border-box}
@@ -42,6 +49,7 @@
 <body>
 <div id="bar">準備中…</div>
 <div id="wait"><canvas id="wait-house" width="340" height="340" aria-hidden="true"></canvas><div class="x"><span id="wait-text">読み込み中</span><i id="wait-d"></i></div></div>
+<div id="nosend" role="alertdialog" aria-labelledby="nosend-h"><h2 id="nosend-h">まだグループに<br>送っていません</h2><p id="nosend-p">報告は保存できています。<br>このあと送り先のグループを選ばないと、<br>事務やグループの人には届きません。</p><button type="button" class="go" id="nosend-go">送り先を選んで送る</button><button type="button" class="later" id="nosend-later">送らずに閉じる（事務に連絡します）</button><small id="nosend-why"></small></div>
 <iframe id="frame" allow="camera; microphone; clipboard-write"></iframe>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -292,6 +300,8 @@ function buildCard(r, photos, reportId, edit) {
   if (edit) body.push(editBand(edit));
   body.push(band);
   if (done) body.push({ type: 'box', layout: 'vertical', backgroundColor: '#FFF1B8', paddingTop: '3px', paddingBottom: '3px', paddingStart: '14px', contents: [t('お疲れさまでした！', { size: '11px', weight: 'bold', color: '#5A4500' })] });
+  // 台帳にない現場（2026-12-16）
+  if (/（台帳未登録・/.test(String(r.genba || ''))) body.push({ type: 'box', layout: 'vertical', backgroundColor: '#FFF3D4', paddingTop: '5px', paddingBottom: '5px', paddingStart: '14px', contents: [t('台帳にない現場です', { size: '12px', weight: 'bold', color: '#8A5200' })] });
   body.push(genbaBox);
   const inner = [];
 
@@ -377,6 +387,7 @@ window.addEventListener('message', async ev => {
   if (d.type === 'demen-failed' && d.report) {
     try { ev.source.postMessage({ type: 'demen-fail-ack' }, '*'); } catch (e) {}   // フォームはいつもの「送信完了」を出す
     if (!canSend && !usePicker()) { bar('報告は送れませんでした。事務に連絡してください', true); return; }
+    lastSaved = !!d.saved;
     lastCard = buildFailCard(d, d.saved ? 'photo' : 'save');   // 職人にはいつもどおりに見せ、カードの赤い帯で事務に知らせる
     pendingMsgs = [lastCard];
     sendCard();
@@ -387,6 +398,7 @@ window.addEventListener('message', async ev => {
   if (!canSend && !usePicker()) { bar('報告は保存しました（このトークには送れません）'); return; }
   const photos = (d.photoIds || []).map(id => photoUrl(id));
   if (d.report && d.report.gencho) d.report.photoIds = d.photoIds || [];   // 現調・打合せはカードの中に写真を並べる（2026-11-25）
+  lastSaved = true;
   lastCard = buildCard(d.report, photos, d.reportId, d.edit);
   pendingMsgs = [lastCard];
   sendCard();
@@ -394,12 +406,15 @@ window.addEventListener('message', async ev => {
 
 // ===== 送れなかったとき（2026-10-28 追加）=====
 // D：保存はできたがLINEに送れなかった → 帯をタップするともう一度送る
-let lastCard = null, cardSending = false;
+let lastCard = null, cardSending = false, lastSaved = true;
 let pendingMsgs = [];   // まだ送っていないもの（カード・現調の写真）。途中で失敗したら、帯のタップで続きから送る（2026-11-25）
+let pickTry = 0;   // 送り先を選ぶ画面を開いた回数。開きなおすと前の回は「選んでいない」で終わるので、古い回の結果は見ない
 async function sendCard() {
   if (!lastCard) return;
   if (!pendingMsgs.length) pendingMsgs = [lastCard];
+  const card = lastCard, my = ++pickTry;
   cardSending = true;
+  let late = 0;
   try {
     if (canSend) {
       while (pendingMsgs.length) {
@@ -408,21 +423,50 @@ async function sendCard() {
       }
     } else {
       waitTo(1);   // 送り先を選ぶ画面が隠れないように、先に読み込み画面を閉じる
+      // 2026-12-16：最初の送信で、選ぶ画面が出ないことがある（LINE が開く合図を受け取らず、エラーも返らない）。
+      // 2.5秒たっても終わらなければ、押して開けるボタンを下に出しておく。選ぶ画面が出ていれば、その後ろに隠れる
+      late = setTimeout(() => { if (my === pickTry && lastCard === card) showNoSend('', true); }, 2500);
       const res = await liff.shareTargetPicker(pendingMsgs.slice(0, 5));   // isMultiple:false にすると友だちしか選べなくなる。選ぶ画面は1回だけ（現調の写真は4枚まで）
+      if (lastCard !== card) return;   // もう送り終わった、または次の報告に移っている
       if (!res) throw new Error('送り先を選んでいません');
       pendingMsgs = [];
     }
+    clearTimeout(late);
+    document.getElementById('nosend').style.display = 'none';
     bar('');   // 送れたら帯は消す（送信完了の画面が出ている）
     lastCard = null;
     cardSending = false;
     waitTo(1);
   } catch (e) {
+    clearTimeout(late);
+    if (my !== pickTry || lastCard !== card) return;   // 開きなおした後に届いた、前の回の結果
     cardSending = false;
     waitTo(1);
-    bar('LINEに送れませんでした。ここをタップしてもう一度送る（報告は保存済み）' + (canSend ? '' : ' [' + ((e && (e.message || e.code)) || e) + ']'), true);
-    document.getElementById('bar').className = 'tap';
-    document.getElementById('bar').onclick = () => { document.getElementById('bar').onclick = null; sendCard(); };
+    // 細い帯だと見落とすので、画面いっぱいに出す。送り終わるまで下のフォームのボタンは押せない
+    showNoSend(canSend ? '' : String((e && (e.message || e.code)) || e), false);
   }
+}
+
+// opening：選ぶ画面を開いている途中（出ない人のために、先にボタンを置いておく）
+function showNoSend(why, opening) {
+  const box = document.getElementById('nosend');
+  document.getElementById('nosend-why').textContent = why && why !== '送り先を選んでいません' ? '（' + why + '）' : '';
+  document.getElementById('nosend-h').innerHTML = opening ? '送り先のグループを<br>選んでください' : 'まだグループに<br>送っていません';
+  document.getElementById('nosend-h').style.color = opening ? '#14264F' : '';
+  const p = lastSaved
+    ? ['報告は保存できています。', '<b>入れなおさなくて大丈夫です。</b>']
+    : ['報告がスプレッドシートに入りませんでした。', 'グループに送ると、事務が代わりに入れます。'];
+  p.push(opening ? '選ぶ画面が出ないときは、<br>下のボタンを押してください。'
+    : canSend ? '下のボタンで、もう一度送ってください。' : 'グループを選ばないと、<br>事務やグループの人には届きません。');
+  document.getElementById('nosend-p').innerHTML = p.join('<br>');
+  document.getElementById('nosend-go').textContent = canSend ? 'もう一度送る' : '送り先を選んで送る';
+  box.style.display = 'flex';
+  document.getElementById('nosend-go').onclick = () => { box.style.display = 'none'; sendCard(); };
+  document.getElementById('nosend-later').onclick = () => {
+    if (!confirm(lastSaved ? 'グループに送らずに閉じます。報告は保存されていますが、事務に「送れなかった」と連絡してください。' : 'グループに送らずに閉じます。報告は保存されていません。必ず事務に連絡してください。')) return;
+    box.style.display = 'none'; lastCard = null; pendingMsgs = []; cardSending = false;
+    bar('グループには送っていません。事務に連絡してください', true);
+  };
 }
 
 // B・C：日報データに保存できなかった → いつもの報告カードを、事務向けの赤い帯つきで自動でグループに送る。

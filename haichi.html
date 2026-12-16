@@ -6,19 +6,27 @@
 <title>現場配置をLINEに送る</title>
 <style>
   body { margin: 0; background: #eef1f0; color: #1d2830; font-family: "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif; line-height: 1.6; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 22px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
   h1 { margin: 0; font-size: 1.4rem; }
   #bar { padding: 8px 12px; border-radius: 8px; background: #e1f3e7; color: #1f6b3c; font-size: .9rem; }
   #bar.err { background: #fde5e2; color: #b0322a; }
-  section { background: #fff; border: 1px solid #d6dddb; border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
+  section { background: #fff; border: 1px solid #d6dddb; border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
   .cvwrap { position: relative; width: 100%; max-width: 560px; }
   canvas { display: block; width: 100%; border: 1px solid #d6dddb; border-radius: 10px; }
   /* 各現場の右上に重ねる［職長 ▾］。画像には写らない */
   .tools { position: absolute; right: 13%; max-width: 62%; display: flex; gap: 4px; align-items: center; }
   select.chief { min-width: 0; max-width: 100%; font: inherit; font-size: 12px; font-weight: 700; color: #7a5b00; background: #fff8e1; border: 1px solid #d99a00; border-radius: 999px; padding: 2px 6px; cursor: pointer; }
   button.memo { flex: none; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #fff; color: #5f6c73; border: 1px solid #c4cdd0; }
+  /* 携帯では画像の字にかぶるので、画像の下に現場ごとに並べる（2026-12-16） */
+  .tlist { display: none; grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+  .tlist .r { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px 0; border-top: 1px solid #e3e8e6; }
+  .tlist b { font-size: 14px; overflow-wrap: anywhere; }
+  .tlist .c { display: flex; gap: 8px; }
+  .tlist select.chief { flex: 1; font-size: 16px; min-height: 44px; padding: 4px 10px; }
+  .tlist button.memo { font-size: 14px; min-height: 44px; padding: 4px 14px; }
+  @media (max-width: 900px) { .tools { display: none; } .tlist { display: grid; } }
   button.memo.on { background: #fff4cc; color: #7a4a00; border-color: #d99a00; }
   .mdl { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .mdl .box { background: #fff; border-radius: 12px; padding: 14px 16px; width: 100%; max-width: 420px; display: grid; gap: 8px; }
@@ -312,9 +320,9 @@ async function main() {
   const render = () => {
     const cv = drawCard(day);
     wrapCv.innerHTML = ''; wrapCv.appendChild(cv);
+    const tlist = document.createElement('div'); tlist.className = 'tlist';
     cv._cards.forEach(({ s, y }) => {
-      const tools = document.createElement('div'); tools.className = 'tools';
-      tools.style.top = (y + 11) / cv._H * 100 + '%';
+      const fill = tools => {
       const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'memo' + ((MEMO[s.name] || '').trim() ? ' on' : '');
       mb.textContent = (MEMO[s.name] || '').trim() ? '✎メモあり' : '✎メモ';
       mb.onclick = () => openMemo(s.name, () => render());
@@ -327,8 +335,16 @@ async function main() {
         sel.onchange = () => { CHIEF[s.name] = sel.value; render(); };
         tools.appendChild(sel);
       }
-      wrapCv.appendChild(tools);
+      };
+      const over = document.createElement('div'); over.className = 'tools';
+      over.style.top = (y + 11) / cv._H * 100 + '%';
+      fill(over); wrapCv.appendChild(over);
+      const row = document.createElement('div'); row.className = 'r';
+      const nm = document.createElement('b'); nm.textContent = s.name;
+      const c = document.createElement('div'); c.className = 'c';
+      fill(c); row.append(nm, c); tlist.appendChild(row);
     });
+    wrapCv.appendChild(tlist);
     text = makeText();
     pre.textContent = '【' + labelShort + ' 現場の場所】\n\n' + (text || '（地図リンクなし）');
     ready = prepare(cv, 'all', btn, st);

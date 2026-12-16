@@ -48,7 +48,15 @@
   .wk .nav{border:0;width:30px;height:28px;border-radius:8px;background:rgba(255,255,255,.14);color:var(--band-ink);font:700 18px/1 inherit;cursor:pointer}
   .wk .rng{flex:1;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
   .wk .tw{border:0;height:24px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.2);color:var(--band-ink);font:600 11px/1 inherit;cursor:pointer}
-  .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  /* 日別の日付は横に流して選ぶ（12/16 現場の意見）。右端を半分見せて、流せると分かるようにする */
+  .strip{display:flex;gap:4px;margin:8px -14px 0;padding:0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .strip .dy{flex:0 0 clamp(44px,calc((100% - 26px)/6.5),72px);min-height:50px}
+  .strip .dy.mon{margin-left:8px}
+  body:not(.tbl-mode) .wk .nav{display:none}
+  body:not(.tbl-mode) .wk{min-height:32px}
+  body:not(.tbl-mode) .wk .rng{text-align:left;font-size:15px}
+  @media (hover:hover) and (pointer:fine){.strip{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent;padding-bottom:6px}.strip::-webkit-scrollbar{display:block;height:8px}.strip::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4);border-radius:4px}}
   .dy{border:0;border-radius:8px;padding:5px 0 6px;background:rgba(255,255,255,.1);color:var(--band-ink);font:inherit;cursor:pointer;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px}
   .dy .w{font-size:10px;opacity:.8} .dy b{font-size:15px;font-variant-numeric:tabular-nums}
   .dy i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.85} .dy i.none{opacity:0}
@@ -128,6 +136,11 @@
   .hvp-tt{margin:0;font-size:17px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hvp-dt{display:block;font-size:12.5px;font-weight:500;color:var(--sub);margin-top:2px}
   .hvp-cnt{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.hvp-cnt small{font-size:12px;font-weight:500;margin-left:1px}
+  /* 見た目は小さいまま、押せる範囲だけ広げる（2026-12-16） */
+  .back,.wk .nav,.wk .tw,.map{position:relative}
+  .back::after{content:"";position:absolute;inset:-12px -6px}
+  .wk .nav::after,.wk .tw::after{content:"";position:absolute;inset:-9px -7px}
+  .map::after{content:"";position:absolute;inset:-9px -4px}
   .hvp-x{border:0;background:var(--head-bg);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:17px;line-height:32px;padding:0;flex:none}
   .hvp-ls{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(18px + env(safe-area-inset-bottom))}
   .hvp-gh{font-size:12px;color:var(--sub);margin:14px 0 2px;display:flex;justify-content:space-between}
@@ -237,17 +250,51 @@ function dayData(d){ var w = weeks[ymd(monday(d))]; if (!w) return null; return 
 // ===== 帯（週・日付・見かた） =====
 function drawBand(){
   var we = addDays(weekStart,6), t = today0();
+  if (view==='day'){ bandViews(); drawStrip(); return; }
+  document.getElementById('tw').textContent = '今週';
   document.getElementById('rng').textContent = (weekStart.getMonth()+1)+'/'+weekStart.getDate()+' 〜 '+(we.getMonth()+1)+'/'+we.getDate();
   document.getElementById('tw').hidden = ymd(weekStart)===ymd(monday(t));
-  var h = '';
-  for (var i=0;i<7;i++){
-    var d = addDays(weekStart,i), dd = dayData(d), has = dd && dd.sites && dd.sites.some(function(s){ return !s.kakou || s.m.length; });
-    h += '<button type="button" class="dy'+(ymd(d)===ymd(t)?' today':'')+(d.getDay()===0?' sun':d.getDay()===6?' sat':'')+'" data-d="'+ymd(d)+'" aria-pressed="'+(ymd(d)===ymd(sel))+'"><span class="w">'+WD[d.getDay()]+'</span><b>'+d.getDate()+'</b><i'+(has?'':' class="none"')+'></i></button>';
-  }
-  document.getElementById('strip').innerHTML = h;
+  bandViews();
+}
+function bandViews(){
   [].forEach.call(document.querySelectorAll('.views button'), function(b){ b.setAttribute('aria-checked', b.dataset.v===view?'true':'false'); });
   document.body.classList.toggle('tbl-mode', view==='site');
 }
+
+// 日別の日付の帯：今週の前2週〜後3週。自分で流したあとは、読み直しても場所を動かさない
+var stripFor = '', stripT = 0;
+function drawStrip(){
+  var el = document.getElementById('strip'), t = today0(), from = addDays(monday(t),-14), n = 42, x = el.scrollLeft, h = '';
+  if (sel < from) from = monday(sel);
+  while (addDays(from,n-1) < sel) n += 7;
+  for (var i=0;i<n;i++){
+    var d = addDays(from,i), dd = dayData(d), has = dd && dd.sites && dd.sites.some(function(s){ return !s.kakou || s.m.length; }), on = ymd(d)===ymd(sel);
+    h += '<button type="button" class="dy'+(ymd(d)===ymd(t)?' today':'')+(d.getDay()===0?' sun':d.getDay()===6?' sat':'')+(i&&d.getDay()===1?' mon':'')+'" data-d="'+ymd(d)+'" aria-pressed="'+on+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日'+WD[d.getDay()]+'曜日"><span class="w">'+WD[d.getDay()]+'</span><b>'+(d.getDate()===1?(d.getMonth()+1)+'/1':d.getDate())+'</b><i'+(has?'':' class="none"')+'></i></button>';
+  }
+  el.innerHTML = h; el.scrollLeft = x;
+  var b = el.querySelector('[aria-pressed="true"]');
+  if (b && stripFor !== ymd(sel)){   // 選んだ日が変わったときだけ、真ん中へ
+    var to = b.offsetLeft - el.offsetLeft - (el.clientWidth - b.offsetWidth)/2;
+    if (stripFor && el.scrollTo) { try { el.scrollTo({ left:to, behavior:'smooth' }); } catch(e){ el.scrollLeft = to; } } else el.scrollLeft = to;
+    stripFor = ymd(sel);
+  }
+  var tw = document.getElementById('tw'); tw.textContent = '今日へ'; stripHead();
+}
+// 帯の上に、見えている月を出す。今日が見えていないか、ほかの日を選んでいるときは［今日へ］
+function stripHead(){
+  var el = document.getElementById('strip'), L = el.scrollLeft, W = el.clientWidth, v = [].filter.call(el.children, function(b){ var x = b.offsetLeft - el.offsetLeft; return x + b.offsetWidth/2 > L && x + b.offsetWidth/2 < L + W; });
+  if (!v.length) return v;
+  var a = v[0].dataset.d.split('-'), z = v[v.length-1].dataset.d.split('-');
+  document.getElementById('rng').textContent = +a[1]+'月'+(a[1]===z[1]?'':'・'+(+z[1])+'月');
+  document.getElementById('tw').hidden = ymd(sel)===ymd(today0()) && v.some(function(b){ return b.classList.contains('today'); });
+  return v;
+}
+document.getElementById('strip').addEventListener('scroll', function(){
+  if (view!=='day') return; stripHead(); clearTimeout(stripT);
+  stripT = setTimeout(function(){   // 止まったら、見えている週を先に読む（押したらすぐ出るように）
+    var done = {}; stripHead().forEach(function(b){ var p = b.dataset.d.split('-'), m = monday(new Date(+p[0], +p[1]-1, +p[2])), k = ymd(m); if (done[k]) return; done[k] = 1; if (!weeks[k]) load(m).then(function(){ if (view==='day') drawStrip(); }).catch(function(){}); });
+  }, 180);
+}, { passive:true });
 
 // ===== 日別（今の配置LINEの画像に近い形） =====
 function drawDay(){
@@ -447,14 +494,14 @@ function askPass(err){
   setTimeout(function(){ var i = document.getElementById('pi'); if (i) i.focus(); }, 50);
 }
 
-document.getElementById('strip').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; auto = false; var p = b.dataset.d.split('-'); sel = new Date(+p[0], +p[1]-1, +p[2]); draw(); });
+document.getElementById('strip').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; auto = false; var p = b.dataset.d.split('-'); sel = new Date(+p[0], +p[1]-1, +p[2]); weekStart = monday(sel); go(); window.scrollTo(0,0); });
 document.querySelector('.wk').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return; auto = false;
-  if (b.id==='tw'){ weekStart = monday(today0()); sel = today0(); }
+  if (b.id==='tw'){ weekStart = monday(today0()); sel = today0(); stripFor = stripFor && '-'; }
   else { var n = +b.dataset.w; weekStart = addDays(weekStart,n); sel = addDays(sel,n); }
   go();
 });
-document.querySelector('.views').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; view = b.dataset.v; auto = false; draw(); });   // 見かたは覚えない（いつも日別から 12/16）
+document.querySelector('.views').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; if (view!==b.dataset.v) stripFor = ''; view = b.dataset.v; auto = false; draw(); });   // 見かたは覚えない（いつも日別から 12/16）
 
 function setTheme(t){
   if (t==='light'||t==='dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
@@ -469,7 +516,7 @@ if (getPass()) go(); else askPass();
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261216-3";
+var BUILD_ID = "20261216-5";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
