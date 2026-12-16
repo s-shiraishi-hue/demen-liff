@@ -3,35 +3,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>工事別</title>
 <style>
-:root{--ink:#37352F;--sub:#73716B;--line:#E9E9E7;--hov:#F5F5F3;--soft:#F1F1EF;--link:#2A6FB0;
+:root{--navy:#0B1A48;--navy2:#1B3686;--sun:#FFD43D;--sky:#8FC1FF;--ground:#F3F5F9;--ink:#1B2030;--sub:#646B7C;--line:#E1E5ED;--hov:#EEF1F7;--soft:#E9EDF4;--link:#2A6FB0;
 --sh:#5B97BD;--sh-bg:#DDEBF1;--sh-fg:#24506B;--nk:#6C9B7D;--nk-bg:#DDEDEA;--nk-fg:#28544A;--ym:#C4706A;--ym-bg:#FBE4E4;--ym-fg:#7C322E;--gk:#D9A441;--y-bg:#FBF3DB;--y-fg:#6B5310}
 *{box-sizing:border-box}html,body{margin:0;-webkit-text-size-adjust:100%}
-body{background:#fff;color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;font-size:15px;line-height:1.55;max-width:720px;margin:0 auto}
+body{background:var(--ground);color:var(--ink);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;font-size:15px;line-height:1.55;max-width:720px;margin:0 auto}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
-.band{position:sticky;top:0;z-index:5;background:#fff;padding:calc(env(safe-area-inset-top,0px) + 4px) 16px 4px}
-.band .r{display:flex;align-items:center;gap:4px;min-height:44px;font-size:14px;color:var(--sub)}
-.back{border:0;background:none;min-height:40px;padding:0 6px;margin-left:-6px;border-radius:6px;color:var(--sub)}.back:hover{background:var(--hov)}
-.cr{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.band{position:sticky;top:0;z-index:5;background:var(--navy);padding:calc(env(safe-area-inset-top,0px) + 4px) 16px 4px}
+.band .r{display:flex;align-items:center;gap:4px;min-height:44px;font-size:14px;color:#B9C6EA}
+.back{border:0;background:none;min-height:40px;padding:0 6px;margin-left:-6px;border-radius:6px;color:#D5DEF7}.back:hover{background:rgba(255,255,255,.12)}
+.cr{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mh{margin-left:auto;flex:none;font-size:12px;background:var(--y-bg);color:var(--y-fg);border-radius:4px;padding:1px 8px}
-main{padding:4px 16px 56px}
-h1,.ttl{font-size:28px;font-weight:700;line-height:1.3;margin:8px 0 12px;overflow-wrap:anywhere}.ttl small{font-size:17px;color:var(--sub);font-weight:500}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;background:none;min-height:44px;padding:0 10px;color:var(--sub);font-size:14.5px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+main{padding:0 16px 56px}
+.cov{margin:0 -16px 16px;padding:6px 16px 20px;color:#fff;background:linear-gradient(170deg,var(--navy) 0%,var(--navy2) 100%)}
+h1,.ttl{font-size:30px;font-weight:800;line-height:1.3;margin:4px 0 2px;overflow-wrap:anywhere}.ttl{font-size:26px}.ttl small{font-size:16px;color:#C9D5F5;font-weight:500}
+.cov .d{font-size:14.5px;color:#C9D5F5}.cov .d b{color:var(--sun);font-size:20px;margin:0 2px 0 10px}
+.cov .big{font-size:60px;font-weight:800;line-height:1.1;margin-top:14px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.cov .big small{font-size:17px;font-weight:600;margin-left:6px;letter-spacing:0}
+.cov .cap{font-size:13px;color:#C9D5F5}.cov .bar{height:12px;margin:10px 0 12px}
+.co.st{background:rgba(255,255,255,.16);color:#fff}
+.tri{display:grid;grid-template-columns:auto auto 1fr;gap:22px}.tri span{display:block;font-size:13px;color:#C9D5F5}.tri b{font-size:19px;font-variant-numeric:tabular-nums}.tri b small{font-size:12.5px;font-weight:500;margin-left:2px}.tri i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.card{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:14px;padding:14px 16px;margin:0 0 10px;box-shadow:0 1px 2px rgba(11,26,72,.08),0 4px 14px rgba(11,26,72,.06)}.card:active{background:var(--hov)}
+.card .t{display:flex;align-items:flex-start;gap:10px}.card .t>b{flex:1;font-size:18px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.card .t .n{font-size:28px;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.card .t .n small{font-size:12.5px;font-weight:500;color:var(--sub);margin-left:2px}
+.card .bar{margin:10px 0}.card .who{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:14px;align-items:baseline}
+.tabs{display:flex;gap:4px;background:#E3E8F2;border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:none;min-height:42px;padding:0 6px;color:#4C5468;font-size:14.5px;border-radius:9px}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;font-weight:700}
 .flt{display:flex;gap:6px;align-items:center;padding:8px 0}
 .flt button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;color:var(--sub);flex:none}
-.flt button[aria-pressed=true]{background:var(--sh-bg);border-color:var(--sh-bg);color:var(--sh-fg);font-weight:700}
-#q{flex:1;min-width:0;min-height:36px;border:0;background:var(--hov);border-radius:6px;padding:0 10px;font-size:16px}
-h2{font-size:13px;margin:18px 0 2px;color:var(--sub);font-weight:500}
+.flt button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+#q{flex:1;min-width:0;min-height:36px;border:0;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:0 14px;font-size:16px}
+h2{font-size:16px;margin:20px 0 8px;font-weight:700;display:flex;align-items:baseline;gap:8px}h2 small{font-size:13px;font-weight:500;color:var(--sub)}.lst,.sec{background:#fff;border-radius:14px;padding:2px 14px;box-shadow:0 1px 2px rgba(11,26,72,.06)}.sec{padding:4px 14px 6px}.lst .it:last-child,.sec .rep:last-child,.tb tr:last-child td{border-bottom:0}
 .it{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;min-height:56px}
 .it:hover{background:var(--hov)}.it .nm{flex:1;min-width:0}.it b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}.it small{color:var(--sub);font-size:12.5px}
 .it .n{font-size:16px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.it .n small{font-weight:400}
 .it .none{color:var(--sub);font-size:12.5px;white-space:nowrap}
 .co{display:inline-block;font-size:12.5px;border-radius:4px;padding:0 7px;margin-right:6px;white-space:nowrap;background:var(--soft)}
 .白石{background:var(--sh-bg);color:var(--sh-fg)}.中嶋{background:var(--nk-bg);color:var(--nk-fg)}.山下{background:var(--ym-bg);color:var(--ym-fg)}
-.pr{display:grid;grid-template-columns:6.5em 1fr;margin:0 0 18px}.pr dt,.pr dd{padding:5px 0;margin:0;font-size:14.5px}.pr dt{color:var(--sub)}.pr b{font-size:20px;font-variant-numeric:tabular-nums}
+.pr{display:grid;grid-template-columns:5em 1fr;margin:0;padding:4px 0}.pr dt,.pr dd{padding:5px 0;margin:0;font-size:14.5px}.pr dt{color:var(--sub)}.pr b{font-size:20px;font-variant-numeric:tabular-nums}
 .bar{display:flex;height:8px;gap:2px;margin:4px 0 2px}.bar i{display:block;border-radius:2px}.pr i.s{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
-h3{font-size:19px;margin:28px 0 4px;font-weight:700}
+h3{font-size:18px;margin:26px 0 8px;font-weight:700}.tb td:nth-child(2){font-weight:700;font-size:16px}.tb td i{display:block;height:5px;border-radius:3px;background:var(--gk);margin-top:4px}
 .tb{width:100%;border-collapse:collapse;font-size:14.5px}.tb th{font-weight:400;color:var(--sub);font-size:13px}.tb th,.tb td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left;white-space:normal}.tb small{color:var(--sub)}
 details.rep{border-bottom:1px solid var(--line)}
 .rep summary{display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;cursor:pointer;padding:4px 4px}.rep summary::-webkit-details-marker{display:none}
@@ -69,7 +79,8 @@ var S=DATA.sites.map(function(s){var rs=R.filter(function(r){return r.id===s.id&
 var TODAY=DATA.today,YEST=DATA.yest;var st={co:'',q:'',v:'now'},$=function(i){return document.getElementById(i)};
 function list(){
   $('hd').innerHTML='<a class="back" style="display:flex;align-items:center;text-decoration:none" href="iriguchi.html">‹ 業務管理</a><span class="mh">試し</span>';
-  $('m').innerHTML='<h1>工事別</h1><div class="tabs">'+[['now','昨日・今日'],['on','工事中'],['all','すべて']].map(function(x){return'<button data-v="'+x[0]+'" aria-pressed="'+(st.v===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div class="flt">'+['白石工業','中嶋板金工業','山下板金工作所'].map(function(c){return'<button data-co="'+c+'" aria-pressed="'+(st.co===c)+'">'+SHORT[c]+'</button>'}).join('')+'<input id="q" type="search" aria-label="すべての現場からさがす" placeholder="さがす" value="'+esc(st.q)+'"></div><div id="ls"></div>';
+  var nt=S.filter(function(s){return s.rs.some(function(r){return r.d===TODAY})}).length;
+  $('m').innerHTML='<div class="cov"><h1>工事別</h1><div class="d">今日 '+dt(TODAY)+(nt?'<b>'+nt+'</b>現場':'')+'</div></div><div class="tabs">'+[['now','昨日・今日'],['on','工事中'],['all','すべて']].map(function(x){return'<button data-v="'+x[0]+'" aria-pressed="'+(st.v===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div class="flt">'+['白石工業','中嶋板金工業','山下板金工作所'].map(function(c){return'<button data-co="'+c+'" aria-pressed="'+(st.co===c)+'">'+SHORT[c]+'</button>'}).join('')+'<input id="q" type="search" aria-label="すべての現場からさがす" placeholder="さがす" value="'+esc(st.q)+'"></div><div id="ls"></div>';
   $('q').oninput=function(){st.q=this.value;draw()};draw()}
 function draw(){
   // 間の字を抜いた呼び方でもさがせるように：そのままで無いときだけ、字が順番に入っている現場名をさがす
@@ -80,34 +91,41 @@ function draw(){
   var td=on(TODAY),G;
   if(st.q||st.v==='all')G=[['工事中',v.filter(function(s){return s.st==='工事中'})],['これから（契約確定・準備中）',v.filter(function(s){return/契約確定|準備中/.test(s.st)})],['工事完了',v.filter(function(s){return s.st==='工事完了'})],['そのほか（報告があるもの）',v.filter(function(s){return!/工事中|契約確定|準備中|工事完了/.test(s.st)&&s.rs.length})]];
   else if(st.v==='on')G=[['工事中',v.filter(function(s){return s.st==='工事中'})]];
-  else G=[['今日 '+dt(TODAY),td],['昨日 '+dt(YEST),on(YEST).filter(function(s){return td.indexOf(s)<0})]];
-  $('ls').innerHTML=G.filter(function(g){return g[1].length}).map(function(g){return'<h2>'+g[0]+'　'+g[1].length+'件</h2>'+g[1].sort(by).map(function(s){
-    return'<button class="it" data-s="'+s.co+'|'+s.id+'"><span class="nm"><b>'+esc(s.label)+'</b><small><span class="co '+SHORT[s.co]+'">'+SHORT[s.co]+'</span>'+(s.last?'さいごの報告 '+dt(s.last):'')+'</small></span>'+(s.rs.length?'<span class="n"><small>合計 </small>'+s.n+'<small> 人工</small></span>':'<span class="none">報告なし</span>')+'</button>'}).join('')}).join('')||'<p class="empty">'+(st.q?'見つかりません。名前を短くしてさがしてください。':'昨日と今日の報告は、まだありません。')+'</p>'}
+  else G=[['今日',td],['昨日 '+dt(YEST),on(YEST).filter(function(s){return td.indexOf(s)<0})]];
+  var bar=function(s){return'<div class="bar">'+(s.a?'<i style="flex:'+s.a+';background:var(--sh)"></i>':'')+(s.p?'<i style="flex:'+s.p+';background:var(--gk)"></i>':'')+'</div>'};
+  var tag=function(s){return'<span class="co '+SHORT[s.co]+'">'+SHORT[s.co]+'</span>'};
+  // 今日の現場はカード：今日のいちばん新しい報告から、いる人を出す
+  var card=function(s){var r=s.rs.filter(function(r){return r.d===TODAY})[0],w=r.mem.slice();if(r.p)w.push('協力 '+r.p);
+    return'<button class="card" data-s="'+s.co+'|'+s.id+'"><span class="t"><b>'+esc(s.label)+'</b><span class="n">'+s.n+'<small>人工</small></span></span>'+bar(s)+'<span class="who">'+tag(s)+'<span>'+esc(w.join('、'))+'</span></span></button>'};
+  var row=function(s){return'<button class="it" data-s="'+s.co+'|'+s.id+'"><span class="nm"><b>'+esc(s.label)+'</b><small>'+tag(s)+(s.last?'さいごの報告 '+dt(s.last):'')+'</small></span>'+(s.rs.length?'<span class="n">'+s.n+'<small> 人工</small></span>':'<span class="none">報告なし</span>')+'</button>'};
+  $('ls').innerHTML=G.filter(function(g){return g[1].length}).map(function(g){var l=g[1].sort(by);return'<h2>'+g[0]+'<small>'+l.length+'件</small></h2>'+(g[1]===td?l.map(card).join(''):'<div class="lst">'+l.map(row).join('')+'</div>')}).join('')||'<p class="empty">'+(st.q?'見つかりません。名前を短くしてさがしてください。':'昨日と今日の報告は、まだありません。')+'</p>'}
 function detail(s,all){
   $('hd').innerHTML='<button class="back" id="bk">‹ 工事別</button><span>/</span><span class="cr">　'+esc(s.alias[0]||s.name)+'</span><span class="mh">試し</span>';
   var t={};s.main.forEach(function(r){r.ps.forEach(function(p){var o=t[p.n]=t[p.n]||{n:p.n,k:0,z:0,g:p.g};o.k+=p.k;o.z+=p.z})});
-  var ps=Object.values(t).sort(function(a,b){return b.k-a.k}),c={白石:'--sh',中嶋:'--nk',山下:'--ym'}[SHORT[s.co]];
+  var ps=Object.values(t).sort(function(a,b){return b.k-a.k});
   var cnt={};s.main.forEach(function(r){cnt[r.d]=(cnt[r.d]||0)+1});var shown=all?s.rs:s.rs.slice(0,7);
-  var pr=function(k,x){return'<dt>'+k+'</dt><dd>'+x+'</dd>'};var h='<div class="ttl">'+(s.alias.length?esc(s.alias[0])+' <small>（'+esc(s.name)+'）</small>':esc(s.name))+'</div><dl class="pr">'+pr('会社','<span class="co '+SHORT[s.co]+'">'+SHORT[s.co]+'</span>')+pr('進みぐあい','<span class="co">'+esc(s.st)+'</span>')+pr('元請',esc(s.moto))+(s.from||s.to?pr('工期',esc(s.from)+' 〜 '+esc(s.to)):'')+(s.rs.length?pr('人工の合計','<span class="tot"><b>'+s.n+'</b> 人工</span><div class="bar">'+(s.a?'<i style="flex:'+s.a+';background:var('+c+')"></i>':'')+(s.p?'<i style="flex:'+s.p+';background:var(--gk)"></i>':'')+'</div>')+pr('自社','<i class="s" style="background:var('+c+')"></i>'+s.a+' 人工')+pr('協力会社','<i class="s" style="background:var(--gk)"></i>'+s.p+' 人工')+pr('残業',hm(s.az+s.pz)+(s.az+s.pz?'（自社 '+hm(s.az)+'・協力 '+hm(s.pz)+'）':''))+pr('報告',s.days+'日分・'+s.main.length+'件'):'')+'</dl>';
+  var pr=function(k,x){return'<dt>'+k+'</dt><dd>'+x+'</dd>'};var h='<div class="cov"><div class="ttl">'+(s.alias.length?esc(s.alias[0])+' <small>（'+esc(s.name)+'）</small>':esc(s.name))+'</div><span class="co '+SHORT[s.co]+'">'+SHORT[s.co]+'</span><span class="co st">'+esc(s.st)+'</span>'
+  +(s.rs.length?'<div class="tot"><div class="big">'+s.n+'<small>人工</small></div></div><div class="cap">これまでの合計（'+s.days+'日分・報告'+s.main.length+'件）</div><div class="bar">'+(s.a?'<i style="flex:'+s.a+';background:var(--sky)"></i>':'')+(s.p?'<i style="flex:'+s.p+';background:var(--sun)"></i>':'')+'</div><div class="tri"><div><span><i style="background:var(--sky)"></i>自社</span><b>'+s.a+'<small>人工</small></b></div><div><span><i style="background:var(--sun)"></i>協力会社</span><b>'+s.p+'<small>人工</small></b></div><div><span>残業</span><b>'+hm(s.az+s.pz)+'</b></div></div>':'')+'</div>'
+  +'<div class="sec"><dl class="pr">'+pr('元請',esc(s.moto))+(s.from||s.to?pr('工期',esc(s.from)+' 〜 '+esc(s.to)):'')+(s.az&&s.pz?pr('残業','自社 '+hm(s.az)+'・協力 '+hm(s.pz)):'')+'</dl></div>';
   if(!s.rs.length)h+='<p class="empty">この現場の出面の報告は、まだありません。</p>';
   else{
-  if(ps.length)h+='<h3>協力会社ごと</h3><table class="tb"><tr><th>会社</th><th>人工</th><th>残業</th></tr>'+ps.map(function(p){return'<tr><td>'+esc(p.n)+(p.g?' <small>グループの応援</small>':'')+'</td><td>'+num(p.k)+'</td><td>'+(p.z?hm(p.z):'')+'</td></tr>'}).join('')+'</table>';
-  h+='<h3>日ごとの報告</h3>'+shown.map(function(r,i){var z=[];if(r.az)z.push('自社 '+hm(r.az));if(r.pz)z.push('協力 '+hm(r.pz));var v=[];if(r.car)v.push(r.car+'台');if(r.uni)v.push('ユニック '+r.uni+'台');
+  if(ps.length)h+='<h3>協力会社ごと</h3><div class="sec"><table class="tb"><tr><th>会社</th><th>人工</th><th>残業</th></tr>'+ps.map(function(p){return'<tr><td>'+esc(p.n)+(p.g?' <small>グループの応援</small>':'')+'<i style="width:'+p.k/ps[0].k*100+'%"></i></td><td>'+num(p.k)+'</td><td>'+(p.z?hm(p.z):'')+'</td></tr>'}).join('')+'</table></div>';
+  h+='<h3>日ごとの報告</h3><div class="sec">'+shown.map(function(r,i){var z=[];if(r.az)z.push('自社 '+hm(r.az));if(r.pz)z.push('協力 '+hm(r.pz));var v=[];if(r.car)v.push(r.car+'台');if(r.uni)v.push('ユニック '+r.uni+'台');
     var ln=function(k,x){return x?'<p><span>'+k+'</span><span>'+x+'</span></p>':''};
     return'<details class="rep"'+(i?'':' open')+'><summary><b>'+dt(r.d)+'</b><span>報告 '+esc(r.who)+'</span><span class="n">'+num(r.a+r.p)+' 人工</span></summary><div class="in">'
     +(r.main?(cnt[r.d]>1?'<span class="dup">同じ日に'+cnt[r.d]+'件の報告</span>':''):'<span class="dup">'+SHORT[r.co]+'からの報告（合計には入れていません）</span>')
-    +ln('自社',esc(r.mem.join('、')))+ln('協力',r.ps.map(function(p){return'<span class="nb">'+esc(p.n)+' '+p.k+'</span>'}).join('、'))+ln('残業',z.join('・'))+ln('車',v.join('・'))+ln('メモ',esc(r.memo))+'</div></details>'}).join('')
+    +ln('自社',esc(r.mem.join('、')))+ln('協力',r.ps.map(function(p){return'<span class="nb">'+esc(p.n)+' '+p.k+'</span>'}).join('、'))+ln('残業',z.join('・'))+ln('車',v.join('・'))+ln('メモ',esc(r.memo))+'</div></details>'}).join('')+'</div>'
   +(s.rs.length>shown.length?'<button class="more" id="mo">ぜんぶ見る（'+s.rs.length+'件）</button>':'')}
   // 第2段の案。数字は作りもの（どの現場でも同じ割合にせず、固定の例を出す）
   var W=[['屋根',12],['外壁',8],['樋',3],['役物',2]];
-  h+='<section class="plan"><h3>作業ごとの人工<span class="co">案</span></h3><p class="k">ここは仮の数字です。出面フォームで作業を選べるようにすると、こう見えます。</p>'+W.map(function(w){return'<div class="w"><span>'+w[0]+'</span><div><i style="width:'+w[1]/12*100+'%"></i></div><span>'+w[1]+' 人工</span></div>'}).join('')+'<p><a href="kouji-sagyo-test.html" style="display:inline-block;padding:12px 0;color:var(--link)">作業の入れ方を試す</a></p></section>';
+  h+='<section class="plan"><h3>作業ごとの人工<span class="co">案</span></h3><div class="sec"><p class="k" style="padding-top:8px">ここは仮の数字です。出面フォームで作業を選べるようにすると、こう見えます。</p>'+W.map(function(w){return'<div class="w"><span>'+w[0]+'</span><div><i style="width:'+w[1]/12*100+'%"></i></div><span>'+w[1]+' 人工</span></div>'}).join('')+'<p><a href="kouji-sagyo-test.html" style="display:inline-block;padding:12px 0;color:var(--link)">作業の入れ方を試す</a></p></div></section>';
   $('m').innerHTML=h;$('bk').onclick=function(){if(history.state&&history.state.k)history.back();else{st.k='';route()}};if($('mo'))$('mo').onclick=function(){var y=scrollY;detail(s,true);scrollTo(0,y)}}
 function route(){var k=st.k,s=k&&S.find(function(x){return x.co+'|'+x.id===k});if(s){detail(s);scrollTo(0,0)}else{list();scrollTo(0,st.y||0)}}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-co],[data-s],[data-v]');if(!b)return;if(b.dataset.s){st.y=scrollY;st.k=b.dataset.s;try{history.pushState({k:st.k},'')}catch(x){}route()}else if(b.dataset.v){st.v=b.dataset.v;st.q='';list()}else{st.co=st.co===b.dataset.co?'':b.dataset.co;list()}});
 addEventListener('popstate',function(e){st.k=(e.state&&e.state.k)||'';route()});route();
 }
 
-var API='https://script.google.com/macros/s/AKfycbyDZq8hjR28Tw8AQGZHOJFyVfxSRww9-v5kK8BVmRt8pGRju5KraTQL3aScdLquH7Uw/exec',PASS_KEY='gyomu-pass',BUILD_ID="20261216-2";   // 合言葉は入口と同じもの（携帯が覚える）
+var API='https://script.google.com/macros/s/AKfycbyDZq8hjR28Tw8AQGZHOJFyVfxSRww9-v5kK8BVmRt8pGRju5KraTQL3aScdLquH7Uw/exec',PASS_KEY='gyomu-pass',BUILD_ID="20261216-3";   // 合言葉は入口と同じもの（携帯が覚える）
 function getPass(){try{return localStorage.getItem(PASS_KEY)||''}catch(e){return''}}
 function setPass(v){try{v?localStorage.setItem(PASS_KEY,v):localStorage.removeItem(PASS_KEY)}catch(e){}}
 function gmsg(x){var b=document.getElementById('gate');b.innerHTML='<p></p>';b.firstChild.textContent=x;return b}
