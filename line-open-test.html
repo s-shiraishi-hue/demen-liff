@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>LINEの開き方テスト</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="line-open-test.webmanifest">
+<meta name="apple-mobile-web-app-title" content="開き方テスト">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+// LINE の中で開いたときは、外のブラウザで開き直す（入口と同じ）
+(function () { var q = location.search; if (/ Line\//i.test(navigator.userAgent) && !/openExternalBrowser=1|liff\./.test(q)) location.replace(location.pathname + (q ? q + '&' : '?') + 'openExternalBrowser=1'); })();
+</script>
+<style>
+  body{margin:0;background:#FAFAF8;color:#111;font:500 16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 40px}
+  main{max-width:420px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 6px}
+  p{margin:0 0 18px;color:#555;font-size:14px}
+  #mode{padding:12px 14px;border-radius:12px;font-weight:700;margin-bottom:22px;background:#FFF1B8}
+  #mode.ok{background:#DDF4E4}
+  a.b{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 16px;margin-bottom:12px;border-radius:14px;background:#14264F;color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+  a.b b{width:34px;height:34px;border-radius:50%;background:#fff;color:#14264F;display:grid;place-items:center;flex:none}
+</style>
+</head>
+<body><main>
+<h1>LINEの開き方テスト</h1>
+<p>上から順に1つずつ押して、どれがログインなしで開くか見ます。フォームが出ても、送信はしないでください。</p>
+<div id="mode"></div>
+<a class="b" href="https://liff.line.me/2011897591-HBBipfnN?to=demen-test"><b>1</b>リンクをそのまま押す</a>
+<a class="b" href="line://app/2011897591-HBBipfnN?to=demen-test"><b>2</b>LINEアプリを直接よぶ</a>
+<a class="b" href="https://line.me/R/app/2011897591-HBBipfnN?to=demen-test"><b>3</b>LINEの別の入口</a>
+<a class="b" href="#" id="now"><b>4</b>今のアプリと同じ開き方</a>
+</main>
+<script>
+var st = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches, m = document.getElementById('mode');
+m.textContent = st ? 'アイコンから開いています。このまま試してください' : 'まずホーム画面にアイコンを作り、そこから開いてください';
+if (st) m.className = 'ok';
+document.getElementById('now').onclick = function (e) { e.preventDefault(); location.href = 'https://liff.line.me/2011897591-HBBipfnN?to=demen-test'; };
+</script>
+</body>
+</html>
