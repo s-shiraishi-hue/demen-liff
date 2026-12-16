@@ -141,7 +141,7 @@
 <body>
 <header class="band" id="band">
   <div class="row1">
-    <a class="back" href="iriguchi-test.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>業務管理</a>
+    <a class="back" href="iriguchi.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>業務管理</a>
     <span class="ttl">人員配置</span>
     <div class="seg" role="radiogroup" aria-label="表示の明るさ">
       <button type="button" data-t="auto" role="radio">自動</button>
@@ -428,7 +428,7 @@ if (getPass()) go(); else askPass();
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261207-1-fm2";
+var BUILD_ID = "20261216-1";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){

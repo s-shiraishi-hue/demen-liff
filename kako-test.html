@@ -2048,7 +2048,7 @@ body.haskbar{padding-top:46px!important}body.haskbar .ed,body.haskbar .sheet,bod
    ④練習用のお知らせ：本番では KAKO_PRACTICE を false にするだけで消える */
 (function(){
   var KAKO_PRACTICE=false; /* 11/26 白石さん「練習用も消して。リアルでどうかを判断する」 */
-  var IRIGUCHI='https://s-shiraishi-hue.github.io/demen-liff/iriguchi-test.html';
+  var IRIGUCHI='https://s-shiraishi-hue.github.io/demen-liff/iriguchi.html';
   var b=document.createElement('div');b.id='kbar';if(!KAKO_PRACTICE)b.className='nop';
   b.innerHTML='<button type="button" class="kback" id="kBack"><span aria-hidden="true">‹</span> 業務管理にもどる</button>'+(KAKO_PRACTICE?'<span class="kprac">練習用：ここで受け付けた依頼は保存されません（LINE には本当に送られます）</span>':'');
   document.body.insertBefore(b,document.body.firstChild);document.body.className+=' haskbar';
