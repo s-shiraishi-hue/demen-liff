@@ -316,7 +316,6 @@ function buildCard(r, photos, reportId, edit) {
   const sumNinku = kinmus.reduce((s, k) => s + k, 0) + Number(r.partnerNinku || 0);
   const sumZan = zans.reduce((s, z) => s + z, 0) + plist.reduce((s, p) => s + Number(p.zan || 0), 0);
 
-  const shokucho = r.shokucho || r.reporter;
   const cars = [];
   if (r.cars) cars.push('車 ' + r.cars + '台');
   if (r.unic) cars.push('ユニック ' + r.unic + '台');
@@ -324,7 +323,7 @@ function buildCard(r, photos, reportId, edit) {
   inner.push({ type: 'box', layout: 'vertical', spacing: 'xs', contents: rows });
   inner.push({ type: 'separator', margin: 'md', color: LINE_C });
   inner.push({ type: 'box', layout: 'vertical', margin: 'md', contents: [tableRow('合計', num(sumNinku), zanText(sumZan), { bold: true })] });
-  const info = shokucho === r.reporter ? [item('報告', r.reporter + '（職長）')] : [item('報告', r.reporter), item('職長', shokucho)];
+  const info = [item('報告', r.reporter)];   // 職長は勤怠から集計するのでカードには出さない（2026-12-16 平川さん）
   info.push(item('車両', cars.join('・') || 'なし'));
   inner.push({ type: 'box', layout: 'vertical', spacing: 'xs', margin: 'lg', contents: info });
   if (r.memo) inner.push(memoBlock());

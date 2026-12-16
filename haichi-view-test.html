@@ -57,6 +57,8 @@
   .dy[aria-pressed="true"]{background:rgba(255,255,255,.95);color:#14264F}
   .dy[aria-pressed="true"].sun .w{color:#C0392B} .dy[aria-pressed="true"].sat .w{color:#1F4F8A}
   .tbl-mode .strip{display:none}
+  .at{margin-top:8px;font-size:12px;line-height:1.4;text-align:center;opacity:.9;font-variant-numeric:tabular-nums;min-height:17px}
+  .at.ng{opacity:1;background:#F5C451;color:#2A1D00;border-radius:8px;padding:5px 8px;font-weight:700}
 
   .body{padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 40px)}
   .msg{color:var(--sub);font-size:13px;line-height:1.8;padding:24px 4px;text-align:center}
@@ -155,6 +157,7 @@
   </div>
   <div class="wk"><button type="button" class="nav" data-w="-7" aria-label="前の週">‹</button><span class="rng" id="rng"></span><button type="button" class="tw" id="tw" hidden>今週</button><button type="button" class="nav" data-w="7" aria-label="次の週">›</button></div>
   <div class="strip" id="strip"></div>
+  <div class="at" id="at" role="status"></div>
 </header>
 <main class="body" id="main"><div class="msg">読み込んでいます…</div></main>
 
@@ -173,8 +176,10 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ ret
 function getPass(){ try { return localStorage.getItem(PASS_KEY) || ''; } catch(e){ return ''; } }
 function setPass(v){ try { if (v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); } catch(e){} }
 
-var view = 'day', weekStart = monday(today0()), sel = today0(), weeks = {};
-try { view = localStorage.getItem('haichi-view') === 'site' ? 'site' : 'day'; } catch(e){}
+// 開いたら、いつも「日別」から。午前（12時まで）は今日、昼からは明日。日曜は出さずに月曜へ（12/16 平川さん・現場の意見）
+function startDay(){ var n = new Date(), d = addDays(today0(), n.getHours() < 12 ? 0 : 1); return d.getDay()===0 ? addDays(d,1) : d; }
+function slotKey(){ return ymd(today0()) + (new Date().getHours() < 12 ? 'a' : 'p'); }   // 開いたままで、昼や次の日になったかを見る
+var view = 'day', sel = startDay(), weekStart = monday(sel), weeks = {}, auto = true, slot = slotKey(), failed = false;
 
 // ===== 人の並び（配置LINEと同じ：白石→中嶋→山下の社員、協力会社は人数。先頭の人を職長） =====
 function people(s){
@@ -216,10 +221,11 @@ function fetchWeek(ws){
     delete inflight[key];
     if (!j.ok){ var e = new Error(j.error||'読めませんでした'); e.bad = j.bad; throw e; }
     var changed = !weeks[key] || JSON.stringify(weeks[key].days) !== JSON.stringify(j.days);
+    failed = false;
     weeks[key] = { t:Date.now(), days:j.days, at:j.at };
     saveWeeks();
     return changed;
-  }, function(e){ delete inflight[key]; throw e; });
+  }, function(e){ delete inflight[key]; failed = true; throw e; });
 }
 function load(ws){
   var key = ymd(ws);
@@ -276,8 +282,6 @@ function drawDay(){
   if (off.length){
     h += '<section class="grp" style="--g:#8A9298"><h2><span>休み</span><small>'+off.length+'</small></h2><div class="site"><div class="chips" style="margin-top:0">'+off.map(function(o){ return '<span class="chip '+o.co+'-c">'+esc(o.name)+'</span>'; }).join('')+'</div></div></section>';
   }
-  var w = weeks[ymd(monday(sel))];
-  h += '<div class="upd">配置表を読んだ時刻 '+esc(w&&w.at||'')+'</div>';
   main.innerHTML = h;
 }
 
@@ -310,8 +314,6 @@ function drawSite(){
   });
   if (!names.length) h += '<tr><th class="c0">—</th><td colspan="7" style="color:var(--sub);font-size:12px;padding:14px">この週の配置はまだ出ていません</td></tr>';
   h += '</tbody></table></div>';
-  var w = weeks[ymd(weekStart)];
-  h += '<div class="upd">配置表を読んだ時刻 '+esc(w&&w.at||'')+'</div>';
   main.innerHTML = h;
 }
 
@@ -379,7 +381,45 @@ document.documentElement.style.setProperty('--tz', TZ);
   document.addEventListener('gesturestart', function(e){ if (e.target.closest && e.target.closest('.tblwrap')) e.preventDefault(); });
 })();
 
-function draw(){ drawBand(); if (view==='site') drawSite(); else drawDay(); setBandH(); }
+function draw(){
+  var tw = document.querySelector('.tblwrap'), x = tw ? tw.scrollLeft : 0, y = tw ? tw.scrollTop : 0;
+  drawBand(); if (view==='site') drawSite(); else drawDay(); drawAt(); setBandH();
+  tw = document.querySelector('.tblwrap'); if (tw && (x||y)){ tw.scrollLeft = x; tw.scrollTop = y; }   // 読み直しても見ていた場所のまま
+}
+// ===== いつの内容か（上の帯に出す）。読み直せなかったときは黄色で知らせる（12/16） =====
+function hm(t){ var d = new Date(t), p = ymd(d)===ymd(today0()) ? '' : (d.getMonth()+1)+'/'+d.getDate()+' '; return p+d.getHours()+':'+('0'+d.getMinutes()).slice(-2); }
+function drawAt(){
+  var el = document.getElementById('at'), w = weeks[ymd(weekStart)];
+  // 配置表の写し（変わって約1分後＋30分ごと）が75分より古いときは、止まっているかもしれないので知らせる。写しは前7日〜後20日なので今週・来週だけ見る
+  var m = w && /^(\d+)\/(\d+) (\d+):(\d+)$/.exec(w.at||''), k = ymd(weekStart), n = new Date(), old = 0;
+  if (m && (k===ymd(monday(today0())) || k===ymd(addDays(monday(today0()),7)))){ old = new Date(n.getFullYear(), m[1]-1, +m[2], +m[3], +m[4]); if (old > n) old.setFullYear(old.getFullYear()-1); old = n - old > 75*60000 ? +old : 0; }
+  el.className = 'at' + (failed || old ? ' ng' : '');
+  el.textContent = !w ? '' : failed ? '更新できません。'+hm(w.t)+' の内容です' : old ? hm(old)+' の内容です（更新が止まっているかもしれません）' : hm(w.t)+' 時点の内容です';
+}
+// 開いた日の配置がまだ空（祝日・連休など）なら、次に配置がある日へ進む。自分で日を選んだあとは動かさない
+function hasDay(d){ var x = dayData(d); return !!(x && x.sites && x.sites.some(function(s){ return s.m.length; })); }
+function skipEmpty(){
+  if (!auto || hasDay(sel)) return false;
+  for (var i=1;i<=10;i++){
+    var d = addDays(sel,i);
+    if (!weeks[ymd(monday(d))]){ load(monday(d)).then(function(){ if (auto) skipEmpty(); }).catch(function(){}); return false; }   // 次の週を読んでからもう一度
+    if (hasDay(d)){ sel = d; weekStart = monday(d); go(); return true; }
+  }
+  return false;
+}
+// 開いたままでも新しくする：アプリに戻ったとき・開いている間は2分ごと（12/16）
+function refresh(tick){
+  if (document.hidden || !getPass() || document.getElementById('pf')) return;
+  var s = slotKey();
+  if (s !== slot && tick !== true){ slot = s; auto = true; view = 'day'; sel = startDay(); weekStart = monday(sel); go(); return; }   // 昼や次の日になっていたら、その時間の初めの日へ
+  var key = ymd(weekStart);
+  fetchWeek(weekStart).then(function(changed){ if (ymd(weekStart)!==key) return; if (changed) draw(); else drawAt(); skipEmpty(); })
+    .catch(function(e){ if (e.bad) go(); else drawAt(); });
+}
+document.addEventListener('visibilitychange', refresh);
+window.addEventListener('pageshow', function(e){ if (!e.persisted) return; auto = true; view = 'day'; sel = startDay(); weekStart = monday(sel); slot = slotKey(); go(); refresh(); });   // 入口へ戻って、また入ったとき
+window.addEventListener('online', refresh);
+setInterval(function(){ refresh(true); }, 120000);   // 見ている途中では日を動かさない
 // 表の高さ＝画面の高さ − 上の帯の高さ（帯の下に表がぴったり入るように）
 function setBandH(){ var b = document.getElementById('band'); if (b) document.documentElement.style.setProperty('--bandH', (b.offsetHeight + 30) + 'px'); }
 window.addEventListener('resize', setBandH);
@@ -388,12 +428,13 @@ function go(){
   if (have) draw(); else { document.getElementById('main').innerHTML = '<div class="msg">配置表を読んでいます…</div>'; drawBand(); }
   load(weekStart).then(function(changed){
     if (ymd(weekStart) !== key) return;            // 読んでいるうちに週を移った
-    if (!have || changed) draw();
+    if (!have || changed) draw(); else drawAt();
+    if (skipEmpty()) return;
     // 前後の週も先に読んでおく（‹ › がすぐ切り替わるように）
     load(addDays(weekStart,7)).catch(function(){}); load(addDays(weekStart,-7)).catch(function(){});
   }).catch(function(e){
     if (e.bad){ setPass(''); weeks = {}; saveWeeks(); askPass('合言葉が違うか、変わりました。もう一度入れてください'); return; }
-    if (have) return;                              // 覚えている中身を出したまま
+    if (have){ drawAt(); return; }                 // 覚えている中身を出したまま（古いことを上に出す）
     document.getElementById('main').innerHTML = '<div class="msg">配置を読めませんでした。<br>'+esc(e.message||e)+'<br><button type="button" onclick="go()" style="margin-top:12px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--ground);color:var(--ink)">もう一度</button></div>';
   });
 }
@@ -406,14 +447,14 @@ function askPass(err){
   setTimeout(function(){ var i = document.getElementById('pi'); if (i) i.focus(); }, 50);
 }
 
-document.getElementById('strip').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; var p = b.dataset.d.split('-'); sel = new Date(+p[0], +p[1]-1, +p[2]); draw(); });
+document.getElementById('strip').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; auto = false; var p = b.dataset.d.split('-'); sel = new Date(+p[0], +p[1]-1, +p[2]); draw(); });
 document.querySelector('.wk').addEventListener('click', function(e){
-  var b = e.target.closest('button'); if (!b) return;
+  var b = e.target.closest('button'); if (!b) return; auto = false;
   if (b.id==='tw'){ weekStart = monday(today0()); sel = today0(); }
   else { var n = +b.dataset.w; weekStart = addDays(weekStart,n); sel = addDays(sel,n); }
   go();
 });
-document.querySelector('.views').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; view = b.dataset.v; try { localStorage.setItem('haichi-view', view); } catch(er){} draw(); });
+document.querySelector('.views').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; view = b.dataset.v; auto = false; draw(); });   // 見かたは覚えない（いつも日別から 12/16）
 
 function setTheme(t){
   if (t==='light'||t==='dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
@@ -428,7 +469,7 @@ if (getPass()) go(); else askPass();
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261216-2";
+var BUILD_ID = "20261216-3";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
