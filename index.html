@@ -13,7 +13,7 @@
 var TO = { 'iriguchi-test': 'iriguchi-test.html', 'demen-test': 'form-test.html?pick=1&mode=sekou', 'gencho-test': 'form-test.html?pick=1&mode=gencho', 'kako-req': 'kako-test.html?open=request' };
 var raw0 = location.search; try { raw0 = decodeURIComponent(raw0); } catch (e) {}
 var mTo0 = /[?&]to=([a-z-]+)/.exec(raw0);
-if (mTo0 && TO[mTo0[1]]) { window.__GO = true; location.replace(TO[mTo0[1]]); }
+if (mTo0 && TO[mTo0[1]]) { window.__GO = true; location.replace(TO[mTo0[1]] + (mTo0[1] === 'iriguchi-test' ? '' : location.hash)); /* 2026-12-16 # の後ろは LINE がくれる鍵。捨てると、最初だけログインに回り、送り先を選ぶ画面が動かない */ }
 </script>
 </head>
 <body>
@@ -25,7 +25,7 @@ var hadTarget = /liff\.state=/.test(location.search);
 var raw = location.search; try { raw = decodeURIComponent(raw); } catch (e) {}
 var mTo = /[?&]to=([a-z-]+)/.exec(raw);
 if (window.__GO) { /* もう移っている */ }
-else if (mTo && TO[mTo[1]]) { location.replace(TO[mTo[1]]); }
+else if (mTo && TO[mTo[1]]) { location.replace(TO[mTo[1]] + (mTo[1] === 'iriguchi-test' ? '' : location.hash)); }
 else liff.init({ liffId: '2011897591-HBBipfnN' }).then(function () {
   // 行き先の指定がないリンクは、フォームを開く
   if (!hadTarget) location.replace('form.html' + location.search);
