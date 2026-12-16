@@ -27,7 +27,7 @@ dialog .go{margin-top:14px;min-height:50px}.bk{width:100%;min-height:48px;border
 :focus-visible{outline:3px solid #5B97BD;outline-offset:2px}
 .lock>*:not(#gate){display:none!important}#gate{padding:72px 24px;text-align:center}#gate p{margin:0 0 14px}#gate input{width:180px;min-height:48px;font-size:18px;text-align:center;border:1.5px solid #cfcbc2;border-radius:10px;background:#fff}#gate button{min-height:48px;padding:0 20px;margin-left:8px;border:0;border-radius:10px;background:#37352F;color:#fff}
 </style></head><body class="lock"><div id="gate"></div>
-<p style="padding-top:8px"><a href="kouji-test.html" style="display:inline-block;padding:10px 0;color:#6f6d66;text-decoration:none">‹ 工事別</a></p><h1 style="margin-top:4px">出面報告<span class="mi">試し</span></h1>
+<p style="padding-top:8px"><a href="kouji-test.html" style="display:inline-block;padding:10px 0;color:#6f6d66;text-decoration:none">‹ 現場管理</a></p><h1 style="margin-top:4px">出面報告<span class="mi">試し</span></h1>
 <select class="sel" id="site" aria-label="現場"></select>
 <div class="box" id="info"></div>
 <h2>今日の作業<small>選ばなくても送れます</small></h2>
@@ -83,7 +83,7 @@ $('go').onclick=function(){
 load(0);
 }
 
-var API='https://script.google.com/macros/s/AKfycbyDZq8hjR28Tw8AQGZHOJFyVfxSRww9-v5kK8BVmRt8pGRju5KraTQL3aScdLquH7Uw/exec',PASS_KEY='gyomu-pass',BUILD_ID="20261216-3";   // 合言葉は入口と同じもの（携帯が覚える）
+var API='https://script.google.com/macros/s/AKfycbyDZq8hjR28Tw8AQGZHOJFyVfxSRww9-v5kK8BVmRt8pGRju5KraTQL3aScdLquH7Uw/exec',PASS_KEY='gyomu-pass',BUILD_ID="20261216-4";   // 合言葉は入口と同じもの（携帯が覚える）
 function getPass(){try{return localStorage.getItem(PASS_KEY)||''}catch(e){return''}}
 function setPass(v){try{v?localStorage.setItem(PASS_KEY,v):localStorage.removeItem(PASS_KEY)}catch(e){}}
 function gmsg(x){var b=document.getElementById('gate');b.innerHTML='<p></p>';b.firstChild.textContent=x;return b}

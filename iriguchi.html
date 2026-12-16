@@ -185,18 +185,13 @@
   #menu .tile{width:52px;height:52px}
   #menu .tile svg.gl{width:24px;height:24px}
   /* 12/8 平川さん：アイコンに色（見本③ 淡い色の丸）。丸はうすい色・絵は濃い色。押すと濃い色に白い絵。予定は色を抜いて薄く */
-  #menu .tile{border:0;background:var(--lt)}
-  #menu .tile svg.gl{stroke:var(--dk);stroke-width:1.5}
+  #menu .tile{border:0;background:var(--dk)}
+  #menu .tile svg.gl{stroke:#fff;stroke-width:1.6}
   #menu .app:active .tile{background:var(--dk)}
   #menu .app.soon .tile{filter:saturate(0)}
   /* 12/8 平川さん「予定はもっとグレーっぽく」：薄く透かすのをやめ、灰色の丸に灰色の絵。押せば今の行き先へ（押した時は灰色の丸に白い絵） */
-  #menu .app.yotei .tile{background:#E3E4E7}
-  #menu .app.yotei .tile svg.gl{stroke:#8C9097}
-  #menu .app.yotei:active .tile{background:#8C9097}
-  #menu .app.yotei:active .tile svg.gl{stroke:#fff}
-  #menu .app.yotei .lb{color:#8C9097}
   #menu .app.yotei .en{display:none}
-  #menu .app.yotei .cs{margin-top:-3px;font:500 8.5px/1 "Noto Sans JP",sans-serif;letter-spacing:.2em;color:#8C9097}
+  #menu .app.yotei .cs{margin-top:-3px;font:500 8.5px/1 "Noto Sans JP",sans-serif;letter-spacing:.2em;color:#6B7078}
   /* 12/7 夜 平川さん「SITEの上をほんの少し狭めて、下を少しだけ上げる」 */
   main{padding-top:6px}
   #menu .grp:first-child{padding-top:0}
@@ -395,6 +390,7 @@ var dtEl = document.getElementById('dt'); if (dtEl) dtEl.textContent = (d.getMon
 var GL = {
   dem:'<rect x="5.5" y="4.5" width="13" height="16" rx="2.2"/><path d="M9.5 4.5V3.6c0-.3.3-.6.6-.6h3.8c.3 0 .6.3.6.6v.9"/><path d="M8.8 10.2h6.4M8.8 13.4h6.4M8.8 16.6h3.6"/>',
   gch:'<path d="M3.8 8.6c0-.9.7-1.6 1.6-1.6h2.1l1.3-2h6.4l1.3 2h2.1c.9 0 1.6.7 1.6 1.6v9.2c0 .9-.7 1.6-1.6 1.6H5.4c-.9 0-1.6-.7-1.6-1.6z"/><circle cx="12" cy="13" r="3.4"/>',
+  gen:'<path d="M3.6 20.2h16.8M5.4 20.2V10.4L12 4.6l6.6 5.8v9.8"/><path d="M9.6 20.2v-5h4.8v5"/><path d="M9.4 11.4h5.2"/>',
   hai:'<circle cx="9" cy="8.2" r="2.9"/><path d="M3.8 19c.5-3 2.6-5 5.2-5s4.7 2 5.2 5"/><circle cx="16.6" cy="9.2" r="2.2"/><path d="M15.6 14.2c2.2.2 3.9 1.8 4.6 4.8"/>',
   kak:'<path d="M14.6 6.4a4 4 0 0 0-5.3 5.3l-5.6 5.6a1.4 1.4 0 0 0 0 2l1 1a1.4 1.4 0 0 0 2 0l5.6-5.6a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.3-.6-.6-2.3z"/>',
   alc:'<path d="M9.2 3.2h5.6M10.2 3.2v5.2l-4.1 8.7a2.1 2.1 0 0 0 1.9 3h8a2.1 2.1 0 0 0 1.9-3l-4.1-8.7V3.2"/><path d="M7.6 14.2h8.8"/>',
@@ -403,13 +399,14 @@ var GL = {
   kin:'<circle cx="12" cy="13.2" r="7.6"/><path d="M12 9.4v3.8l2.6 1.7M9.4 2.6h5.2"/>'
 };
 // 並び（11/26）：現場・加工・その他。line＝LINE に移る、href＝このまま開く、どちらも無い＝Coming soon
-var EN_LB = { dem:'DAILY REPORT', gch:'SURVEY', hai:'CREW', dai:'LEDGER', kak:'FACTORY', req:'ORDER', alc:'ALCOHOL', kin:'ATTENDANCE' };
+var EN_LB = { dem:'DAILY REPORT', gch:'SURVEY', gen:'PROJECTS', hai:'CREW', dai:'LEDGER', kak:'FACTORY', req:'ORDER', alc:'ALCOHOL', kin:'ATTENDANCE' };
 var EN_GRP = { '現場':'SITE', '加工':'FACTORY', 'その他':'OTHER' };
+var GC = ['#1F3A63','#3F6B4D','#7A5A35'];   // 12/16 現場＝紺、加工＝緑、その他＝茶
 var GROUPS = [
   ['現場', [
     { k:'dem', label:'出面報告',     c:['#3D7BFF','#0A2FD0'], line:'demen-test' },
-    { k:'gch', label:'現調・打合せ', c:['#3DD17A','#13894A'], line:'gencho-test' },
     { k:'hai', label:'人員配置',     c:['#2FC4B2','#0B7F73'], href:'haichi-view-test.html' },
+    { k:'gen', label:'現場管理',     c:['#3DD17A','#13894A'], href:'kouji-test.html', yotei:1 },   // 12/16 平川さん：現調・打合せ（line:'gencho-test'）は LINE で送る方向にして外した
     { k:'dai', label:'台帳登録',     c:['#9B7BFF','#5B34D6'], href:'daicho.html' }   // 11/26 工事台帳に新規登録（社長／専務を選ぶ）
   ]],
   // 12/8 平川さん：加工管理・加工依頼・アルコール・勤怠はまだ完成していないので「予定」（薄く・押せない）。できたら yotei:1 を消すだけで元に戻る
@@ -422,9 +419,9 @@ var GROUPS = [
 var SQ = (function(s){ var r=s/2,p=[]; for(var i=0;i<96;i++){ var t=i/96*2*Math.PI,c=Math.cos(t),n=Math.sin(t); p.push((r+r*Math.sign(c)*Math.pow(Math.abs(c),.4)).toFixed(2)+','+(r+r*Math.sign(n)*Math.pow(Math.abs(n),.4)).toFixed(2)); } return 'M'+p.join('L')+'Z'; })(62);
 var k = 0;
 document.getElementById('groups').innerHTML = GROUPS.map(function(g, gi){
-  return '<section class="grp in" style="animation-delay:'+(.1+gi*.07)+'s"><h2>'+(EN_GRP[g[0]]||g[0])+'<span>'+g[0]+'</span></h2><div class="grid">'+g[1].map(function(a){
+  return '<section class="grp in" style="animation-delay:'+(.1+gi*.07)+'s"><h2><b style="font:inherit;color:'+GC[gi]+'">'+(EN_GRP[g[0]]||g[0])+'</b><span>'+g[0]+'</span></h2><div class="grid">'+g[1].map(function(a){
     var id = k++;
-    var tile = '<span class="tile" style="--lt:'+a.c[0]+'26;--dk:'+a.c[1]+'"><svg class="sh" width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><defs>'+
+    var tile = '<span class="tile" style="--lt:'+a.c[0]+'26;--dk:'+GC[gi]+'"><svg class="sh" width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><defs>'+
       '<linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop class="b" offset="0" stop-color="'+a.c[0]+'" stop-opacity=".78"/><stop class="b" offset="1" stop-color="'+a.c[1]+'" stop-opacity=".86"/></linearGradient>'+
       '<linearGradient id="h'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
       '<radialGradient id="r'+id+'" cx=".28" cy=".18" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
@@ -433,7 +430,7 @@ document.getElementById('groups').innerHTML = GROUPS.map(function(g, gi){
       '<svg class="gl" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+GL[a.k]+'</svg></span><span class="lb">'+a.label+'</span><span class="en">'+(EN_LB[a.k]||'')+'</span>';
     // 12/8 平川さん：「予定」と書いても、今つながる所はつなげておく（灰色に見せるだけ）
     var cls = a.yotei ? 'app yotei' : 'app';
-    if (a.yotei) tile += '<span class="cs">予定</span>';
+    if (a.yotei) tile += '<span class="cs">テスト運用中</span>';
     if (a.dyn) return '<a class="'+cls+'" href="#" data-dyn="'+a.dyn+'">'+tile+'</a>';
     if (a.line) return '<a class="'+cls+'" href="#" data-line="'+a.line+'">'+tile+'</a>';
     if (a.href) return '<a class="'+cls+'" href="'+a.href+'">'+tile+'</a>';
@@ -815,7 +812,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261216-2";
+var BUILD_ID = "20261216-3";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
