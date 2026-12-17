@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>勤怠登録</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@500;700&family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  :root {
+    --bg: #eef1f4; --card: #fff; --ink: #1a2129; --muted: #6b7682; --line: #dde2e8;
+    --accent: #1f3a5a; --accent-soft: #e6edf5; --on: #2c5577;
+    --ok: #2f855a; --ok-soft: #e6f4ea; --warn: #b7791f; --warn-soft: #fdf3dc; --bad: #b23b2e;
+    --display: 'Murecho', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+    --body: 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+    --mono: 'IBM Plex Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 150px; display: grid; gap: 14px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 4px 2px; }
+  header h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: .04em; }
+  header small { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 14px; }
+  .card h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 17px; }
+  .no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 13px; font-family: var(--mono); }
+  .pick { margin-left: auto; font-family: var(--body); font-weight: 700; font-size: 15px; color: var(--on); }
+  label.f { display: grid; gap: 6px; font-size: 13px; color: var(--muted); min-width: 0; }
+  input[type=date], input[type=search] { font: inherit; font-size: 18px; color: var(--ink); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; width: 100%; min-width: 0; max-width: 100%; display: block; }
+  /* iPhone Safari: date input の最小コンテンツ幅でグリッドが押し広げられるのを防ぐ */
+  .wrap { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #form { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #form > .card:first-child { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #form > .card:first-child label.f { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  /* iOSのdate入力の固有幅を、表示用の枠から分離する */
+  .date-control { position: relative; width: 100%; min-width: 0; max-width: 100%; height: 54px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+  .date-display { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 12px; font-size: 18px; color: var(--ink); pointer-events: none; white-space: nowrap; }
+  #date { position:absolute; inset:0; display:block; width:100%; height:100%; min-width:0; max-width:100%; padding:0; margin:0; border:0; opacity:0; cursor:pointer; z-index:1; }
+  #date::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; cursor:pointer; }
+  .date-control::after { content:'▾'; position:absolute; right:14px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--muted); }
+  .day-status { font-size:13px; color:var(--muted); margin:0; }
+  .other-load { width:100%; padding:12px; border:1px solid var(--on); border-radius:10px; background:#fff; color:var(--on); font-weight:700; cursor:pointer; }
+  #date::-webkit-date-and-time-value { text-align: center; min-width: 0; }
+  .date-control:focus-within { outline: 3px solid #9cc0e0; outline-offset: 2px; }
+  input:focus-visible, button:focus-visible { outline: 3px solid #9cc0e0; outline-offset: 2px; }
+  button { font: inherit; }
+
+  .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .name { position: relative; font-size: 17px; font-weight: 700; padding: 16px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; line-height: 1.25; }
+  .name small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+  .name[aria-pressed=true] { border-color: var(--on); background: var(--accent-soft); color: var(--accent); }
+  .name .done { position: absolute; top: 6px; right: 8px; font-size: 10.5px; color: var(--ok); }
+  .auto { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ok); background: var(--ok-soft); border-radius: 10px; padding: 10px 14px; line-height: 1.5; }
+  .warnbox { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 10px 14px; line-height: 1.5; }
+
+  /* 現場ごとのブロック */
+  .entry { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; background: #fbfcfd; }
+  .entry.active { border-color: var(--on); background: #fff; }
+  .entry-head { display: flex; align-items: center; gap: 10px; }
+  .entry-head .t { font-size: 13px; color: var(--muted); letter-spacing: .06em; }
+  .entry-head .x { margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; padding: 6px 4px; text-decoration: underline; }
+  .chosen { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--on); background: var(--accent-soft); cursor: pointer; color: var(--ink); }
+  .chosen b { flex: 1; font-size: 17px; min-width: 0; overflow-wrap: anywhere; }
+  .chosen span { font-size: 13px; color: var(--on); text-decoration: underline; white-space: nowrap; }
+  .chosen.empty { border-style: dashed; background: #fff; }
+  .chosen.empty b { color: var(--muted); font-weight: 400; }
+  /* 勤務区分：スマートフォンで押しやすい2列表示 */
+  .work-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .work-type { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 64px; padding: 10px 6px; font-size: 14px; font-weight: 700; line-height: 1.35; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; text-align: center; }
+  .work-type .work-emoji { flex: none; font-size: 21px; line-height: 1; }
+  .work-type .work-label { min-width: 0; overflow-wrap: anywhere; }
+  .work-type[data-kind="site"] { background: #e6f0fc; border-color: #a4c3e9; color: #244d7c; }
+  .work-type[data-kind="工場"] { background: #e6f4e9; border-color: #a3cdb0; color: #25633e; }
+  .work-type[data-kind="現調"] { background: #fff0dc; border-color: #e8bb7d; color: #865218; }
+  .work-type[data-kind="調査"] { background: #fce8e7; border-color: #e8aaa5; color: #933f44; }
+  .work-type[aria-pressed=true] { border-width: 2.5px; box-shadow: inset 0 0 0 1px currentColor; }
+  @media (max-width: 360px) { .work-type { gap: 4px; padding-inline: 4px; font-size: 12.5px; } .work-type .work-emoji { font-size: 18px; } }
+  .picker { display: grid; gap: 12px; }
+  .lab-s { font-size: 12.5px; color: var(--muted); letter-spacing: .06em; margin-bottom: -6px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 15px; padding: 10px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .chip.mine { border-style: dashed; border-color: var(--on); background: #f6f9fc; font-weight: 700; }
+  .site .site-id { display: inline; font-size: 11px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+  .sites { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+  .site { text-align: left; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; }
+  .site b { flex: 1; font-size: 15.5px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+  .site span { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .site i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--on); background: var(--accent-soft); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+  .empty-msg { color: var(--muted); font-size: 14px; padding: 8px 2px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fact { font-size: 13px; padding: 5px 11px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
+  .fact.money { background: var(--warn-soft); color: var(--warn); }
+  .fact.bad { background: #fbe9e7; color: var(--bad); }
+
+  .row { display: grid; gap: 6px; }
+  .row > .lab { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .row > .lab .no { width: 22px; height: 22px; font-size: 12px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--accent-soft); border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg button { font-size: 16px; font-weight: 700; padding: 10px 0; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed=true] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(20,40,60,.15); }
+
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-size: 16.5px; font-weight: 700; cursor: pointer; text-align: left; }
+  .toggle i { flex: none; width: 52px; height: 30px; border-radius: 999px; background: #cfd6de; position: relative; transition: background .15s; }
+  .toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+  .toggle[aria-pressed=true] { border-color: var(--on); background: var(--accent-soft); }
+  .toggle[aria-pressed=true] i { background: var(--on); }
+  .toggle[aria-pressed=true] i::after { left: 25px; }
+  .toggle small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  .step { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(42px, 1.2fr) repeat(2, minmax(0, 1fr)); align-items: center; gap: 4px; }
+  .step button { font-size: 15px; font-weight: 700; width: 100%; min-width: 0; height: 52px; padding: 0 2px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; color: var(--accent); cursor: pointer; }
+  .step .minutes-input { width: 100%; min-width: 0; text-align: center; font-family: var(--mono); font-size: clamp(20px, 6vw, 30px); font-weight: 700; padding: 4px 1px; height: 52px; border: 2px solid #557da5; border-radius: 10px; background: #e6edf5; color: #1f3a5a; font-variant-numeric: tabular-nums; }
+  .minutes-input::-webkit-inner-spin-button, .minutes-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .minutes-input { appearance: textfield; -moz-appearance: textfield; }
+  .step-actions { display: flex; justify-content: flex-end; margin-top: 4px; }
+  .step-actions .clear-min { min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--muted); font-size: 14px; font-weight: 700; }
+  .step output { text-align: center; font-family: var(--mono); font-size: clamp(17px, 4.5vw, 24px); font-weight: 500; white-space: nowrap; }
+  .step output small { font-family: var(--body); font-size: 14px; color: var(--muted); margin-left: 4px; }
+  .note { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .dis { opacity: .4; }
+  .dis button { cursor: not-allowed; }
+  .card.dis-card { background: #f3f5f7; }
+  .card.dis-card > :not(h2):not(.why) { opacity: .4; }
+  .card.dis-card h2 { color: var(--muted); }
+  .card.dis-card .no { background: #b6c0ca; }
+  .why { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); background: #e4e8ec; border-radius: 8px; padding: 7px 12px; justify-self: start; }
+
+  .add { width: 100%; padding: 14px; border-radius: 12px; border: 1.5px dashed var(--on); background: #fff; color: var(--on); font-size: 16px; font-weight: 700; cursor: pointer; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,.96); border-top: 1px solid var(--line); backdrop-filter: blur(6px); }
+  .bar-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+  .bar-sum { flex: 1; min-width: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .bar-sum b { color: var(--ink); }
+  .bar-sum .overtime { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--on); }
+  .bar-sum .overtime span { white-space: nowrap; }
+  .save { font-family: var(--display); font-size: 19px; font-weight: 700; padding: 16px 34px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; cursor: pointer; white-space: nowrap; }
+  .save:disabled { background: #b6c0ca; cursor: default; }
+
+  .done-view { text-align: center; padding: 34px 18px; gap: 16px; }
+  .check { width: 76px; height: 76px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; margin: 0 auto; }
+  .check svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .done-view h2 { justify-content: center; font-size: 22px; }
+  .done-list { display: grid; text-align: left; max-width: 440px; margin: 0 auto; width: 100%; }
+  .done-list div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .done-list div span:first-child { color: var(--muted); white-space: nowrap; }
+  .done-list div span:last-child { text-align: right; }
+  .next { font-family: var(--display); font-size: 18px; font-weight: 700; padding: 16px 30px; border-radius: 14px; border: 0; background: var(--accent); color: #fff; cursor: pointer; justify-self: center; }
+
+  .dialog { position: fixed; inset: 0; background: rgba(15,25,35,.45); display: grid; place-items: center; padding: 16px; z-index: 20; }
+  .dialog > div { background: #fff; border-radius: 16px; padding: 22px; max-width: 420px; width: 100%; display: grid; gap: 14px; }
+  .dialog h3 { margin: 0; font-family: var(--display); font-size: 18px; }
+  .dialog p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .dialog .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dialog button { font-size: 16px; font-weight: 700; padding: 13px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
+  .dialog button.go { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .err { color: var(--bad); font-size: 14px; font-weight: 700; margin: 0; }
+  .loading { text-align: center; color: var(--muted); padding: 60px 0; }
+  [hidden] { display: none !important; }
+  header a.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--on); text-decoration: none; padding: 0 10px; }
+  #gin { font: inherit; font-size: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; width: 100%; letter-spacing: .3em; text-align: center; }
+  @media (max-width: 420px) { .save { padding: 15px 22px; } }
+  @media (prefers-reduced-motion: reduce) { .toggle i, .toggle i::after { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>勤怠登録</h1><a class="back" href="iriguchi.html">‹ 入口へ</a></header>
+  <p class="warnbox" id="dryNote" hidden>試しの画面です。保存を押してもシートには記録されません</p>
+  <form id="gate" class="card" hidden autocomplete="off">
+    <h2>合言葉</h2>
+    <p class="note">入口と同じ合言葉を入れてください</p>
+    <input id="gin" type="password" inputmode="numeric" aria-label="合言葉">
+    <p class="err" id="gerr"></p>
+    <button type="submit" class="next">開く</button>
+  </form>
+  <div id="loading" class="loading">読み込み中…</div>
+
+  <div id="form" hidden style="display:grid;gap:14px">
+    <section class="card">
+      <label class="f">出勤日
+        <span class="date-control">
+          <span class="date-display" id="dateDisplay" aria-hidden="true"></span>
+          <input type="date" id="date" aria-label="出勤日">
+        </span>
+      </label>
+      <p id="dayStatus" class="day-status" role="status" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">1</span>名前<span class="pick" id="pickName"></span></h2>
+      <div class="names" id="names"></div>
+      <p class="auto" id="autoNote" hidden></p>
+      <p class="warnbox" id="warnNote" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">2</span>勤務区分・現場</h2>
+      <p class="note">勤務区分を選んでください。1日に2つ以上の現場に行ったときは「＋ 現場を追加」で足してください。</p>
+      <div id="entries" style="display:grid;gap:12px"></div>
+      <button type="button" class="add" id="addEntry">＋ 現場を追加</button>
+    </section>
+
+    <section class="card" id="kojoCard">
+      <h2><span class="no">5</span>工場残業</h2>
+      <p class="why" hidden></p>
+      <div class="step" data-k="kojo">
+        <button type="button" data-d="-15" aria-label="工場残業を15分へらす">−15</button>
+        <button type="button" data-d="-1" aria-label="工場残業を1分へらす">−1</button>
+        <input id="kojo" class="minutes-input" type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="工場残業（分）">
+        <button type="button" data-d="1" aria-label="工場残業を1分ふやす">＋1</button>
+        <button type="button" data-d="15" aria-label="工場残業を15分ふやす">＋15</button>
+      </div>
+      <div class="step-actions"><button type="button" class="clear-min" data-clear="kojo">クリア（0分）</button></div>
+      <p class="note">工場に戻ってからの残業です。現場での残業は ④ に入れます</p>
+    </section>
+
+    <section class="card" id="tokiCard">
+      <h2><span class="no">6</span>遅刻・休日出勤</h2>
+      <p class="why" hidden></p>
+      <button type="button" class="toggle" id="chikoku" aria-pressed="false"><span>遅刻した<small>その日の移動手当はなし</small></span><i></i></button>
+      <button type="button" class="toggle" id="kyujitsu" aria-pressed="false"><span>休日出勤</span><i></i></button>
+    </section>
+    <p class="err" id="err" hidden></p>
+  </div>
+
+  <section class="card done-view" id="done" hidden>
+    <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>保存しました</h2>
+    <div class="done-list" id="doneList"></div>
+    <button type="button" class="next" id="next">完了</button>
+  </section>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <div class="bar-sum" id="barSum"></div>
+    <button type="button" class="save" id="save" disabled>保存</button>
+  </div>
+</div>
+
+<div class="dialog" id="dup" hidden>
+  <div>
+    <h3>この日はもう入っています</h3>
+    <p id="dupText"></p>
+    <div class="btns"><button type="button" id="dupNo">やめる</button><button type="button" class="go" id="dupYes">入れ直す</button></div>
+  </div>
+</div>
+
+<script>
+  // ===== 2026-12-17 GitHub 版：画面はここ、保存と計算は勤怠の Apps Script（白石さん「GitHubに移して」） =====
+  // 合言葉は入口（iriguchi.html）と同じもの。同じ場所（github.io/demen-liff）なので、入口で入れた人はそのまま開ける
+  // ?dry=1 をつけると、保存を押してもシートに書かない（試し用）
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwOQPGXDb4oAvQtsE2NmEZgcfRuic7SYZc6i5wDuw_ZC5O7b0LRSszIhXjfMj51SKMBlw/exec';
+  var PASS_KEY = 'gyomu-pass';
+  var DRY = /[?&]dry=1(&|$)/.test(location.search);
+  function getPass(){ try { return localStorage.getItem(PASS_KEY) || ''; } catch(e){ return ''; } }
+  function setPass(v){ try { if (v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); } catch(e){} }
+  function apiCall(fn, arg) {
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ p: getPass(), fn: fn, arg: arg }) })
+      .then(function(r){ return r.json(); }, function(){ throw new Error('つながりませんでした。電波のよいところでもう一度'); })
+      .then(function(j){
+        if (j.bad) { setPass(''); showGate('合言葉が違います'); throw new Error('合言葉が違います'); }
+        if (!j.ok) throw new Error(j.error || 'うまくいきませんでした');
+        return j.data;
+      });
+  }
+  (function(){
+    var runner = function(){
+      var r = { _ok: null, _ng: null };
+      r.withSuccessHandler = function(f){ r._ok = f; return r; };
+      r.withFailureHandler = function(f){ r._ng = f; return r; };
+      ['getBootstrap', 'getDay', 'getOtherSites', 'submitKintai'].forEach(function(k){
+        r[k] = function(a){
+          if (k === 'submitKintai' && DRY) a = Object.assign({}, a, { dryRun: true });
+          apiCall(k, a).then(function(v){ r._ok && r._ok(v); }, function(e){ r._ng && r._ng(e); });
+        };
+      });
+      return r;
+    };
+    window.google = { script: { get run() { return runner(); } } };
+  })();
+  function showGate(msg) {
+    ['loading', 'form', 'bar', 'done'].forEach(function(id){ document.getElementById(id).hidden = true; });
+    document.getElementById('gate').hidden = false;
+    document.getElementById('gerr').textContent = msg || '';
+    setTimeout(function(){ document.getElementById('gin').focus(); }, 50);
+  }
+  document.getElementById('gate').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var v = document.getElementById('gin').value.trim(); if (!v) return;
+    setPass(v);
+    document.getElementById('gate').hidden = true;
+    document.getElementById('loading').hidden = false;
+    document.getElementById('loading').textContent = '読み込み中…';
+    start();
+  });
+  if (DRY) document.getElementById('dryNote').hidden = false;
+
+  // ===== 画面 =====
+  const $ = (id) => document.getElementById(id);
+  const QUICK_TYPES = ['工場', '現調', '有給', '調査'];
+  const S = { emp: [], sites: [], entered: {}, haichi: {}, demen: {}, date: '', empCode: '', entries: [], active: -1, q: '', kojo: 0, chikoku: false, kyujitsu: false, fromDemen: false };
+  const newEntry = (o) => Object.assign({ siteKey: '', ninku: 1, kubun: '', shokucho: false, genbaZan: 0, fromDemen: false, reportId: '', note: '', selectingSite: false, manualWorkType: false }, o || {});
+
+  const norm = (s) => String(s || '').normalize('NFKC').replace(/\s/g, '');
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtMin = (m) => m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? (m % 60) + '分' : ''}` : `${m}分`;
+  const yen = (n) => Number(n || 0).toLocaleString() + '円';
+  let otherSites = null, otherLoading = false, otherOpen = false, otherError = '';
+  const site = (k) => S.sites.find(s => s.key === k) || (otherSites || []).find(s => s.key === k);
+  const siteByName = (h) => h ? S.sites.find(s => norm(s.alias) === norm(h) || norm(s.name) === norm(h)) : null;
+  const me = () => S.emp.find(x => x.code === S.empCode);
+  const myHaichi = () => { const e = me(); return e ? S.haichi[norm(e.name)] : null; };
+  const band = (km, half) => { const f = km < 50 ? 0 : km < 100 ? 1500 : km < 150 ? 2500 : 3000; return half ? f / 2 : f; };
+
+  // ---- ① 名前 ----
+  function renderNames() {
+    $('names').innerHTML = S.emp.map(e => {
+      const done = S.entered[e.code] ? '<span class="done">入力済</span>' : '';
+      const displayName = e.yobina || e.name;
+      return `<button type="button" class="name" data-c="${e.code}" aria-pressed="${S.empCode === e.code}">${done}${esc(displayName)}</button>`;
+    }).join('');
+    const e = me();
+    $('pickName').textContent = e ? (e.yobina || e.name) : '';
+    $('autoNote').hidden = !S.fromDemen;
+    $('autoNote').textContent = '出面フォームの日報から ②現場・③職長手当・④現場残業 を入れました。違うときは直してください';
+    const warns = [];
+    const total = S.entries.reduce((a, x) => a + (x.siteKey ? Number(x.ninku) : 0), 0);
+    if (total > 1) warns.push(`人工の合計が ${total} 日になっています。半日ずつなら「半日」にしてください`);
+    S.entries.forEach(x => { if (x.missing) warns.push(`日報の「${x.missing}」が現場の一覧にありません。現場を選び直してください（事務所で「現場手当」に足せます）`); });
+    $('warnNote').hidden = !warns.length;
+    $('warnNote').innerHTML = warns.map(esc).join('<br>');
+  }
+
+  // ---- ② 勤務区分（③職長手当・④現場残業つき） ----
+  function workTypesHtml(current) {
+    // 調査事業を追加。有給は手動選択肢から除外する。
+    const items = [['site', '👷', '現場'], ['工場', '🏭', '工場勤務'], ['現調', '📋', '現調・打合せ'], ['調査', '🔍', '調査事業']];
+    return `<div class="work-types">${items.map(([kind, emoji, label]) =>
+      `<button type="button" class="work-type" data-kind="${kind}" aria-pressed="${current === kind}"><span class="work-emoji" aria-hidden="true">${emoji}</span><span class="work-label">${label}</span></button>`
+    ).join('')}</div>`;
+  }
+  function workType(s) { return !s ? '' : s.type === '通常' ? 'site' : s.type; }
+  function safelySelected(x) { return !!x.siteKey; }
+
+  function entryHtml(x, i) {
+    const s = site(x.siteKey);
+    const t = s ? s.type : '';
+    const n = S.entries.length;
+    let h = `<div class="entry${S.active === i ? ' active' : ''}" data-i="${i}">`;
+    h += `<div class="entry-head"><span class="t">現場 ${n > 1 ? (i + 1) : ''}</span>${n > 1 ? `<button type="button" class="x" data-act="del">この現場を消す</button>` : ''}</div>`;
+    // 自動入力がない場合は、まず4つの勤務区分を表示する。
+    if (!s && !x.selectingSite) {
+      h += workTypesHtml('');
+      return h + '</div>';
+    }
+    h += `<button type="button" class="chosen${s ? '' : ' empty'}" data-act="open"><b>${s ? esc(s.name) : '現場を選ぶ'}</b><span>${x.manualWorkType ? '勤務区分の選択に戻る' : (s ? (S.active === i ? '閉じる' : '変える') : '戻る')}</span></button>`;
+    if (S.active === i) {
+      if (s) h += workTypesHtml(workType(s));
+      h += pickerHtml(i);
+    }
+    if (!s) return h + '</div>';
+
+    // 手当の目安
+    const f = [];
+    if (t === '通常') {
+      if (s.km === '' || s.km == null) f.push('<span class="fact bad">距離が未登録です（事務所で入力）</span>');
+      else f.push(`<span class="fact">距離 ${s.km}km</span>`);
+      if (s.km !== '' && s.km != null) {
+        const ido = x.kubun === '出張中' ? 0 : band(Number(s.km), x.kubun === '移動日');
+        f.push(`<span class="fact money">移動手当 ${yen(ido)}</span>`);
+      }
+      if (x.kubun === '出張中') f.push('<span class="fact money">出張手当 1,000円</span>');
+    }
+    if (x.note) f.push(`<span class="fact">${esc(x.note)}</span>`);
+    if (f.length) h += `<div class="facts">${f.join('')}</div>`;
+
+    h += `<div class="row"><span class="lab">出勤</span><div class="seg" data-act="ninku">
+      <button type="button" data-v="1" aria-pressed="${x.ninku === 1}">1日</button><button type="button" data-v="0.5" aria-pressed="${x.ninku === 0.5}">半日</button></div></div>`;
+    if (t === '通常') {
+      const trip = x.kubun === '移動日' || x.kubun === '出張中';
+      h += `<div class="row"><span class="lab">勤務形態（通常は日帰り）</span><button type="button" class="toggle" data-act="trip" aria-pressed="${trip}"><span>出張<small>宿泊を伴う場合にオン（距離では自動判定しません）</small></span><i></i></button></div>`;
+      if (trip) {
+        h += `<div class="row"><span class="lab">出張の日</span><div class="seg" data-act="kubun">${['移動日', '出張中'].map(v => `<button type="button" data-v="${v}" aria-pressed="${x.kubun === v}">${v}</button>`).join('')}</div></div>`;
+      }
+    }
+    // 2026-12-17 kintoneに合わせ、現調・打合せの日も職長手当を付けられるようにした
+    const lockShoku = t !== '通常' && t !== '工場' && t !== '現調';
+    const lockZan = t !== '通常';
+    const why = t === '有給' ? '有給休暇の日は入力しません' : t === '現調' ? '現調・打合せの残業は ⑤ に入れます' : t === '工場' ? '工場の残業は ⑤ に入れます' : t === '調査' ? '調査事業は対象外（工場残業は ⑤）' : '';
+    h += `<div class="row${lockShoku ? ' dis' : ''}"><span class="lab"><span class="no">3</span>職長手当${lockShoku ? '（' + why + '）' : ''}</span>
+      <button type="button" class="toggle" data-act="shoku" aria-pressed="${x.shokucho}" ${lockShoku ? 'disabled' : ''}><span>職長手当<small>この現場・工場・現調で職長をした日</small></span><i></i></button></div>`;
+    h += `<div class="row${lockZan ? ' dis' : ''}"><span class="lab"><span class="no">4</span>現場残業${lockZan ? '（' + why + '）' : ''}</span>
+      <div class="step" data-act="zan"><button type="button" data-d="-15" ${lockZan ? 'disabled' : ''} aria-label="現場残業を15分へらす">−15</button><button type="button" data-d="-1" ${lockZan ? 'disabled' : ''} aria-label="現場残業を1分へらす">−1</button><input class="minutes-input" type="number" inputmode="numeric" min="0" step="1" value="${x.genbaZan}" data-minutes="genba" aria-label="現場残業（分）" ${lockZan ? 'disabled' : ''}><button type="button" data-d="1" ${lockZan ? 'disabled' : ''} aria-label="現場残業を1分ふやす">＋1</button><button type="button" data-d="15" ${lockZan ? 'disabled' : ''} aria-label="現場残業を15分ふやす">＋15</button></div><div class="step-actions"><button type="button" class="clear-min" data-act="clear-zan" ${lockZan ? 'disabled' : ''}>クリア（0分）</button></div></div>`;
+    return h + '</div>';
+  }
+
+  function pickerHtml(i) {
+    const h = myHaichi();
+    const mine = h ? h.sites.map(siteByName).filter(s => s && !QUICK_TYPES.includes(s.type)) : [];
+    const memo = h ? h.sites.filter(x => !siteByName(x)) : [];
+    let out = '<div class="picker">';
+    if (h) {
+      out += `<div class="lab-s">今日の配置${memo.length ? '（' + esc(memo.join('・')) + '）' : ''}</div>`;
+      out += `<div class="quick">${mine.length ? mine.map(s => `<button type="button" class="chip mine" data-s="${s.key}">${esc(s.name)}</button>`).join('') : '<span class="empty-msg">配置表の現場が一覧とつながっていません。下から選んでください</span>'}</div>`;
+    }
+    // 工場勤務・現調・調査事業は勤務区分ボタンで選択する。
+    out += `<input type="search" data-act="q" placeholder="現場名で探す" value="${esc(S.q)}">`;
+    const result = searchResultsHtml();
+    out += `<div data-search-results style="display:grid;gap:12px">${result.html}</div>`;
+    return out + '</div>';
+  }
+
+  // 検索結果だけを生成する（検索入力欄は作り直さない）
+  function searchResultsHtml() {
+    const q = norm(S.q).toLowerCase();
+    const cnt = Object.create(null);
+    Object.values(S.haichi).forEach(v => {
+      const keys = new Set((v.sites || []).map(siteByName)
+        .filter(s => s && s.type === '通常').map(s => s.key));
+      keys.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; });
+    });
+    const match = s => !q || [s.name, s.alias, s.id].some(v => norm(v).toLowerCase().includes(q));
+    const today = Object.keys(cnt).map(site).filter(s => s && match(s));
+    const other = (otherSites || []).filter(s => s.type === '通常' && s.formVisible !== false && s.fromLedger && !cnt[s.key] && match(s));
+    // 従来の検索機能：単価マスタのみ・手入力の表示対象現場は検索時だけ表示。
+    const extra = q ? (otherSites || []).filter(s => s.type === '通常' && s.formVisible !== false && !s.fromLedger && !cnt[s.key] && match(s)) : [];
+    const item = (s, showId) => `<button type="button" class="site" data-s="${esc(s.key)}"><b>${esc(s.name)}${showId ? `<small class="site-id">（${esc(s.id)}）</small>` : ''}</b>${cnt[s.key] ? `<i>配置 ${cnt[s.key]}人</i>` : ''}<span>${s.km !== '' && s.km != null ? esc(s.km) + 'km' : '距離なし'}</span></button>`;
+    const group = (label, list, showId) => `<div class="lab-s">${label}</div><div class="sites">${list.length ? list.map(s => item(s, showId)).join('') : '<div class="empty-msg">該当する現場はありません</div>'}</div>`;
+    const button = `<button type="button" class="other-load" data-act="other" ${otherLoading ? 'disabled' : ''}>${otherLoading ? 'その他の現場を読み込み中…' : otherOpen ? 'その他の現場を閉じる' : 'その他の現場を読み込む'}</button>`;
+    const detail = otherOpen && otherSites ? group('台帳のその他の現場', other, true) + (extra.length ? group('その他の検索結果', extra, true) : '') : '';
+    return { html: group('今日の配置の現場', today, false) + button + (otherError ? `<p class="err">${esc(otherError)}</p>` : '') + detail };
+  }
+
+  function updateSiteSearch(input) {
+    S.q = input.value;
+    const picker = input.closest('.picker');
+    if (!picker) return;
+    const result = searchResultsHtml();
+    const list = picker.querySelector('[data-search-results]');
+    list.innerHTML = result.html;
+    list.scrollTop = 0;
+  }
+
+  function refreshOtherResults() {
+    document.querySelectorAll('[data-search-results]').forEach(el => { el.innerHTML = searchResultsHtml().html; });
+  }
+  function toggleOtherSites() {
+    if (otherLoading) return;
+    if (otherSites) { otherOpen = !otherOpen; refreshOtherResults(); return; }
+    otherLoading = true; otherError = ''; refreshOtherResults();
+    google.script.run.withSuccessHandler(list => {
+      otherLoading = false;
+      if (!Array.isArray(list)) { otherError = '現場一覧を取得できませんでした。再度お試しください。'; }
+      else { otherSites = list; otherOpen = true; }
+      refreshOtherResults();
+    }).withFailureHandler(e => {
+      otherLoading = false; otherError = '現場一覧を取得できませんでした：' + (e && e.message ? e.message : e); refreshOtherResults();
+    }).getOtherSites();
+  }
+
+  function renderEntries() {
+    $('entries').innerHTML = S.entries.map(entryHtml).join('');
+    $('addEntry').hidden = !S.empCode || S.entries.some(x => !x.siteKey);
+  }
+
+  // ---- ⑤⑥ 1日まとめ ----
+  function dayLock() {
+    const types = S.entries.filter(x => x.siteKey).map(x => site(x.siteKey).type);
+    const onlyYukyu = types.length && types.every(t => t === '有給');
+    // 2026-12-17 現調・打合せだけの日も工場残業を入れられるようにした（有給だけの日は対象外）
+    const noKojo = onlyYukyu;
+    if (noKojo) S.kojo = 0;
+    if (onlyYukyu) { S.chikoku = false; S.kyujitsu = false; }
+    const set = (id, on, why) => {
+      const c = $(id); c.classList.toggle('dis-card', !!on);
+      c.querySelectorAll('button').forEach(b => { b.disabled = !!on; });
+      const w = c.querySelector('.why'); w.hidden = !on; w.textContent = why || '';
+    };
+    set('kojoCard', noKojo, '有給休暇の日は入力しません');
+    set('tokiCard', onlyYukyu, '有給休暇の日は入力しません');
+  }
+
+  function renderRest() {
+    dayLock();
+    ['chikoku', 'kyujitsu'].forEach(k => $(k).setAttribute('aria-pressed', S[k]));
+    if (document.activeElement !== $('kojo')) $('kojo').value = String(S.kojo);
+    const e = me();
+    const ok = e && S.date && S.entries.length && S.entries.every(x => x.siteKey);
+    $('save').disabled = !ok || dayLoading || dayFailed || saving;
+    const names = S.entries.filter(x => x.siteKey).map(x => site(x.siteKey).name);
+    const genba = S.entries.reduce((sum, x) => sum + (site(x.siteKey)?.type === '通常' ? Math.max(0, Number(x.genbaZan) || 0) : 0), 0);
+    const overtime = [genba > 0 ? `<span>現場残業 ${genba}分</span>` : '', S.kojo > 0 ? `<span>工場残業 ${S.kojo}分</span>` : ''].filter(Boolean).join('');
+    $('barSum').innerHTML = e ? `<b>${esc(e.name)}</b><br>${names.length ? esc(names.join('・')) : '現場を選ぶ'}${overtime ? `<div class="overtime">${overtime}</div>` : ''}` : '名前と現場を選んでください';
+  }
+  const render = () => { renderNames(); renderEntries(); renderRest(); };
+
+  // 名前を選んだら：日報があれば日報の現場を全部、なければ配置の現場を入れる
+  function fillFor(code) {
+    S.empCode = code; S.q = ''; S.kojo = 0; S.chikoku = false; S.kyujitsu = false;
+    const employee = me();
+    const factory = S.sites.find(s => s.type === '工場' && s.formVisible !== false);
+    if (employee && employee.kubun === '事務' && factory) {
+      S.entries = [newEntry({ siteKey: factory.key, manualWorkType: true })];
+      S.fromDemen = false; S.active = -1; return;
+    }
+    const d = S.demen[code];
+    if (d && d.length) {
+      S.entries = d.map(x => newEntry({ siteKey: x.known ? x.siteKey : '', selectingSite: !x.known, missing: x.known ? '' : x.siteName, ninku: x.ninku === 0.5 ? 0.5 : 1, shokucho: !!x.shokucho, genbaZan: x.genbaZan || 0, fromDemen: true, reportId: x.reportId, note: x.note }));
+      S.fromDemen = true;
+      S.active = S.entries.findIndex(x => !x.siteKey);
+    } else {
+      const h = myHaichi();
+      const s = h && h.sites.map(siteByName).find(Boolean);
+      S.entries = [newEntry({ siteKey: s ? s.key : '', manualWorkType: !s })];
+      S.fromDemen = false;
+      S.active = s ? -1 : 0;
+    }
+  }
+
+  function resetPerson() {
+    Object.assign(S, { empCode: '', entries: [], active: -1, q: '', kojo: 0, chikoku: false, kyujitsu: false, fromDemen: false });
+    $('err').hidden = true;
+  }
+
+  // ---- 操作 ----
+  $('names').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.name'); if (!b) return;
+    if (saving) return;
+    if (dayLoading || dayFailed) { S.empCode = b.dataset.c; renderNames(); renderRest(); return; }
+    fillFor(b.dataset.c); render();
+  });
+
+  $('entries').addEventListener('click', (ev) => {
+    const box = ev.target.closest('.entry'); if (!box) return;
+    const i = Number(box.dataset.i), x = S.entries[i];
+    const b = ev.target.closest('button'); if (!b || b.disabled || dayLoading || dayFailed || saving) return;
+    if (b.dataset.act === 'other') { toggleOtherSites(); return; }
+    if (b.dataset.kind) { // 勤務区分を選んだ
+      const kind = b.dataset.kind;
+      if (kind === 'site') {
+        if (site(x.siteKey)?.type !== '通常') {
+          Object.assign(x, { siteKey: '', shokucho: false, genbaZan: 0, kubun: '', selectingSite: true, missing: '' });
+        } else {
+          x.selectingSite = true;
+        }
+        S.active = i; S.q = ''; render(); return;
+      }
+      const chosen = S.sites.find(s => s.type === kind && s.formVisible !== false);
+      if (!chosen) { $('err').textContent = '選択した勤務区分の登録先が見つかりません。事務所に確認してください。'; $('err').hidden = false; return; }
+      Object.assign(x, { siteKey: chosen.key, missing: '', kubun: '', shokucho: (kind === '工場' || kind === '現調') ? x.shokucho : false, genbaZan: 0, selectingSite: false });
+      S.active = -1; S.q = ''; $('err').hidden = true; render(); return;
+    }
+    if (b.dataset.s) {   // 現場を選んだ
+      const s = site(b.dataset.s);
+      Object.assign(x, { siteKey: s.key, missing: '', kubun: '', selectingSite: false });
+      if (s.type !== '通常') x.genbaZan = 0;
+      if (s.type !== '通常' && s.type !== '工場' && s.type !== '現調') x.shokucho = false;
+      S.active = -1; S.q = ''; render(); return;
+    }
+    const act = b.dataset.act || (b.closest('[data-act]') && b.closest('[data-act]').dataset.act);
+    if (act === 'open') {
+      if (x.manualWorkType) {
+        // 手動で勤務区分を選んだ人は、どの区分からも最初の4択に戻る。
+        Object.assign(x, { siteKey: '', selectingSite: false, kubun: '', shokucho: false, genbaZan: 0, missing: '' });
+        S.active = -1;
+      } else if (!safelySelected(x) && x.selectingSite) {
+        x.selectingSite = false; S.active = -1;
+      } else {
+        S.active = S.active === i ? -1 : i;
+      }
+      S.q = '';
+    }
+    else if (act === 'del') { S.entries.splice(i, 1); S.active = -1; if (!S.entries.length) S.entries.push(newEntry()); }
+    else if (act === 'ninku') x.ninku = Number(b.dataset.v);
+    else if (act === 'kubun') x.kubun = b.dataset.v;
+    else if (act === 'trip') x.kubun = (x.kubun === '移動日' || x.kubun === '出張中') ? '' : '移動日';
+    else if (act === 'clear-zan') x.genbaZan = 0;
+    else if (act === 'shoku') x.shokucho = !x.shokucho;
+    else if (act === 'zan') x.genbaZan = Math.max(0, x.genbaZan + Number(b.dataset.d));
+    render();
+  });
+  const composingSearch = new WeakSet();
+  $('entries').addEventListener('input', (ev) => {
+    if (ev.target.dataset.minutes === 'genba') {
+      const box = ev.target.closest('.entry');
+      if (box) {
+        S.entries[Number(box.dataset.i)].genbaZan = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+        renderRest();
+      }
+      return;
+    }
+    if (ev.target.dataset.act !== 'q') return;
+    if (ev.isComposing || composingSearch.has(ev.target)) return;
+    updateSiteSearch(ev.target);
+  });
+
+  // IMEの変換中は検索結果を更新せず、確定時に更新する。
+  $('entries').addEventListener('compositionstart', (ev) => {
+    if (ev.target.dataset.act === 'q') composingSearch.add(ev.target);
+  });
+  $('entries').addEventListener('compositionend', (ev) => {
+    if (ev.target.dataset.act !== 'q') return;
+    composingSearch.delete(ev.target);
+    updateSiteSearch(ev.target);
+  });
+  $('entries').addEventListener('change', (ev) => {
+    if (ev.target.dataset.minutes !== 'genba') return;
+    const box = ev.target.closest('.entry');
+    if (!box) return;
+    const x = S.entries[Number(box.dataset.i)];
+    x.genbaZan = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+    ev.target.value = String(x.genbaZan);
+    renderRest();
+  });
+  $('addEntry').addEventListener('click', () => {
+    // 2つ目を足すときは半日ずつにしておく（違えば直す）
+    if (S.entries.length === 1 && S.entries[0].ninku === 1) S.entries[0].ninku = 0.5;
+    S.entries.push(newEntry({ ninku: 0.5, manualWorkType: true }));
+    S.active = S.entries.length - 1; S.q = '';
+    render();
+  });
+
+  document.querySelector('[data-k=kojo]').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b || b.disabled) return;
+    S.kojo = Math.max(0, S.kojo + Number(b.dataset.d)); renderRest();
+  });
+  $('kojo').addEventListener('input', (ev) => {
+    S.kojo = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+    renderRest();
+  });
+  $('kojo').addEventListener('change', (ev) => {
+    S.kojo = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+    ev.target.value = String(S.kojo);
+    renderRest();
+  });
+  document.querySelector('[data-clear=kojo]').addEventListener('click', () => { S.kojo = 0; renderRest(); });
+  ['chikoku', 'kyujitsu'].forEach(k => $(k).addEventListener('click', () => { if ($(k).disabled) return; S[k] = !S[k]; renderRest(); }));
+
+  let dayLoading = false, dayFailed = false, dayRequest = 0;
+  let saving = false;
+  function updateDateDisplay() {
+    $('dateDisplay').textContent = $('date').value ? $('date').value.replace(/-/g, '/') : '日付を選択';
+  }
+  $('date').addEventListener('click', () => {
+    try { if (typeof $('date').showPicker === 'function') $('date').showPicker(); } catch (_) { /* native picker fallback */ }
+  });
+  function setBusy() {
+    const busy = dayLoading || dayFailed || saving;
+    $('date').disabled = saving;
+    $('names').inert = saving;
+    ['entries', 'addEntry', 'kojoCard', 'tokiCard'].forEach(id => { $(id).inert = busy; });
+    if (busy) $('save').disabled = true;
+  }
+  function loadDate(requested) {
+    const token = ++dayRequest;
+    dayLoading = true; dayFailed = false;
+    S.date = requested;
+    S.entered = {}; S.haichi = {}; S.demen = {}; S.sites = [];
+    S.entries = []; S.active = -1; S.q = ''; S.kojo = 0; S.chikoku = false; S.kyujitsu = false; S.fromDemen = false;
+    otherOpen = false;
+    $('err').hidden = true;
+    $('dayStatus').textContent = '配置・日報を読み込み中… 名前は先に選べます';
+    $('dayStatus').hidden = false;
+    updateDateDisplay(); setBusy(); render();
+    const fail = e => {
+      if (token !== dayRequest) return;
+      dayLoading = false; dayFailed = true;
+      $('dayStatus').textContent = '日付情報の取得に失敗しました。日付を選び直すか、フォームを再読み込みしてください。';
+      $('err').textContent = String(e && e.message ? e.message : e);
+      $('err').hidden = false;
+      setBusy(); renderRest();
+    };
+    google.script.run.withSuccessHandler(d => {
+      if (token !== dayRequest) return;
+      if (!d || !Array.isArray(d.sites)) { fail('現場一覧を取得できませんでした'); return; }
+      S.entered = d.entered || {}; S.haichi = d.haichi || {}; S.demen = d.demen || {}; S.sites = d.sites;
+      if (S.empCode) fillFor(S.empCode);
+      dayLoading = false; dayFailed = false;
+      $('dayStatus').hidden = true;
+      setBusy(); render();
+    }).withFailureHandler(fail).getDay(requested);
+  }
+  $('date').addEventListener('change', ev => {
+    const requested = ev.target.value;
+    if (saving || !requested) { ev.target.value = S.date; updateDateDisplay(); return; }
+    if (requested === S.date && !dayFailed) return;
+    loadDate(requested);
+  });
+
+  function showErr(e) {
+    saving = false; setBusy();
+    $('loading').hidden = true;
+    $('save').textContent = '保存';
+    $('err').textContent = '保存できませんでした：' + (e && e.message ? e.message : e);
+    $('err').hidden = false;
+    renderRest();
+  }
+
+  function save(force) {
+    if (dayLoading || dayFailed || saving) return;
+    saving = true; setBusy();
+    $('save').disabled = true; $('save').textContent = '保存中…'; $('err').hidden = true;
+    google.script.run
+      .withSuccessHandler((res) => {
+        saving = false; setBusy();
+        $('save').textContent = '保存';
+        if (res && res.duplicate) {
+          $('dupText').textContent = `${me().name}さんの ${S.date.replace(/-/g, '/')} は「${res.already.join('・')}」で入っています。今の内容で入れ直しますか？`;
+          $('dup').hidden = false; renderRest(); return;
+        }
+        S.entered = res.entered || S.entered;
+        showDone(res.summary);
+      })
+      .withFailureHandler(showErr)
+      .submitKintai({
+        date: S.date, empCode: S.empCode, kojoZan: S.kojo, chikoku: S.chikoku, kyujitsu: S.kyujitsu, force: !!force,
+        entries: S.entries.map(x => ({ siteKey: x.siteKey, ninku: x.ninku, kubun: x.kubun, shokucho: x.shokucho, genbaZan: x.genbaZan, fromDemen: x.fromDemen, reportId: x.reportId, note: x.note }))
+      });
+  }
+  $('save').addEventListener('click', () => save(false));
+  $('dupNo').addEventListener('click', () => { $('dup').hidden = true; });
+  $('dupYes').addEventListener('click', () => { $('dup').hidden = true; save(true); });
+
+  function showDone(s) {
+    const rows = [['名前', s.name], ['出勤日', s.date.replace(/-/g, '/')], ['現場', s.sites.join('<br>')], ['出勤', s.ninku + '日']];
+    if (s.yukyu) rows.push(['有給', s.yukyu + '日']);
+    rows.push(['職長手当', yen(s.shokucho)]);
+    rows.push(['現場残業', fmtMin(s.genbaZan)], ['工場残業', fmtMin(s.kojoZan)]);
+    if (s.idoFix) rows.push(['移動手当(現場の日)', yen(s.idoFix)]); else rows.push(['移動手当', yen(s.ido)]);
+    if (s.shuccho) rows.push(['出張手当', yen(s.shuccho)]);
+    if (s.chikoku) rows.push(['遅刻', `あり（移動手当 ${yen(s.gengaku)} なし）`]);
+    if (s.kyujitsu) rows.push(['休日出勤', 'あり']);
+    $('doneList').innerHTML = rows.map(r => `<div><span>${r[0]}</span><span>${r[0] === '現場' ? r[1].split('<br>').map(esc).join('<br>') : esc(r[1])}</span></div>`).join('');
+    $('form').hidden = true; $('bar').hidden = true; $('done').hidden = false;
+    window.scrollTo(0, 0);
+  }
+  $('next').addEventListener('click', () => {
+    resetPerson(); render();
+    $('done').hidden = true; $('form').hidden = false; $('bar').hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  function start() {
+  google.script.run
+    .withSuccessHandler((b) => {
+      S.emp = b.emp; S.sites = b.sites; S.entered = b.entered || {}; S.haichi = b.haichi || {}; S.demen = b.demen || {}; S.date = b.today;
+      $('date').value = b.today; updateDateDisplay();
+      $('loading').hidden = true; $('form').hidden = false; $('bar').hidden = false;
+      render();
+    })
+    .withFailureHandler((e) => { $('loading').textContent = '読み込めませんでした：' + (e && e.message ? e.message : e); })
+    .getBootstrap();
+  }
+  if (getPass()) start(); else showGate('');
+</script>
+<script>
+// 新しい版があれば自動で読み直す（入口と同じ）。上げるたびに数字を変える
+var BUILD_ID = "20261217-1";
+(function(){
+  function check(){
+    fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
+      var m = /BUILD_ID = "([^"]+)"/.exec(t);
+      if (m && m[1] !== BUILD_ID) { var q = location.search.replace(/([?&])v=[^&]*&?/, "$1").replace(/[?&]$/, ""); location.replace(location.pathname + (q ? q + "&" : "?") + "v=" + m[1] + location.hash); }
+    }).catch(function(){});
+  }
+  check();
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) check(); });
+})();
+</script>
+</body>
+</html>
