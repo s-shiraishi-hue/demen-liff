@@ -31,8 +31,8 @@
   /* iPhone Safari: date input の最小コンテンツ幅でグリッドが押し広げられるのを防ぐ */
   .wrap { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
   #form { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-  #form > .card:first-child { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-  #form > .card:first-child label.f { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #form .col-l > .card:first-child { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #form .col-l > .card:first-child label.f { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
   /* iOSのdate入力の固有幅を、表示用の枠から分離する */
   .date-control { position: relative; width: 100%; min-width: 0; max-width: 100%; height: 54px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
   .date-display { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 12px; font-size: 18px; color: var(--ink); pointer-events: none; white-space: nowrap; }
@@ -158,7 +158,23 @@
   .err { color: var(--bad); font-size: 14px; font-weight: 700; margin: 0; }
   .loading { text-align: center; color: var(--muted); padding: 60px 0; }
   [hidden] { display: none !important; }
-  header a.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--on); text-decoration: none; padding: 0 10px; }
+  header.top { position: sticky; top: 0; z-index: 10; justify-content: flex-start; align-items: center; gap: 14px; margin: -20px -16px 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: rgba(238,241,244,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 22px; }
+  header a.back { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 46px; padding: 0 18px 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  header a.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  header a.back:active { opacity: .8; }
+  .done-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .done-btns .home { display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 18px; font-weight: 700; padding: 16px 26px; border-radius: 14px; border: 1.5px solid var(--accent); background: #fff; color: var(--accent); text-decoration: none; }
+  /* iPad など広い画面：左に日付と名前、右に勤務区分と残業（2026-12-17 白石さん「バランスよく」） */
+  .col { display: grid; gap: 14px; min-width: 0; align-content: start; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 768px) {
+    .wrap { max-width: 1120px; padding-left: 24px; padding-right: 24px; }
+    header.top { margin: -20px -24px 0; padding-left: 24px; padding-right: 24px; }
+    #form { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important; align-items: start; gap: 18px !important; }
+    .col-l { position: sticky; top: 84px; }
+    .bar-in { max-width: 1072px; }
+    .names { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  }
   #gin { font: inherit; font-size: 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; width: 100%; letter-spacing: .3em; text-align: center; }
   @media (max-width: 420px) { .save { padding: 15px 22px; } }
   @media (prefers-reduced-motion: reduce) { .toggle i, .toggle i::after { transition: none; } }
@@ -166,7 +182,7 @@
 </head>
 <body>
 <div class="wrap">
-  <header><h1>勤怠登録</h1><a class="back" href="iriguchi.html">‹ 入口へ</a></header>
+  <header class="top"><a class="back" href="iriguchi.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>入口に戻る</a><h1>勤怠登録</h1></header>
   <p class="warnbox" id="dryNote" hidden>試しの画面です。保存を押してもシートには記録されません</p>
   <form id="gate" class="card" hidden autocomplete="off">
     <h2>合言葉</h2>
@@ -178,6 +194,7 @@
   <div id="loading" class="loading">読み込み中…</div>
 
   <div id="form" hidden style="display:grid;gap:14px">
+   <div class="col col-l">
     <section class="card">
       <label class="f">出勤日
         <span class="date-control">
@@ -195,6 +212,8 @@
       <p class="warnbox" id="warnNote" hidden></p>
     </section>
 
+   </div>
+   <div class="col col-r">
     <section class="card">
       <h2><span class="no">2</span>勤務区分・現場</h2>
       <p class="note">勤務区分を選んでください。1日に2つ以上の現場に行ったときは「＋ 現場を追加」で足してください。</p>
@@ -223,13 +242,14 @@
       <button type="button" class="toggle" id="kyujitsu" aria-pressed="false"><span>休日出勤</span><i></i></button>
     </section>
     <p class="err" id="err" hidden></p>
+   </div>
   </div>
 
   <section class="card done-view" id="done" hidden>
     <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>保存しました</h2>
     <div class="done-list" id="doneList"></div>
-    <button type="button" class="next" id="next">完了</button>
+    <div class="done-btns"><button type="button" class="next" id="next">続けて入れる</button><a class="home" href="iriguchi.html">入口に戻る</a></div>
   </section>
 </div>
 
@@ -758,7 +778,7 @@
 </script>
 <script>
 // 新しい版があれば自動で読み直す（入口と同じ）。上げるたびに数字を変える
-var BUILD_ID = "20261217-1";
+var BUILD_ID = "20261217-2";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
