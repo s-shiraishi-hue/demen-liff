@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アルコールチェック入力</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* 出面フォームと同じ見た目の数値（紺の見出し、デジタル庁デザインシステム参考） */
+  :root {
+    --navy: #14264F; --navy-sub: #D5DCE8; --key: #0017c1; --key-a: #000060; --key-s: #e8f1fe;
+    --err: #ec0000; --err-bg: #fdeeee; --ok: #197a4b; --focus: #ffd43d;
+    --g50: #f2f2f2; --g300: #b3b3b3; --g600: #666666; --g800: #333333; --g900: #1a1a1a; --white: #ffffff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; max-width: 100%; overflow-x: hidden; background: var(--white); -webkit-text-size-adjust: 100%; }
+  body { color: var(--g800); font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif; font-size: 16px; line-height: 1.7; letter-spacing: .02em; }
+  .hero { background: var(--navy); color: var(--white); padding: 12px 16px; }
+  .hero-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .note { font-size: 13px; color: var(--navy-sub); line-height: 1.4; }
+  .clock { text-align: right; color: var(--navy-sub); font-size: 14px; line-height: 1.3; white-space: nowrap; }
+  .clock b { display: block; color: var(--white); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 120px; }
+  h2.sec { font-size: 20px; font-weight: 700; line-height: 1.5; margin: 24px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--g800); color: var(--g900); }
+  .block { padding-top: 16px; }
+  .q-label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .req { color: var(--err); font-weight: 400; margin-left: 4px; }
+  .hint { color: var(--ok); font-weight: 700; margin-top: 6px; font-size: 14px; line-height: 1.5; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .radios { display: flex; flex-wrap: wrap; column-gap: 20px; }
+  .opt { display: flex; align-items: center; gap: 6px; min-height: 40px; line-height: 1.3; cursor: pointer; }
+  .opt input { appearance: none; -webkit-appearance: none; margin: 2px; width: 20px; height: 20px; flex: none; background: var(--white); border: 2px solid var(--g600); border-radius: 51%; position: relative; }
+  .opt input:checked { border-color: var(--key); }
+  .opt input:checked::before { content: ""; position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 51%; background: var(--key); }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin-top: 6px; }
+  .chip { min-height: 46px; padding: 5px 6px; border: 1px solid var(--g600); border-radius: 8px; background: var(--white); text-align: center; font-weight: 700; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; color: var(--g900); }
+  .chip small { display: block; font-size: 12px; font-weight: 400; color: var(--g600); }
+  .chip.on { background: var(--key); border-color: var(--key); color: var(--white); }
+  .chip.on small { color: var(--key-s); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; min-height: 48px; border: 1px solid var(--g600); border-radius: 8px; background: var(--white); font-weight: 700; color: var(--g900); }
+  .seg button.on { background: var(--key); border-color: var(--key); color: var(--white); }
+  .seg button.on.bad { background: var(--err); border-color: var(--err); }
+  .det-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .det-row > .seg { flex: 1 1 240px; }
+  .det-row > #valueArea { flex: 1 1 300px; min-width: 0; }
+  .value-row { display: flex; gap: 6px; align-items: stretch; }
+  .value-box { flex: 1; min-width: 0; display: flex; align-items: center; border: 1px solid var(--g600); border-radius: 8px; padding: 0 12px; }
+  .value-box input { flex: 1; min-width: 0; height: 46px; padding: 0 8px 0 0; text-align: right; border: 0; background: none; font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; color: var(--g900); }
+  .value-box input::placeholder { font-size: 16px; font-weight: 400; color: var(--g600); }
+  .value-box span { color: var(--g600); font-size: 14px; }
+  input.text, textarea { display: block; width: 100%; padding: 10px 14px; border: 1px solid var(--g600); border-radius: 8px; font: inherit; color: var(--g900); background: var(--white); resize: vertical; }
+  .alert { color: var(--err); background: var(--err-bg); border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-weight: 700; }
+  .add-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 20px; font-weight: 700; color: var(--key); background: var(--white); border: 1px solid currentcolor; border-radius: 8px; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, .value-box:focus-within { outline: 2px solid var(--key); outline-offset: 1px; }
+  .value-box input:focus-visible { outline: none; }
+  .hidden { display: none !important; }
+  .start { display: block; width: 100%; max-width: 760px; min-height: 88px; margin: 0 auto 8px; border: 0; border-radius: 8px; background: var(--key); color: var(--white); font-size: 22px; font-weight: 700; }
+  .start:active { background: var(--key-a); }
+  .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 4px; border: 0; background: none; color: var(--key); font-weight: 700; text-decoration: underline; }
+  .list { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; }
+  .list-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .search { position: relative; flex: 1 1 260px; max-width: 420px; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--white); border: 1px solid var(--g600); border-radius: 8px; overflow: hidden; z-index: 3; }
+  .suggest button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; border-top: 1px solid var(--g50); background: var(--white); text-align: left; font-weight: 700; color: var(--g900); }
+  .suggest button:first-child { border-top: 0; }
+  .suggest small { flex: none; font-size: 13px; font-weight: 400; color: var(--g600); }
+  .count { color: var(--g600); font-size: 14px; }
+  .table-box { border: 1px solid var(--g300); border-radius: 8px; overflow: hidden; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 15px; line-height: 1.35; }
+  th { background: var(--g50); color: var(--g800); font-size: 13px; font-weight: 700; text-align: left; padding: 8px; border-bottom: 1px solid var(--g300); }
+  td { padding: 9px 8px; border-top: 1px solid var(--g50); color: var(--g900); overflow-wrap: anywhere; vertical-align: top; }
+  td small { display: block; font-size: 12px; color: var(--g600); }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.row { cursor: pointer; }
+  td.more { padding-top: 0; border-top: 0; font-size: 13px; color: var(--g600); line-height: 1.6; }
+  tr.bad td { background: var(--err-bg); color: var(--err); font-weight: 700; }
+  tr.bad td small, tr.bad td.more { color: var(--err); }
+  .list-empty { padding: 28px 12px; text-align: center; color: var(--g600); }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--white); border-top: 1px solid var(--g300); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .bar-in { max-width: 728px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .bar-msg { flex: 1; min-width: 0; line-height: 1.4; color: var(--g600); font-size: 15px; }
+  .send { width: 200px; flex: none; min-height: 52px; border: 0; border-radius: 8px; background: var(--key); color: var(--white); font-size: 18px; font-weight: 700; }
+  .send:active { background: var(--key-a); }
+  .send:disabled { background: var(--g300); cursor: default; }
+  .screen { position: fixed; inset: 0; background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 5; overflow: auto; }
+  .done-mark { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; margin-bottom: 16px; }
+  .bad .done-mark { background: var(--err); }
+  .done-title { font-size: 24px; font-weight: 700; line-height: 1.5; color: var(--g900); }
+  .bad .done-title { color: var(--err); }
+  .done-line { font-weight: 700; color: var(--g900); margin-top: 8px; }
+  .done-sub { color: var(--g600); }
+  .main-btn { display: block; width: 100%; max-width: 320px; min-height: 48px; margin-top: 24px; border: 0; border-radius: 8px; background: var(--key); color: var(--white); font-weight: 700; }
+  .sub-btn { display: block; width: 100%; max-width: 320px; min-height: 48px; margin-top: 10px; border: 1px solid var(--key); border-radius: 8px; background: var(--white); color: var(--key); font-weight: 700; }
+  .fail-ov { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 6; }
+  .fail-card { background: var(--white); border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; line-height: 1.6; }
+  .fail-card b { color: var(--err); }
+  .fail-card textarea { height: 200px; margin: 10px 0 0; font-size: 16px; }
+  .fail-card .main-btn, .fail-card .sub-btn { max-width: none; }
+  .loading { position: fixed; inset: 0; background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--g600); z-index: 4; }
+  @media (prefers-reduced-motion: reduce) { .loading svg g animate, .loading svg g animateTransform { display: none; } }
+  /* 11/26 白石さん「携帯幅作ってなかった」：携帯（幅600px以下）では履歴を表でなく1件1枚のカードに。PC・iPad は今までどおり */
+  @media (max-width: 600px) {
+    .list { padding: 12px 12px 40px; }
+    .start { min-height: 72px; font-size: 21px; }
+    .table-box { border: 0; border-radius: 0; overflow: visible; }
+    .table-box table, .table-box tbody { display: block; }
+    .table-box colgroup, .table-box thead { display: none; }
+    #listBody tr.row { display: grid; grid-template-columns: 70px 1fr auto auto; column-gap: 10px; row-gap: 2px; align-items: baseline;
+      padding: 10px 12px; margin-top: 8px; border: 1px solid var(--g300); border-radius: 10px; background: var(--white); }
+    #listBody tr.row td { padding: 0; border: 0; background: transparent; min-width: 0; }
+    #listBody tr.row td:nth-child(1) { grid-column: 1; grid-row: 1 / 3; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #listBody tr.row td:nth-child(1) small { font-size: 11px; font-weight: 400; white-space: nowrap; letter-spacing: 0; }
+    #listBody tr.row td:nth-child(2) { grid-column: 3; grid-row: 1; font-size: 12px; white-space: nowrap; background: var(--g50); border-radius: 999px; padding: 1px 8px; align-self: center; }
+    #listBody tr.row td:nth-child(3) { grid-column: 2; grid-row: 1; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #listBody tr.row td:nth-child(4) { grid-column: 2 / 4; grid-row: 2; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #listBody tr.row td:nth-child(4) small { display: inline; margin-left: 6px; }
+    #listBody tr.row td:nth-child(5) { grid-column: 4; grid-row: 1; font-size: 17px; font-weight: 700; }
+    #listBody tr.row td:nth-child(5)::after { content: ' mg/L'; font-size: 11px; font-weight: 400; color: var(--g600); }
+    #listBody tr.row td:nth-child(6) { grid-column: 4; grid-row: 2; font-size: 13px; text-align: right; }
+    #listBody tr.row td:nth-child(6)::before { content: '酒気 '; color: var(--g600); }
+    #listBody tr.row.bad { background: var(--err-bg); border-color: var(--err); }
+    #listBody tr.row.bad td:nth-child(2) { background: var(--white); }
+    #listBody tr:not(.row) { display: block; }
+    #listBody tr:not(.row) td { display: block; padding: 6px 12px 2px; border: 0; font-size: 13px; }
+    #listBody tr.bad:not(.row) td { background: transparent; }
+  }
+  /* 入口（携帯）用の写し：記録だけ（11/26 白石さん「記録だけの形で」）。ログインなしで開くので、履歴（ほかの人の記録）は出さない。履歴は事務所のアプリで見る */
+  #list h2.sec, #list .list-top, #list .table-box, #listMore { display: none !important; }
+  .rec-note { max-width: 760px; margin: 4px auto 0; color: var(--g600); font-size: 14px; text-align: center; }
+  /* 12/17 合言葉（入口と同じ。入口で入れていれば出ない） */
+  .pass { position: fixed; inset: 0; z-index: 9; background: var(--white); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .pass form { width: 100%; max-width: 360px; display: grid; gap: 12px; }
+  .pass h2 { margin: 0; color: var(--navy); font-size: 20px; }
+  .pass input { font: inherit; font-size: 16px; width: 100%; padding: 12px; border: 1.5px solid var(--g300); border-radius: 9px; }
+  .pass button { font: inherit; font-weight: 700; padding: 13px; border: 0; border-radius: 9px; background: var(--key); color: var(--white); }
+  .pass .perr { color: var(--err); font-size: 14px; margin: 0; min-height: 1em; }
+  .pass .pnote { color: var(--g600); font-size: 13px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="pass hidden" id="pass"><form id="passForm" novalidate>
+  <h2>アルコールチェック</h2>
+  <label for="passIn">合言葉</label>
+  <input type="password" id="passIn" autocomplete="off" maxlength="50">
+  <p class="perr" id="passErr"></p>
+  <button type="submit">開く</button>
+  <p class="pnote">業務管理の入口と同じ合言葉です。入口で入れていれば、聞かれません。</p>
+</form></div>
+
+<div class="loading" id="loading">
+  <svg width="220" height="180" viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="屋根の上で職人が打っている読み込み中の絵">
+    <rect x="70" y="150" width="100" height="46" fill="#efece4" stroke="#1a1a18" stroke-width="2.5"/>
+    <rect x="110" y="168" width="22" height="28" fill="#f7f6f3" stroke="#1a1a18" stroke-width="2"/>
+    <rect x="82" y="160" width="16" height="14" fill="#f7f6f3" stroke="#1a1a18" stroke-width="2"/>
+    <polygon points="120,90 40,150 200,150" fill="#efece4" stroke="#1a1a18" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="150" cy="120" r="2.2" fill="#1a1a18"/>
+    <circle cx="165" cy="131" r="2.2" fill="#1a1a18"/>
+    <g>
+      <animateTransform attributeName="transform" attributeType="XML" type="translate" values="0 0; 0 0; 0 3; 0 0; 0 3; 0 0" keyTimes="0;0.34;0.42;0.5;0.6;1" dur="1.2s" repeatCount="indefinite"/>
+      <path d="M150,82 L151,97 L143,111 L149,113 L156,100 L165,126 L171,126 L161,97 L162,82 Z" fill="#1a1a18"/>
+      <rect x="153" y="74" width="7" height="10" fill="#1a1a18"/>
+      <circle cx="156" cy="69" r="9" fill="#1a1a18"/>
+      <path d="M146,68 Q156,53 166,68 Z" fill="#1a1a18"/>
+      <rect x="143" y="66" width="26" height="3.6" rx="1.8" fill="#1a1a18"/>
+      <rect x="147" y="62.5" width="18" height="2.4" fill="#E0863F"/>
+      <path d="M158,85 L172,75" stroke="#1a1a18" stroke-width="6" stroke-linecap="round"/>
+      <g>
+        <animateTransform attributeName="transform" attributeType="XML" type="rotate" values="62 156 84; 62 156 84; -14 156 84; 12 156 84; -14 156 84; 62 156 84" keyTimes="0; 0.30; 0.40; 0.50; 0.60; 1" calcMode="spline" keySplines=".42 0 .58 1 ; .8 0 .95 .3 ; .2 .8 .5 1 ; .6 0 .9 .35 ; .25 0 .5 1" dur="1.2s" repeatCount="indefinite"/>
+        <path d="M156,84 L148,94 L138,104" fill="none" stroke="#1a1a18" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="129" y="98" width="15" height="10" rx="2.5" fill="#1a1a18"/>
+        <rect x="126" y="96" width="5" height="14" rx="1.5" fill="#1a1a18"/>
+      </g>
+    </g>
+  </svg>
+  <div id="loadingText" style="margin-top:12px">読み込み中…</div>
+</div>
+
+<div class="hero"><div class="hero-in">
+  <div><h1>アルコールチェック</h1><!--SAMPLE_NOTE--></div>
+  <div class="clock"><span id="date"></span><b id="time"></b></div>
+</div></div>
+
+<div class="list hidden" id="list">
+  <button class="start" id="startBtn" type="button">記録する</button>
+  <p class="rec-note">記録するための画面です。履歴は事務所で見ます。</p>
+  <h2 class="sec" style="margin-bottom:10px">履歴</h2>
+  <div class="list-top">
+    <div class="search">
+      <input class="text" id="listQ" type="search" autocomplete="off" placeholder="名前・車両・日付で探す（かなも可）" aria-label="履歴を探す">
+      <div class="suggest hidden" id="suggest"></div>
+    </div>
+    <div class="count" id="listCount"></div>
+  </div>
+  <div class="table-box"><table>
+    <colgroup><col style="width:17%"><col style="width:12%"><col style="width:21%"><col style="width:26%"><col style="width:13%"><col style="width:11%"></colgroup>
+    <thead><tr><th>日時</th><th>前後</th><th>運転者</th><th>車両</th><th class="num">mg/L</th><th>酒気</th></tr></thead>
+    <tbody id="listBody"></tbody>
+  </table></div>
+  <button class="add-btn hidden" id="listMore" type="button">もっと見る</button>
+</div>
+
+<div class="wrap hidden" id="form">
+  <button class="back" id="backBtn" type="button">最初の画面に戻る</button>
+  <h2 class="sec" style="margin-top:8px">運転する人と車</h2>
+  <div class="block">
+    <div class="q-label">運転者<span class="req">※必須</span></div>
+    <div class="radios" id="companyTabs"></div>
+    <div class="chips" id="drivers"></div>
+    <div class="hint hidden" id="driverHint"></div>
+  </div>
+  <div class="block">
+    <div class="q-label">運転前／運転後<span class="req">※必須</span></div>
+    <div class="seg" id="phase"></div>
+  </div>
+  <div class="block">
+    <div class="q-label">車両<span class="req">※必須</span></div>
+    <div class="chips" id="vehicles"></div>
+  </div>
+
+  <h2 class="sec">測定</h2>
+  <div class="block">
+    <div class="q-label">アルコール検知器<span class="req">※必須</span></div>
+    <div class="det-row">
+      <div class="seg" id="detector"></div>
+      <div id="valueArea"><div class="value-row">
+        <div class="value-box">
+          <input id="value" type="text" inputmode="decimal" autocomplete="off" placeholder="数値" aria-label="検知器の数値">
+          <span>mg/L</span>
+        </div>
+      </div></div>
+    </div>
+    <div id="reasonArea" class="hidden" style="margin-top:10px">
+      <label class="q-label" for="reason">検知器を使わなかった理由<span class="req">※必須</span></label>
+      <input class="text" id="reason" type="text" autocomplete="off">
+    </div>
+  </div>
+  <div class="block">
+    <div class="q-label">酒気帯びの有無<span class="req">※必須</span></div>
+    <div class="seg" id="sake"></div>
+    <div class="alert hidden" id="sakeAlert">運転しないでください。確認者に連絡してください。</div>
+  </div>
+
+  <h2 class="sec">確認</h2>
+  <div class="block">
+    <div class="q-label">確認方法<span class="req">※必須</span></div>
+    <div class="radios" id="method"></div>
+    <div id="methodDetailArea" class="hidden" style="margin-top:6px">
+      <label class="q-label" for="methodDetail">具体的な方法<span class="req">※必須</span></label>
+      <input class="text" id="methodDetail" type="text" autocomplete="off" placeholder="現場から電話で確認">
+    </div>
+  </div>
+  <div class="block">
+    <div class="q-label">確認者<span class="req">※必須</span></div>
+    <div class="radios" id="confirmer"></div>
+  </div>
+  <button class="add-btn" id="moreBtn" type="button">指示事項・その他を入れる</button>
+  <div id="moreArea" class="hidden">
+    <div class="block">
+      <label class="q-label" for="instruction">指示事項</label>
+      <textarea id="instruction" rows="2"></textarea>
+    </div>
+    <div class="block">
+      <label class="q-label" for="other">その他必要な事項</label>
+      <textarea id="other" rows="2"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="bar hidden" id="bar">
+  <div class="bar-in">
+    <div class="bar-msg" id="barMsg"></div>
+    <button class="send" id="send" type="button" disabled>記録する</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="done">
+  <div class="done-mark" id="doneMark">✓</div>
+  <div class="done-title" id="doneTitle"></div>
+  <div class="done-line" id="doneLine1"></div>
+  <div class="done-sub" id="doneLine2"></div>
+  <button class="main-btn" id="doneBtn" type="button">最初の画面に戻る</button>
+</div>
+
+<div class="fail-ov hidden" id="fail">
+  <div class="fail-card">
+    <b>記録できませんでした</b>
+    <div>通信を確認して、もう一度送ってください。何度も失敗するときは、この内容をコピーして確認者に送ってください。</div>
+    <textarea id="failText" readonly aria-label="記録できなかった内容"></textarea>
+    <button class="main-btn" id="failRetry" type="button">もう一度送る</button>
+    <button class="sub-btn" id="failCopy" type="button">内容をコピー</button>
+    <button class="sub-btn" id="failClose" type="button">入力に戻る</button>
+  </div>
+</div>
+
+<script>
+var COMPANIES = ['白石', '中嶋', '山下'];
+var data = null, loadedAt = 0, loadedDay = '';
+var state, company = store('company') || '白石', doneTimer = null, sending = false, pendingStart = false;
+
+function store(key, value) {
+  try {
+    if (value === undefined) return localStorage.getItem('ac.' + key);
+    localStorage.setItem('ac.' + key, value);
+  } catch (e) { return null; }
+}
+function $(id) { return document.getElementById(id); }
+function companyKey(text) {
+  for (var i = 0; i < COMPANIES.length; i++) if ((text || '').indexOf(COMPANIES[i]) >= 0) return COMPANIES[i];
+  return '';
+}
+function freshState() {
+  return { driver: '', phase: '', vehicle: '', detector: '使った', value: '', reason: '', sake: '',
+           sakeTouched: false, method: '対面', methodDetail: '', confirmer: data && data.confirmers[0] || '',
+           instruction: '', other: '' };
+}
+
+// 12/17 合言葉つき（点検 2-6）：入口と同じ合言葉をつけて送り、受付（Apps Script）が毎回確かめる
+var EXEC = 'https://script.google.com/macros/s/AKfycbxJ9rh1vkqQluFVlh0NwC6ZE1sazBg4kNJF9j65Oss8rBxTrRMjIRzlPf451srwcDyQLg/exec';
+var PASS_KEY = 'gyomu-pass', memPass = '';
+function getPass() { try { return localStorage.getItem(PASS_KEY) || memPass; } catch (e) { return memPass; } }
+function setPass(v) { memPass = v; try { if (v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); } catch (e) {} }
+var passWait = null;
+function askPass(msg, then) {
+  passWait = then; $('passErr').textContent = msg || ''; $('pass').classList.remove('hidden');
+  $('passIn').value = ''; setTimeout(function () { $('passIn').focus(); }, 50);
+}
+function call(act, extra, ok, ng) {
+  if (!getPass()) { askPass('', function () { call(act, extra, ok, ng); }); return; }
+  var body = { p: getPass(), act: act }; for (var k in extra) body[k] = extra[k];
+  fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.ok) { $('pass').classList.add('hidden'); ok(act === 'data' ? j.data : j.res); }
+      else if (j && j.bad) { setPass(''); askPass('合言葉が変わりました。もう一度入れてください', function () { call(act, extra, ok, ng); }); }
+      else ng(new Error((j && j.error) || 'うまくいきませんでした'));
+    }, function (err) { ng(err); });
+}
+$('passForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var v = $('passIn').value.trim(); if (!v) return;
+  setPass(v); $('pass').classList.add('hidden');
+  if (passWait) { var f = passWait; passWait = null; f(); }
+});
+var api = {
+  getData: function (ok, ng) { call('data', {}, ok, ng); },
+  submit: function (rec, ok, ng) { call('submit', { rec: rec }, ok, ng); },
+  getRecords: function (opts, ok) { setTimeout(function () { ok({ total: 0, rows: [] }); }, 0); }   // 記録だけの写し：履歴は読まない
+};
+
+function load(cb) {
+  api.getData(function (d) {
+    data = d; loadedAt = Date.now(); loadedDay = new Date().toDateString();
+    $('loading').classList.add('hidden'); applyView();
+    if (cb) cb();
+  }, function () {
+    if (data) return;
+    pendingStart = false;
+    $('startBtn').textContent = '読み込めませんでした。開き直してください';
+  });
+}
+
+// 履歴と入力の切り替え
+var view = 'list', listRows = [], listTotal = 0, listTimer = null, LIST_LIMIT = 20;
+function applyView() {
+  var input = view === 'input';
+  $('form').classList.toggle('hidden', !input);
+  $('bar').classList.toggle('hidden', !input);
+  $('list').classList.toggle('hidden', input);
+}
+function showView(v) {
+  view = v; applyView(); window.scrollTo(0, 0);
+  if (v === 'list') loadList(true);
+}
+// 検索：かな・カナ・全角半角の違いをそろえて比べる
+function normKana(s) {
+  return String(s || '').normalize('NFKC').toLowerCase().replace(/[\s　]/g, '').replace(/軽/g, 'けい')
+    .replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+}
+function candidates(q) {
+  var n = normKana(q), out = [];
+  if (!n || !data) return out;
+  data.drivers.forEach(function (d) {
+    var name = normKana(d.name), kana = normKana(d.kana);
+    if (name.indexOf(n) >= 0 || kana.indexOf(n) >= 0) out.push({ label: d.name, sub: d.kana || '運転者', term: d.name, top: name.indexOf(n) === 0 || kana.indexOf(n) === 0 });
+  });
+  data.vehicles.forEach(function (v) {
+    var name = normKana(v.name), plate = normKana(v.plate);
+    if (name.indexOf(n) >= 0 || plate.indexOf(n) >= 0) out.push({ label: v.name || lastToken(v.plate), sub: lastToken(v.plate), term: v.option, plate: lastToken(v.plate), top: name.indexOf(n) === 0 });
+  });
+  return out.filter(function (c) { return c.top; }).concat(out.filter(function (c) { return !c.top; }));
+}
+function searchTerms(q) {
+  if (!q) return [];
+  var terms = [q];
+  candidates(q).forEach(function (c) { terms.push(c.term); if (c.plate) terms.push(c.plate); });
+  return terms;
+}
+function renderSuggest() {
+  var box = $('suggest'), q = $('listQ').value, list = candidates(q).slice(0, 8);
+  box.innerHTML = '';
+  list.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = c.label;
+    var s = document.createElement('small'); s.textContent = c.sub; b.appendChild(s);
+    b.onclick = function () { $('listQ').value = c.label; hideSuggest(); loadList(true); };
+    box.appendChild(b);
+  });
+  box.classList.toggle('hidden', !list.length || (list.length === 1 && list[0].label === q));
+}
+function hideSuggest() { $('suggest').classList.add('hidden'); }
+function loadList(fresh) {
+  var offset = fresh ? 0 : listRows.length;
+  var q = $('listQ').value;
+  $('listMore').classList.add('hidden');
+  if (fresh) $('listCount').textContent = '読み込み中…';
+  api.getRecords({ offset: offset, limit: LIST_LIMIT, terms: searchTerms(q) }, function (res) {
+    if (q !== $('listQ').value) return;
+    listRows = fresh ? res.rows : listRows.concat(res.rows);
+    listTotal = res.total;
+    renderList();
+  }, function () {
+    $('listCount').textContent = '読み込めませんでした。通信を確認してください。';
+  });
+}
+function renderList() {
+  var body = $('listBody'); body.innerHTML = '';
+  $('listCount').textContent = listTotal + '件中 ' + listRows.length + '件を表示';
+  if (!listRows.length) {
+    var empty = document.createElement('tr'), c = document.createElement('td');
+    c.colSpan = 6; c.className = 'list-empty'; c.textContent = '記録はありません';
+    empty.appendChild(c); body.appendChild(empty);
+  }
+  listRows.forEach(function (r) {
+    var plate = r.plate || lastToken(r.vehicle), name = r.vehicleName || String(r.vehicle).replace(/\s*北九州.*$|\s*福岡.*$/, '').replace(/^番号\s*\S*$/, '');
+    var shown = r.value === '' || isNaN(Number(r.value)) ? '－' : Number(r.value).toFixed(2);
+    var bad = r.sake === '有' || parseFloat(r.value) > 0;
+    var tr = document.createElement('tr'); tr.className = 'row' + (bad ? ' bad' : '');
+    var parts = String(r.time).split(' ');
+    function cell(main, sub, cls) {
+      var td = document.createElement('td'); td.textContent = main;
+      if (sub) { var s = document.createElement('small'); s.textContent = sub; td.appendChild(s); }
+      if (cls) td.className = cls;
+      tr.appendChild(td);
+    }
+    cell(parts[1] || parts[0], parts[1] ? parts[0] : '');
+    cell(r.phase || '－');
+    cell(r.driver);
+    cell(name || plate, name ? plate : '番号のみ');
+    cell(shown, '', 'num');
+    cell(r.sake || '－');
+    body.appendChild(tr);
+    // 行を押すと残りの項目を出す。対面以外・検知器なし・指示があるときは最初から出す
+    var details = ['検知器: ' + (r.detector || '－'), '確認方法: ' + (r.method ? r.method + (r.methodDetail ? '（' + r.methodDetail + '）' : '') : '－'), '確認者: ' + (r.confirmer || '－')];
+    if (r.instruction) details.push('指示事項: ' + r.instruction);
+    if (r.other) details.push('その他: ' + r.other);
+    var open = r.detector === '使ってない' || (r.method && r.method !== '対面') || r.instruction || r.other;
+    var mr = document.createElement('tr'); if (bad) mr.className = 'bad'; if (!open) mr.classList.add('hidden');
+    var mc = document.createElement('td'); mc.colSpan = 6; mc.className = 'more'; mc.textContent = details.join('　');
+    mr.appendChild(mc); body.appendChild(mr);
+    tr.onclick = function () { mr.classList.toggle('hidden'); };
+  });
+  $('listMore').classList.toggle('hidden', listRows.length >= listTotal);
+}
+
+function seg(id, options, current, onPick, badValue) {
+  var el = $(id); el.innerHTML = '';
+  options.forEach(function (o) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = o;
+    if (o === current) b.className = 'on' + (o === badValue ? ' bad' : '');
+    b.onclick = function () { onPick(o); };
+    el.appendChild(b);
+  });
+}
+function radios(id, options, current, onPick) {
+  var el = $(id); el.innerHTML = '';
+  options.forEach(function (o) {
+    var l = document.createElement('label'); l.className = 'opt';
+    var r = document.createElement('input');
+    r.type = 'radio'; r.name = id; r.checked = o === current;
+    r.onchange = function () { onPick(o); };
+    l.appendChild(r); l.appendChild(document.createTextNode(o));
+    el.appendChild(l);
+  });
+}
+function chip(label, small, on, onPick) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip' + (on ? ' on' : '');
+  b.textContent = label;
+  if (small) { var s = document.createElement('small'); s.textContent = small; b.appendChild(s); }
+  b.onclick = onPick;
+  return b;
+}
+function lastToken(text) { var m = String(text).match(/[^\s　]+$/); return m ? m[0] : text; }
+function recordsOf(driver) { return data.today.filter(function (r) { return r.driver === driver; }); }
+
+function pickDriver(name) {
+  state.driver = name;
+  var recs = recordsOf(name);
+  var before = recs.filter(function (r) { return r.phase === '運転前'; }).pop();
+  var after = recs.filter(function (r) { return r.phase === '運転後'; }).pop();
+  if (before && !after) { state.phase = '運転後'; state.vehicle = before.vehicle; }
+  else { state.phase = ''; state.vehicle = store('vehicle.' + name) || ''; }
+  if (!data.vehicles.some(function (v) { return v.option === state.vehicle; })) state.vehicle = '';
+  render();
+}
+function setValue(text) {
+  state.value = text;
+  var n = parseFloat(text);
+  if (n === 0) { state.sake = '無'; state.sakeTouched = false; }
+  else if (!state.sakeTouched) state.sake = (text === '' || isNaN(n)) ? '' : '有';
+  render();
+}
+
+function render() {
+  radios('companyTabs', COMPANIES, company, function (c) { company = c; store('company', c); render(); });
+  var dEl = $('drivers'); dEl.innerHTML = '';
+  data.drivers.filter(function (d) { return companyKey(d.company) === company; }).forEach(function (d) {
+    dEl.appendChild(chip(d.name, '', state.driver === d.name, function () { pickDriver(d.name); }));
+  });
+  var hint = $('driverHint'), recs = state.driver ? recordsOf(state.driver) : [];
+  var hasBefore = recs.some(function (r) { return r.phase === '運転前'; });
+  var hasAfter = recs.some(function (r) { return r.phase === '運転後'; });
+  if (hasBefore && !hasAfter) { hint.textContent = '今日は運転前を記録済みです。運転後と車両を選んでおきました。'; hint.classList.remove('hidden'); }
+  else hint.classList.add('hidden');
+  seg('phase', ['運転前', '運転後'], state.phase, function (o) { state.phase = o; render(); });
+  var vEl = $('vehicles'); vEl.innerHTML = '';
+  data.vehicles.filter(function (v) { var k = companyKey(v.owner); return k === company || k === '' || v.option === state.vehicle; })
+    .forEach(function (v) {
+      vEl.appendChild(chip(v.name || lastToken(v.plate), v.name ? lastToken(v.plate) : '番号のみ', state.vehicle === v.option,
+        function () { state.vehicle = v.option; render(); }));
+    });
+  seg('detector', ['使った', '使ってない'], state.detector, function (o) {
+    state.detector = o; if (o === '使ってない') { state.value = ''; state.sakeTouched = false; state.sake = ''; }
+    render();
+  });
+  var used = state.detector === '使った';
+  $('valueArea').classList.toggle('hidden', !used);
+  $('reasonArea').classList.toggle('hidden', used);
+  if ($('value').value !== state.value) $('value').value = state.value;
+  seg('sake', ['無', '有'], state.sake, function (o) { state.sake = o; state.sakeTouched = true; render(); }, '有');
+  $('sakeAlert').classList.toggle('hidden', state.sake !== '有');
+  radios('method', data.methods, state.method, function (o) { state.method = o; render(); });
+  $('methodDetailArea').classList.toggle('hidden', state.method === '対面');
+  if (!state.confirmer) state.confirmer = data.confirmers[0] || '';
+  radios('confirmer', data.confirmers, state.confirmer, function (o) { state.confirmer = o; render(); });
+  var missing = missingItem();
+  $('send').disabled = !!missing || sending;
+  $('barMsg').textContent = missing ? missing : (state.driver + '・' + state.phase);
+}
+function missingItem() {
+  if (!state.driver) return '運転者を選んでください';
+  if (!state.phase) return '運転前か運転後を選んでください';
+  if (!state.vehicle) return '車両を選んでください';
+  if (state.detector === '使った') {
+    var n = Number(state.value);
+    if (state.value === '') return '検知器の数値を入れてください';
+    if (!isFinite(n) || n < 0 || n > 5) return '数値を確認してください';
+  } else if (!state.reason.trim()) return '検知器を使わなかった理由を入れてください';
+  if (!state.sake) return '酒気帯びの有無を選んでください';
+  if (state.method !== '対面' && !state.methodDetail.trim()) return '具体的な確認方法を入れてください';
+  if (!state.confirmer) return '確認者を選んでください';
+  return '';
+}
+
+function reset() {
+  state = freshState();
+  ['value', 'reason', 'methodDetail', 'instruction', 'other'].forEach(function (id) { $(id).value = ''; });
+  $('moreArea').classList.add('hidden'); $('moreBtn').classList.remove('hidden');
+  render(); window.scrollTo(0, 0);
+}
+function closeDone() {
+  clearTimeout(doneTimer);
+  $('done').classList.add('hidden'); $('done').classList.remove('bad');
+  view = 'list';
+  load(function () { reset(); loadList(true); });
+}
+function failText(rec) {
+  var now = new Date();
+  return ['【記録できなかったアルコールチェック】',
+    '日時：' + now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate() + ' ' + now.getHours() + ':' + ('0' + now.getMinutes()).slice(-2),
+    rec.phase + '：' + rec.driver,
+    '車両：' + rec.vehicle,
+    '検知器：' + rec.detector + (rec.detector === '使った' ? '（' + rec.value + ' mg/L）' : '（理由：' + rec.reason + '）'),
+    '酒気帯び：' + rec.sake,
+    '確認方法：' + rec.method + (rec.methodDetail ? '（' + rec.methodDetail + '）' : ''),
+    '確認者：' + rec.confirmer,
+    rec.instruction ? '指示事項：' + rec.instruction : '',
+    rec.other ? 'その他：' + rec.other : ''].filter(String).join('\n');
+}
+function submit() {
+  if (missingItem() || sending) return;
+  sending = true;
+  var btn = $('send'); btn.disabled = true; btn.textContent = '記録中…';
+  $('fail').classList.add('hidden');
+  var rec = JSON.parse(JSON.stringify(state)); delete rec.sakeTouched;
+  api.submit(rec, function (res) {
+    sending = false; btn.textContent = '記録する';
+    store('vehicle.' + rec.driver, rec.vehicle);
+    var bad = rec.sake === '有';
+    $('done').classList.toggle('bad', bad);
+    $('doneMark').textContent = bad ? '!' : '✓';
+    $('doneTitle').textContent = bad ? '運転しないでください' : '記録しました';
+    $('doneLine1').textContent = rec.driver + '　' + rec.phase + '　' + res.time;
+    $('doneLine2').textContent = bad ? '確認者に連絡してください' : (rec.detector === '使った' ? Number(rec.value).toFixed(2) + ' mg/L' : '検知器なし');
+    $('done').classList.remove('hidden'); $('bar').classList.add('hidden');
+    if (!bad) doneTimer = setTimeout(closeDone, 5000);
+  }, function () {
+    sending = false; btn.textContent = '記録する'; render();
+    $('failText').value = failText(rec);
+    $('failCopy').textContent = '内容をコピー';
+    $('fail').classList.remove('hidden');
+  });
+}
+
+function tick() {
+  var now = new Date(), w = '日月火水木金土'.charAt(now.getDay());
+  $('date').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日（' + w + '）';
+  $('time').textContent = now.getHours() + ':' + ('0' + now.getMinutes()).slice(-2);
+}
+// 開きっぱなしのタブレットでも、日付が変わったら入れ直し、30分たったら最新を読む
+function refreshIfStale() {
+  if (!data || sending || !$('done').classList.contains('hidden') || !$('fail').classList.contains('hidden')) return;
+  if (new Date().toDateString() !== loadedDay) { view = 'list'; load(function () { reset(); loadList(true); }); }
+  else if (Date.now() - loadedAt > 30 * 60 * 1000) load(function () { render(); if (view === 'list') loadList(true); });
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshIfStale(); });
+
+$('value').addEventListener('input', function (e) {
+  setValue(e.target.value.replace(/[０-９．]/g, function (c) { return c === '．' ? '.' : String.fromCharCode(c.charCodeAt(0) - 65248); }));
+});
+['reason', 'methodDetail', 'instruction', 'other'].forEach(function (id) {
+  $(id).addEventListener('input', function (e) { state[id] = e.target.value; render(); });
+});
+$('startBtn').onclick = function () {
+  if (!data) { pendingStart = true; $('startBtn').textContent = '準備中…'; return; }
+  reset(); showView('input');
+};
+$('backBtn').onclick = function () { showView('list'); };
+$('listMore').onclick = function () { loadList(false); };
+$('listQ').addEventListener('input', function () { renderSuggest(); clearTimeout(listTimer); listTimer = setTimeout(function () { loadList(true); }, 300); });
+$('listQ').addEventListener('focus', renderSuggest);
+document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.search')) hideSuggest(); });
+$('moreBtn').onclick = function () { $('moreArea').classList.remove('hidden'); $('moreBtn').classList.add('hidden'); };
+$('send').onclick = submit;
+$('doneBtn').onclick = closeDone;
+$('failRetry').onclick = submit;
+$('failClose').onclick = function () { $('fail').classList.add('hidden'); };
+$('failCopy').onclick = function () {
+  var t = $('failText'), done = function () { $('failCopy').textContent = 'コピーしました'; };
+  var fallback = function () { t.select(); try { if (document.execCommand('copy')) done(); } catch (e) {} };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, fallback);
+  else fallback();
+};
+
+tick(); setInterval(function () { tick(); refreshIfStale(); }, 20000);
+state = freshState();
+// 待たせないよう先に画面を出し、社員・車両と履歴は同時に読む
+$('loading').classList.add('hidden'); applyView();
+loadList(true);
+load(function () {
+  reset();
+  if (pendingStart) { pendingStart = false; $('startBtn').textContent = '記録する'; showView('input'); }
+});
+</script>
+</body>
+</html>
