@@ -158,18 +158,22 @@
   .err { color: var(--bad); font-size: 14px; font-weight: 700; margin: 0; }
   .loading { text-align: center; color: var(--muted); padding: 60px 0; }
   [hidden] { display: none !important; }
-  header.top { position: sticky; top: 0; z-index: 10; justify-content: flex-start; align-items: center; gap: 14px; margin: -20px -16px 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: rgba(238,241,244,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-  header.top h1 { font-size: 22px; }
-  header a.back { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 46px; padding: 0 18px 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-  header a.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  header a.back:active { opacity: .8; }
+  header a.back { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--on); text-decoration: none; padding: 0 10px; }
+  .pad { display: none !important; }
   .done-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .done-btns .home { display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 18px; font-weight: 700; padding: 16px 26px; border-radius: 14px; border: 1.5px solid var(--accent); background: #fff; color: var(--accent); text-decoration: none; }
+  .done-btns .home { align-items: center; justify-content: center; font-family: var(--display); font-size: 18px; font-weight: 700; padding: 16px 26px; border-radius: 14px; border: 1.5px solid var(--accent); background: #fff; color: var(--accent); text-decoration: none; }
   /* iPad など広い画面：左に日付と名前、右に勤務区分と残業（2026-12-17 白石さん「バランスよく」） */
   .col { display: grid; gap: 14px; min-width: 0; align-content: start; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 768px) {
+    .ph { display: none !important; }
+    span.pad { display: inline !important; }
+    svg.pad { display: block !important; }
+    a.home.pad { display: inline-flex !important; }
     .wrap { max-width: 1120px; padding-left: 24px; padding-right: 24px; }
-    header.top { margin: -20px -24px 0; padding-left: 24px; padding-right: 24px; }
+    header.top { position: sticky; top: 0; z-index: 10; justify-content: flex-start; align-items: center; gap: 14px; margin: -20px -24px 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 24px 10px; background: rgba(238,241,244,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+    header.top h1 { font-size: 22px; }
+    header a.back { order: -1; flex: none; gap: 4px; min-height: 46px; padding: 0 18px 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 16px; }
+    header a.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
     #form { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) !important; align-items: start; gap: 18px !important; }
     .col-l { position: sticky; top: 84px; }
     .bar-in { max-width: 1072px; }
@@ -182,7 +186,7 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><a class="back" href="iriguchi.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>入口に戻る</a><h1>勤怠登録</h1></header>
+  <header class="top"><h1>勤怠登録</h1><a class="back" href="iriguchi.html"><svg class="pad" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="ph">‹ 入口へ</span><span class="pad">入口に戻る</span></a></header>
   <p class="warnbox" id="dryNote" hidden>試しの画面です。保存を押してもシートには記録されません</p>
   <form id="gate" class="card" hidden autocomplete="off">
     <h2>合言葉</h2>
@@ -249,7 +253,7 @@
     <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>保存しました</h2>
     <div class="done-list" id="doneList"></div>
-    <div class="done-btns"><button type="button" class="next" id="next">続けて入れる</button><a class="home" href="iriguchi.html">入口に戻る</a></div>
+    <div class="done-btns"><button type="button" class="next" id="next"><span class="ph">完了</span><span class="pad">続けて入れる</span></button><a class="home pad" href="iriguchi.html">入口に戻る</a></div>
   </section>
 </div>
 
@@ -778,7 +782,7 @@
 </script>
 <script>
 // 新しい版があれば自動で読み直す（入口と同じ）。上げるたびに数字を変える
-var BUILD_ID = "20261217-2";
+var BUILD_ID = "20261217-3";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
