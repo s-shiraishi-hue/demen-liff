@@ -357,7 +357,7 @@ function drawSite(){
       var txt = people(s).map(function(p){ return p.co==='gk' ? esc(p.name)+p.n+'人' : esc(p.name); }).join('、');
       return '<td class="'+cls+'"><div class="cell" role="button" tabindex="0" data-nm="'+esc(nm)+'" data-d="'+ymd(x.d)+'" style="--g:'+BAND[ownOf(s)]+'"><b>'+count(s)+'<small>人</small></b><p>'+txt+'</p></div></td>';
     }).join('');
-    h += '<tr><th class="c0"><i style="background:'+BAND[own[nm]]+'"></i>'+esc(nm)+'<small>'+tot+'人日</small></th>'+cells+'</tr>';
+    h += '<tr><th class="c0"><i style="background:'+BAND[own[nm]]+'"></i>'+esc(nm)+'<small>'+(ymd(weekStart)===ymd(monday(t))?'今週':'この週')+' <span style="white-space:nowrap">延べ'+tot+'人</span></small></th>'+cells+'</tr>';
   });
   if (!names.length) h += '<tr><th class="c0">—</th><td colspan="7" style="color:var(--sub);font-size:12px;padding:14px">この週の配置はまだ出ていません</td></tr>';
   h += '</tbody></table></div>';
@@ -516,7 +516,7 @@ if (getPass()) go(); else askPass();
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261216-5";
+var BUILD_ID = "20261217-1";
 (function(){
   function check(){
     fetch(location.pathname + "?bust=" + Date.now(), { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(t){
