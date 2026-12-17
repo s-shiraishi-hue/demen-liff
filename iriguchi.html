@@ -331,6 +331,29 @@
   /* ===== 12/8 平川さん「全体のバランスを仕上げて・美しく」 ===== */
   .hero.map.is-3d::before{display:none}   /* 12/8 平川さん「SHIRAISHIの下も薄くかけてない？工事名が見えづらい」「いるんだっけ」：地図の上のぼかしはやめる（無くても帯との境目は目立たない） */
   body:has(.hero.map.is-3d) #menu{margin-top:2px}   /* 地図と TODAY の間を、ほかの区切りに近づける */
+  /* 12/17 白石さん「iPad のホームはバランスが悪い」：iPad（たて・よこ）だけ。アイコンと字を大きく、FACTORY と OTHER を横に並べ、地図は残りの高さいっぱい（1画面に収める）。携帯（幅 740 未満や、よこ向きの携帯）は今のまま */
+  @media (min-width:740px) and (min-height:600px){
+    .hero.map.is-3d{height:calc(100vh - 560px);min-height:260px;max-height:700px}
+    body.td-open .hero.map.is-3d{height:calc(100vh - 720px);min-height:200px;max-height:540px}
+    main{padding:10px 32px 24px}
+    #menu{max-width:780px}
+    body:has(.hero.map.is-3d) #menu{margin-top:8px}
+    .today{padding-bottom:12px}
+    .today h2,#menu .grp h2{margin-bottom:14px;font-size:12.5px}
+    .today h2 #tdHead,#menu .grp h2 span{font-size:12.5px}
+    .today .td-tg{font-size:12.5px;padding:8px 13px 8px 15px}
+    #groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px}
+    #groups .grp:first-child{grid-column:1 / -1}
+    #groups .grp:not(:first-child) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #menu .grp{padding:16px 0 16px}
+    #menu .today:not([hidden]) + div .grp:first-child{padding-top:16px}
+    #menu .app{gap:9px}
+    #menu .tile{width:68px;height:68px}
+    #menu .tile svg.gl{width:30px;height:30px}
+    #menu .lb{font-size:14.5px}
+    #menu .en{font-size:9px}
+    #menu .app.yotei .cs,#menu .app.soon .cs{font-size:10px}
+  }
 </style>
 </head>
 <body>
@@ -812,7 +835,7 @@ else askPass('');
 </script>
 <script>
 // 新しい版があれば自動で読み直す（11/26：ホーム画面のアイコンが前の画面を出し続けるため）。数字は上げるたびに変える
-var BUILD_ID = "20261217-1";
+var BUILD_ID = "20261217-2";
 (function(){ var el = document.getElementById("m3date"); if (!el) return; var put = function(){ var d = new Date(Date.now() + 9 * 3600000); el.textContent = d.getUTCFullYear() + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + ("0" + d.getUTCDate()).slice(-2) + " " + ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getUTCDay()]; }; put(); setInterval(put, 60000); })();   // 12/7 日本の日付
 (function(){
   function check(){
