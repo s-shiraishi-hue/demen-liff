@@ -203,3 +203,14 @@ main.compact .view-tabs .dads-tab__tab[aria-current] > span { background: none !
 .pg-table.pg-runs:not(.pg-month) .pg-run-day b { color: color-mix(in srgb, var(--site-line) 78%, #000); }
 .pg-table.pg-runs .pg-site-name { box-shadow: inset 3px 0 0 var(--site-line); }
 .pg-table.pg-runs .pg-dot { display: none; }
+/* 切り替えの札：白い受け皿に、選んだ方だけ紺。下線・影は出さない（2026-12-23） */
+main.compact .view-tabs .dads-tab__list { padding: 2px !important; border-radius: 9px !important; background: var(--color-neutral-white) !important; box-shadow: inset 0 0 0 1px var(--color-neutral-solid-gray-300) !important; }
+main.compact .view-tabs .dads-tab__list::before { top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 7px; background: #16204a; box-shadow: none; transition: transform 180ms cubic-bezier(.2, .8, .2, 1); }
+main.compact .view-tabs .dads-tab__tab { min-height: 1.875rem; padding: 0 18px !important; font-size: .8125rem; letter-spacing: .02em; text-decoration: none !important; color: var(--color-neutral-solid-gray-700) !important; }
+main.compact .view-tabs .dads-tab__tab > span { text-decoration: none !important; color: inherit !important; }
+main.compact .view-tabs .dads-tab__tab:not([aria-current]):hover > span { background: none !important; }
+main.compact .view-tabs .dads-tab__tab:hover { color: #16204a !important; }
+main.compact .view-tabs .dads-tab__tab[aria-current], main.compact .view-tabs .dads-tab__tab[aria-current]:hover { color: #fff !important; font-weight: 700; }
+main.compact .view-tabs .dads-tab__tab[aria-current] .nx-vt-ic { color: #ffd43d; }
+[data-theme="dark"] main.compact .view-tabs .dads-tab__list { background: transparent !important; }
+[data-theme="dark"] main.compact .view-tabs .dads-tab__list::before { background: #3b4a8a; }
