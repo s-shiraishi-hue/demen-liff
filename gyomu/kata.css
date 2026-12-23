@@ -150,3 +150,8 @@
 }
 #hw-go { display: inline-flex; align-items: center; height: 2.125rem; padding: 0 12px; border-radius: 8px; background: #0a1538; color: #ffd43d; font-size: .8125rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 #hw-go:hover { filter: brightness(1.25); }
+
+/* 地図の見た目は写真だけ（2026-12-23）。切り替えの札は出さない */
+#h-layers { display: none !important; }
+/* 切り替えタブ：白い札はすべる印（::before）だけにする。文字の下地にも白と影が付いて二重に見えていた */
+main.compact .view-tabs .dads-tab__tab[aria-current] > span { background: none !important; box-shadow: none !important; }

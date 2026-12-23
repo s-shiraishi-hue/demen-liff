@@ -1051,7 +1051,7 @@
       stage.addEventListener('keydown', e => { if (e.key === 'Escape' && openPin) { const p = openPin; closeCard(); p.focus(); } });
       // 使えるときは本物の地形の立体地図にする。使えないときは今の板の地図のまま
       if (window.Map3D?.supported()) {
-        let mapLayer = ['relief', 'map', 'photo'].includes(store.get('mapLayer')) ? store.get('mapLayer') : 'relief';
+        let mapLayer = 'photo';   // 2026-12-23 白石さん「しゃしんだけでいい」：立体・地図の切り替えはやめて、写真だけにする
         // 地球から降りてくるのは、開いた最初の1回だけ
         let firstOpen = !M.earthIntroDone;
         try { if (sessionStorage.getItem('earthIntroDone')) firstOpen = false; sessionStorage.setItem('earthIntroDone', '1'); } catch (e) { /* 覚えられなくても動く */ }
