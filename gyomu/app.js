@@ -3079,7 +3079,7 @@
 
     kintai() {
       const all = (window.KINTAI || []).map(r => ({ date: r[0], wd: r[1], name: r[2], site: r[3], fm: !!r[4], gen: r[5], fac: r[6], holi: !!r[7], late: !!r[8] }));
-      if (!all.length) return page('勤怠', '', '<p class="empty">勤怠はまだ入っていません。</p>');
+      if (!all.length && !(M.sb && M.sb.mcp)) return page('勤怠', '', '<p class="empty">勤怠はまだ入っていません。</p>');   // 写しが無くても、月集計は本番から読めるので先へ進む
       const hours = m => `${(m / 60).toFixed(1)}h`;
       const siteName = s => String(s).replace(/（仮称）|新築工事/g, '').replace(/^Landport/, 'LP').replace(/\(.*?\)|（.*?）/g, '');
       const dates = [...new Set(all.map(x => x.date))].sort();
@@ -3089,7 +3089,7 @@
       // 2026-12-17 白石さん：入力は GitHub の勤怠画面、集計は「勤怠【白石】v2」（前は針崎さんの古いフォームと 1zB65X7x… の古いシート）
       const KT_FORM = 'https://s-shiraishi-hue.github.io/demen-liff/kintai.html';
       const KT_SHEET = 'https://docs.google.com/spreadsheets/d/1rHrmt-01H-27vg_NEPWD-3ymdkxusf1lTwSisNYSuYU/edit';
-      const monthText = `${Number(dates[0].slice(0, 4))}年${Number(dates[0].slice(5, 7))}月`;
+      const monthText = dates[0] ? `${Number(dates[0].slice(0, 4))}年${Number(dates[0].slice(5, 7))}月` : `${new Date().getFullYear()}年${new Date().getMonth() + 1}月`;
       page('勤怠', '勤怠アプリで入れた内容が、スプレッドシート「勤怠【白石】v2」の月集計にまとまります。スプレッドシートを読めたときはその中身を、読めないときは仮の中身（10月の試作シートの写し）を出します。', `
         <div class="kt-head"><span class="dads-chip-label" id="kt-chip" data-style="outlined" data-color="gray">仮</span><b id="kt-month">${esc(monthText)}</b><small>白石工業のみ</small></div>
         <p class="kt-links" style="display:flex;flex-wrap:wrap;gap:8px 24px;margin:8px 0 16px"><a class="dads-link" href="${KT_FORM}" target="_blank" rel="noopener">勤怠の入力画面を開く</a><a class="dads-link" href="${KT_SHEET}" target="_blank" rel="noopener">スプレッドシート「勤怠【白石】v2」を開く</a></p>
@@ -3203,7 +3203,7 @@
           else say('いまはスプレッドシートを読めませんでした。下は仮の中身です。', '読み直す');
         } finally { busy = false; }
       };
-      Promise.resolve(window.claude && typeof window.claude.use === 'function' ? window.claude.use('mcp') : null).then(m => { mcp = m; if (m && liveEl.isConnected) load(false); }).catch(() => {});
+      Promise.resolve(M.sb && M.sb.mcp ? M.sb.mcp() : (window.claude && typeof window.claude.use === 'function' ? window.claude.use('mcp') : null)).then(m => { mcp = m; if (m && liveEl.isConnected) load(false); }).catch(() => {});
     },
 
     demen(_, query) {

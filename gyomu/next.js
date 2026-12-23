@@ -40,6 +40,7 @@ window.AppNext = function (c) {
       '1FbMep039hzHj8vzA1LMLpzcDcNfDyMEFduzl4JJpF_A': { 台帳: '台帳_山下' },
       '12s0OZvog_0zWFH39bnVtXJndX3hxnw9Z976mBZna9ek': { 日報データ: '出面_日報データ', 協力明細: '出面_協力明細' },
       '12WyrhssLJBY_-AUuwtM7od-zr13sDC2oqw00i80qwEo': { 車両一覧表: '車両一覧表' },
+      '1rHrmt-01H-27vg_NEPWD-3ymdkxusf1lTwSisNYSuYU': { 月集計: '勤怠_月集計' },
     }[ssId];
     if (map && map[tab]) return map[tab];
     if (ssId === '1gj0Tx3qHWLWxjnW52xfhot8CCQeqYQychQJE25IhcKk' && /^\d{4}年\d{1,2}月$/.test(tab)) return `配置_${tab}`;
@@ -82,17 +83,37 @@ window.AppNext = function (c) {
     const skip = Math.max(0, sbStartRow(args.range) - (Number(sh.first_row) || 1));
     return { payload: { values: sh.values.slice(skip) } };
   };
+  // LINE の会話ログ：写しは「見出し」と「最後の600行」。行の番号は元の表のまま返す（写しより前の行は空）。
+  // Google Sheets につながる所（claude.ai）では今までどおり表を読む。つながらない所（GitHub）だけ、この写しを使う
+  const SB_LINE_SS = '1tqQbD-rIDDDcFAJn7LTH8Hj-vqDuN98UXesCpRfPPoI';
+  const sbLineValues = async args => {
+    if (args.spreadsheetId !== SB_LINE_SS || !sbPass() || sb.state === 'blocked' || sb.state === 'bad') return null;
+    const r = String(args.range).split('!')[1] || '';
+    if (/^A1:[A-Z]+1$/.test(r)) { const h = await sbGet('会話ログ_見出し'); return h && Array.isArray(h.values) ? { payload: { values: h.values.slice(0, 1) } } : null; }
+    const sh = await sbGet('会話ログ');
+    if (!sh || !Array.isArray(sh.values)) return null;
+    sb.used.add('会話ログ');
+    if (sh.at && sh.at > sb.at) sb.at = sh.at;
+    const first = Number(sh.first_row) || 2, last = first + sh.values.length - 1;
+    if (r === 'A:A') return { payload: { values: Array.from({ length: last }, (_, k) => [k + 1 >= first ? String((sh.values[k + 1 - first] || [])[0] || '') : '']) } };
+    const m = r.match(/^A(\d+):[A-Z]+(\d+)$/);
+    if (!m) return null;
+    const out = [];
+    for (let i = Number(m[1]), b = Math.min(Number(m[2]), last); i <= b; i++) out.push(i >= first ? (sh.values[i - first] || []) : []);
+    return { payload: { values: out } };
+  };
   // Google Sheets を呼ぶ窓口の前に立つ。写しがあれば Supabase、なければ今までどおり
   const wrapMcp = m => ({ ...m, callTool: async (server, tool, args, opts) => {
     if (server === 'Google Sheets' && tool === 'get_values' && args && args.spreadsheetId) {
       const v = await sbValues(args).catch(() => null);
       if (v) return v;
-      if (!m || !m.callTool) throw Object.assign(new Error('no sheets'), { code: 'server_not_found' });
+      if (!m || !m.callTool) { const lv = await sbLineValues(args).catch(() => null); if (lv) return lv; throw Object.assign(new Error('no sheets'), { code: 'server_not_found' }); }
     }
     return m.callTool(server, tool, args, opts);
   } });
   // この画面が Google Sheets を呼ぶときは、いつもこれを通す（写しがあれば Supabase）
   const sbMcp = () => Promise.resolve(window.claude && typeof window.claude.use === 'function' ? window.claude.use('mcp') : null).catch(() => null).then(m => (m || sbPass()) ? wrapMcp(m) : null);
+  sb.mcp = sbMcp;
   // 合言葉を入れる小窓（上の帯の「読み先」から開く）
   sb.openSetting = () => {
     let dlg = $('#nx-sbd-dlg');
