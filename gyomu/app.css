@@ -1166,7 +1166,7 @@ main .ms-wrap { max-height: calc(100vh - 11rem); overflow: auto; border: 1px sol
 .ms-grid th { position: sticky; top: 0; z-index: 2; height: 2.25rem; padding: 0; border-right: 1px solid var(--color-neutral-solid-gray-200); border-bottom: 1px solid var(--color-neutral-solid-gray-420); background: var(--color-neutral-solid-gray-50); font-weight: 700; text-align: left; white-space: nowrap; }
 .ms-grid th button { width: 100%; height: 100%; padding: 0 calc(8 / 16 * 1rem); border: 0; background: none; font: inherit; font-size: .8125rem; color: var(--color-neutral-solid-gray-800); text-align: inherit; cursor: pointer; }
 .ms-grid th.num, .ms-grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.ms-grid td { height: 2rem; padding: 0 calc(8 / 16 * 1rem); overflow: hidden; border-right: 1px solid var(--color-neutral-solid-gray-200); border-bottom: 1px solid var(--color-neutral-solid-gray-200); white-space: nowrap; text-overflow: ellipsis; color: var(--color-neutral-solid-gray-900); cursor: cell; user-select: none; outline: none; }
+.ms-grid td { height: 2rem; padding: 0 calc(8 / 16 * 1rem); overflow: hidden; border-right: 1px solid var(--color-neutral-solid-gray-200); border-bottom: 1px solid var(--color-neutral-solid-gray-200); white-space: nowrap; text-overflow: ellipsis; color: var(--color-neutral-solid-gray-900); user-select: none; outline: none; }
 .ms-grid td.ms-check, .ms-grid th.ms-check { text-align: center; cursor: default; }
 .ms-check input { width: 1rem; height: 1rem; margin: 0; vertical-align: middle; accent-color: var(--color-key-900); cursor: pointer; }
 .ms-grid td.is-ro { color: var(--color-neutral-solid-gray-600); font-variant-numeric: tabular-nums; }

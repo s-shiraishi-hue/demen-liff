@@ -334,7 +334,7 @@ main.home-page:has(.nx-time) .h-sec:has(> .h-bars) { display: none; }
 
 /* ===== 表をスプレッドシートの手触りに ===== */
 main table.dads-table__table { border-collapse: separate; border-spacing: 0; }
-main table.dads-table__table tbody :is(td, th) { border-right: 1px solid var(--color-neutral-solid-gray-200); cursor: cell; }
+main table.dads-table__table tbody :is(td, th) { border-right: 1px solid var(--color-neutral-solid-gray-200); }
 /* 行の高さをスプレッドシートに近づける（右上の ％ で大きさは変えられる） */
 main .dads-table[data-size="dense"] { --_padding: calc(4 / 16 * 1rem * var(--table-zoom)) calc(10 / 16 * 1rem); }
 main table.dads-table__table thead th { border-right: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-solid-gray-50); }
