@@ -25,7 +25,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sp { flex: 1; }
 .top a, .top .ghost { height: 28px; padding: 0 10px; display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; background: none; color: #dfe6fb; font-size: 12px; text-decoration: none; }
 .top a:hover, .top .ghost:hover { background: rgba(255,255,255,.1); }
-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.shell { flex: 1; min-height: 0; display: flex; }
+/* 左メニュー：業務管理（claude.ai 側）と同じ並び。押すと業務管理のその画面へ */
+#nav { flex: none; width: 168px; padding: 8px 8px 16px; overflow-y: auto; scrollbar-width: none; background: linear-gradient(180deg, var(--navy), var(--navy2)); color: #c6d0ea; }
+#nav h2 { margin: 14px 0 3px 8px; font-size: 10.5px; font-weight: 400; letter-spacing: .08em; color: #7f90bd; }
+#nav a { display: flex; align-items: center; height: 31px; padding: 0 10px 0 12px; border-radius: 7px; color: inherit; font-size: 13px; text-decoration: none; }
+#nav a:hover { background: rgba(255,255,255,.07); color: #fff; }
+#nav a[aria-current] { position: relative; background: rgba(255,255,255,.12); color: #fff; font-weight: 700; }
+#nav a[aria-current]::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--gold); }
+@media (max-width: 760px) { #nav { display: none; } }
 [hidden] { display: none !important; }
 
 /* 人ごと：表そのもの */
@@ -81,6 +90,29 @@ td .m em { font-style: normal; color: var(--dim); }
   <span class="sp"></span>
   <a id="open" target="_blank" rel="noopener" hidden>表を別のタブで開く</a>
 </header>
+<div class="shell">
+<nav id="nav" aria-label="業務管理のメニュー">
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/" target="gyomu-kanri" rel="noopener">ホーム</a>
+  <h2>工事管理</h2>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/projects" target="gyomu-kanri" rel="noopener">工事管理</a>
+  <a href="haichi-pc.html" aria-current="page">人員配置</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/safety" target="gyomu-kanri" rel="noopener">安全書類</a>
+  <h2>加工</h2>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/kako" target="gyomu-kanri" rel="noopener">加工の状況</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/kakobill" target="gyomu-kanri" rel="noopener">加工の請求</a>
+  <h2>請求管理</h2>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/billing" target="gyomu-kanri" rel="noopener">請求</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/demen" target="gyomu-kanri" rel="noopener">出面</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/kintai" target="gyomu-kanri" rel="noopener">勤怠</a>
+  <h2>その他</h2>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/alcohol" target="gyomu-kanri" rel="noopener">アルコール</a>
+  <h2>マスタ</h2>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/m/customers" target="gyomu-kanri" rel="noopener">顧客</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/m/partners" target="gyomu-kanri" rel="noopener">協力会社</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/m/workers" target="gyomu-kanri" rel="noopener">作業員</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/m/vehicles" target="gyomu-kanri" rel="noopener">車両</a>
+  <a href="https://claude.ai/artifact/KuzFhJrx3gqDaEDvoCHEe6#/m/materials" target="gyomu-kanri" rel="noopener">材料単価</a>
+</nav>
 <main>
   <section id="sheet"></section>
   <section id="sites" hidden>
@@ -96,6 +128,7 @@ td .m em { font-style: normal; color: var(--dim); }
     <div class="wrap" id="wrap"></div>
   </section>
 </main>
+</div>
 <div id="gate" hidden>
   <form id="gate-form" autocomplete="off">
     <span class="brand"><i>SHIRAISHI</i><b>人員配置</b></span>
