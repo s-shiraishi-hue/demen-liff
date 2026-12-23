@@ -399,7 +399,7 @@
       const box = el.querySelector('.dt-table');
       const top = el.getBoundingClientRect().top + 44;
       const t = new Tabulator(box, {
-        data: sorted, columns: tcols, layout: hasWidths ? 'fitData' : 'fitDataFill', placeholder: empty,
+        data: sorted, columns: tcols, layout: 'fitDataStretch', placeholder: empty,
         maxHeight: `${Math.max(320, Math.round(window.innerHeight - Math.max(0, top) - 28))}px`,
         renderVertical: rows.length > 600 && !afterDraw ? 'virtual' : 'basic',
         columnDefaults: { headerSortTristate: true, vertAlign: 'middle', resizable: 'header' },
