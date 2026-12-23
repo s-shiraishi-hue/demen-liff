@@ -494,7 +494,7 @@
   const KAKO_M = [['自社ｺｲﾙ', 'GL素地', '0.35', 975], ['自社ｺｲﾙ', 'GL素地', '0.4', 1065], ['自社ｺｲﾙ', 'GL素地', '0.5', 1210], ['自社ｺｲﾙ', 'GL素地', '0.6', 1410], ['自社ｺｲﾙ', 'GL素地', '0.8', 1850], ['自社ｺｲﾙ', 'GL素地', '1', 2310], ['自社ｺｲﾙ', 'GL素地', '1.2', 3500], ['自社ｺｲﾙ', 'GL素地', '1.6', 4900], ['自社ｺｲﾙ', 'カラーGL', '0.35', 1110], ['自社ｺｲﾙ', 'カラーGL', '0.4', 1250], ['自社ｺｲﾙ', 'カラーGL', '0.5', 1310], ['自社ｺｲﾙ', 'カラーGL', '0.6', 1510], ['自社ｺｲﾙ', 'カラーGL', '0.8', 1960], ['FB', 'エスロコイル_FB', 'エスロコイル_FB', 2800], ['エスロコイル918', 'エスロコイル_FB', 'エスロコイル_FB', 2700], ['エスロコイル1200', 'エスロコイル_FB', 'エスロコイル_FB', 3950], ['預かりｺｲﾙ', '（すべて）', '—', 0]];
   // ===== マスタ：スプシのように直す。直した名前は工事・加工・人員配置・出面にも反映する =====
   const normName = s => String(s || '').replace(/[\s　]/g, '').replace(/株式会社|有限会社|\(株\)|（株）|\(有\)|（有）|㈱|㈲/g, '');
-  const MS = window.MASTERS || { customers: [], partners: [], employees: [] };
+  const MS = window.MASTERS || (window.MASTERS = { customers: [], partners: [], employees: [] });   // 写しが無い所では空で始めて、本番の表を読めたら next.js が中身を入れる
   // 材料単価は直すと加工の計算にそのまま効く。元の値は「すべて戻す」のために取っておく
   const KAKO_M_BASE = KAKO_M.map(m => [...m]);
   const applyMaterialPrice = (key, v) => { const row = KAKO_M.find(m => `${m[0]}|${m[1]}|${m[2]}` === key); if (row) { const n = Number(String(v).normalize('NFKC').replace(/[¥,円\s]/g, '')); row[3] = Number.isFinite(n) ? n : 0; } };
@@ -720,14 +720,17 @@
     let dlg = document.getElementById('me-dlg');
     if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'me-dlg'; dlg.className = 'me-dlg'; dlg.setAttribute('aria-labelledby', 'me-title'); document.body.append(dlg); }
     // 作業員のマスタが無い所（GitHub）では、人員配置に出ている名前から選ぶ
-    let people = OWN_PEOPLE();
-    if (!people.length) { const seen = new Set(); people = ((M.plan && M.plan.rows) || []).filter(r => r && r[1] && /白石|中嶋|山下/.test(r[0] || '') && !seen.has(r[1]) && seen.add(r[1])).map(r => ({ name: r[1], company: r[0] })); }
+    // 名前の一覧は、描くたびに作り直す（マスタがあとから届くため）
+    let people = [];
+    const loadPeople = () => { people = OWN_PEOPLE();
+    if (!people.length) { const seen = new Set(); people = ((M.plan && M.plan.rows) || []).filter(r => r && r[1] && /白石|中嶋|山下/.test(r[0] || '') && !seen.has(r[1]) && seen.add(r[1])).map(r => ({ name: r[1], company: r[0] })); } };
     dlg.innerHTML = `<h2 id="me-title">あなたの名前を選んでください</h2>
       <input id="me-q" type="search" placeholder="名前で探す" aria-label="名前で探す" autocomplete="off">
       <ul id="me-list" class="me-list"></ul>
       <button type="button" class="me-later" id="me-later">あとで</button>`;
     const list = dlg.querySelector('#me-list');
     const draw = () => {
+      loadPeople();
       const q = normName(dlg.querySelector('#me-q').value);
       const shown = people.filter(r => !q || normName(r.name).includes(q));
       list.innerHTML = shown.length ? shown.map(r => `<li><button type="button" data-me="${esc(r.name)}"><span>${esc(r.name)}</span><small>${esc(r.company)}</small></button></li>`).join('') : (q && !people.length ? `<li><button type="button" data-me="${esc(dlg.querySelector('#me-q').value.trim())}"><span>${esc(dlg.querySelector('#me-q').value.trim())}</span><small>この名前で入る</small></button></li>` : '<li class="me-none">見つかりません</li>');

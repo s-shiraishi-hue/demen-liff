@@ -35,7 +35,7 @@ window.AppNext = function (c) {
   const sbSrcOf = (ssId, range) => {
     const tab = String(range).split('!')[0].replace(/^'|'$/g, '');
     const map = {
-      '1m4aMK8BWaUlrR9dxZE9aaJ-PhIapRFrhxlItYNbz8aI': { 台帳: '台帳_白石' },
+      '1m4aMK8BWaUlrR9dxZE9aaJ-PhIapRFrhxlItYNbz8aI': { 台帳: '台帳_白石', 顧客リスト: 'マスタ_顧客', 社員リスト: 'マスタ_社員', 外注先リスト: 'マスタ_外注先' },
       '16xwUVB1qpva7tOufkIihjSBe3NnE9W2h6LeVOEDdcdU': { 台帳: '台帳_中嶋' },
       '1FbMep039hzHj8vzA1LMLpzcDcNfDyMEFduzl4JJpF_A': { 台帳: '台帳_山下' },
       '12s0OZvog_0zWFH39bnVtXJndX3hxnw9Z976mBZna9ek': { 日報データ: '出面_日報データ', 協力明細: '出面_協力明細' },
@@ -970,8 +970,21 @@ window.AppNext = function (c) {
       window.ALCOHOL = [...ALC_COPY, ...recs];
       parts.alcohol = true; alcSig = String(recs.length);
     }
+    // マスタ（顧客・協力会社・作業員）：白石の台帳にある 顧客リスト・外注先リスト・社員リスト。名前とIDの列だけ読む（2026-12-23）
+    let msSig = '';
+    if (window.MASTERS) {
+      const [mc, mp, me] = await Promise.all([get(LEDGER_SS[1], '顧客リスト!A1:G1000'), get(LEDGER_SS[1], '外注先リスト!A1:C1000'), get(LEDGER_SS[1], '社員リスト!A1:E1000')]);
+      const body = (v, key) => { const hi = (v || []).findIndex(r => r && String(r[0] || '').trim() === key); return hi < 0 ? null : v.slice(hi + 1).filter(r => r && String(r[0] ?? '').trim() !== '' && String(r[1] ?? r[2] ?? '').trim() !== ''); };
+      const put = (arr, rows) => { arr.length = 0; rows.forEach(r => arr.push(r)); };
+      const c = body(mc, '顧客ID'), pa = body(mp, '外注先ID'), em = body(me, '社員番号');
+      if (c && c.length) { put(window.MASTERS.customers, c.map(r => [String(r[0]).trim(), String(r[2] || '').trim(), String(r[4] || '').trim(), String(r[6] || '').trim()])); parts.masters = true; }
+      if (pa && pa.length) { put(window.MASTERS.partners, pa.map(r => [String(r[0]).trim(), String(r[1] || '').trim(), String(r[2] || '').trim()])); parts.masters = true; }
+      if (em && em.length) { put(window.MASTERS.employees, em.filter(r => String(r[1] || '').trim()).map(r => [String(r[0]).trim(), String(r[1] || '').trim(), String(r[3] || '').trim(), String(r[4] || '').trim()])); parts.masters = true; }
+      if (parts.masters) document.getElementById('me-q')?.dispatchEvent(new Event('input'));   // 名前を選ぶ小窓が開いていたら、届いた名前で描き直す
+      msSig = `${window.MASTERS.customers.length}/${window.MASTERS.partners.length}/${window.MASTERS.employees.length}`;
+    }
     if (!Object.keys(parts).length) { liveModel.state = 'error'; return; }
-    const sig = `${raw.ledger.length}|${raw.ledger.map(r => `${r['案件ID']}${r['契約・工事進捗']}${r['工期（至）']}${r['契約金額']}`).join('').length}|${raw.daily.length}|${raw.partnerDetail.length}|${alcSig}`;
+    const sig = `${raw.ledger.length}|${raw.ledger.map(r => `${r['案件ID']}${r['契約・工事進捗']}${r['工期（至）']}${r['契約金額']}`).join('').length}|${raw.daily.length}|${raw.partnerDetail.length}|${alcSig}|${msSig}`;
     const keepPlan = M.planLive?.state === 'ok' ? M.plan : null;
     const nm = window.buildModel(raw, todayISO());
     Object.keys(nm).forEach(k => { if (k === 'plan' && keepPlan) return; M[k] = nm[k]; });
