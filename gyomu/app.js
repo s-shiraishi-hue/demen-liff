@@ -3836,7 +3836,130 @@
       draw();
     },
 
+    // マスタの表（出来合いの部品版）。表は Tabulator、上の道具は Shoelace。直した内容の持ち方は masterSheet と同じ（2026-12-23）
+    masterTab(kind, query) {
+      const def = MS_DEF[kind], cols = def.cols, undoStack = [];
+      let filter = 'all', table = null;
+      const edited = () => msEdits[kind] = msEdits[kind] || {};
+      const checked = () => msChecked[kind] = msChecked[kind] || {};
+      page(def.title, '', `
+        <div class="mt-top">
+          <sl-radio-group id="mt-filter" size="small" value="all" aria-label="絞り込み"></sl-radio-group>
+          <sl-input id="mt-q" size="small" type="search" clearable placeholder="${esc(def.noun)}を探す" value="${esc(query.q || '')}" aria-label="${esc(def.noun)}を探す"></sl-input>
+          <span class="mt-count" id="mt-count" aria-live="polite"></span>
+          <span class="mt-note" id="mt-note" aria-live="polite"></span>
+          <span class="mt-actions">
+            <sl-button id="mt-undo" size="small" variant="text" hidden>元に戻す</sl-button>
+            <sl-button id="mt-reset" size="small" variant="text" hidden>すべて戻す</sl-button>
+            <sl-button id="mt-add" size="small" variant="primary">＋ 行を足す</sl-button>
+            <sl-button id="mt-csv" size="small" variant="default" outline>CSV</sl-button>
+          </span>
+        </div>
+        <div class="mt-wrap"><div id="mt-table"></div></div>`);
+      const $ = id => document.getElementById(id);
+      const note = t => { $('mt-note').textContent = t; };
+      const build = () => msInspect(kind, msRows(kind)).map(r => ({ ...r, _ok: !!checked()[r.key], _flags: r.flags.join('、'), _chg: r.isNew ? '*' : Object.keys(edited()[r.key] || {}).join(',') }));
+      const isChanged = (d, k) => d.isNew || (edited()[d.key] && k in edited()[d.key]);
+      const setVal = (r, col, v) => {
+        const k = col.k, before = String(r[k] ?? '');
+        if (before === v) return null;
+        if (r.isNew) { const a = (msAdded[kind] || []).find(x => x.key === r.key); if (a) a[k] = v; }
+        else {
+          const e = edited(); e[r.key] = e[r.key] || {};
+          if (String(r.orig[k] ?? '') === v) { delete e[r.key][k]; if (!Object.keys(e[r.key]).length) delete e[r.key]; } else e[r.key][k] = v;
+        }
+        if (kind === 'materials' && k === 'price') applyMaterialPrice(r.key, v);
+        return { r: r.key, k, before, n: reflectRename(kind, k, before, v) };
+      };
+      const pass = d => {
+        if (filter === 'flag' && !d.flags.length) return false;
+        if (filter === 'changed' && !(d.isNew || edited()[d.key])) return false;
+        if (filter === 'todo' && checked()[d.key]) return false;
+        const q = normName($('mt-q').value || '');
+        return !q || cols.some(c => normName(d[c.k]).includes(q));
+      };
+      const chips = () => {
+        const all = table ? table.getData() : build();
+        const n = { all: all.length, flag: all.filter(r => r.flags.length).length, changed: all.filter(r => r.isNew || edited()[r.key]).length, todo: all.filter(r => !checked()[r.key]).length };
+        const g = $('mt-filter');
+        g.innerHTML = [['all', 'すべて'], ['flag', '要チェック'], ['changed', '直した'], ['todo', '未確認']].map(([k, l]) => `<sl-radio-button value="${k}">${l}<span class="mt-n">${n[k]}</span></sl-radio-button>`).join('');
+        g.value = filter;
+        $('mt-undo').hidden = !undoStack.length;
+        $('mt-reset').hidden = !n.changed;
+      };
+      const refresh = () => table.replaceData(build()).then(() => { table.refreshFilter(); chips(); });
+      const tick = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.500 6.500 12 13 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const columns = [
+        { title: '', field: '_ok', width: 44, hozAlign: 'center', headerSort: false, resizable: false, cssClass: 'mt-okcol',
+          formatter: cell => `<span class="mt-ok${cell.getValue() ? ' is-on' : ''}" role="checkbox" aria-checked="${!!cell.getValue()}" aria-label="確認済み">${tick}</span>`,
+          cellClick: (e, cell) => { const d = cell.getData(); if (checked()[d.key]) delete checked()[d.key]; else checked()[d.key] = new Date().toISOString().slice(0, 10); saveMs(); cell.getRow().update({ _ok: !!checked()[d.key] }).then(() => { table.refreshFilter(); chips(); }); } },
+        ...cols.map(c => {
+          const values = c.list ? [...new Set(c.list())].filter(Boolean).sort((x, y) => x.localeCompare(y, 'ja')) : null;
+          return { title: c.l, field: c.k, width: Math.round(c.w * 16), cssClass: c.ro ? 'mt-ro' : '',
+            editor: c.ro ? false : values ? 'list' : 'input',
+            editorParams: values ? { values, autocomplete: true, freetext: true, allowEmpty: true, listOnEmpty: true, clearable: true } : { selectContents: true },
+            headerFilter: values ? 'list' : 'input', headerFilterPlaceholder: 'しぼる',
+            headerFilterParams: values ? { values, clearable: true } : {},
+            sorter: (x, y) => String(x ?? '').localeCompare(String(y ?? ''), 'ja', { numeric: true }),
+            formatter: cell => { cell.getElement().classList.toggle('is-changed', !c.ro && !!isChanged(cell.getData(), c.k)); return esc(cell.getValue() ?? ''); } };
+        }),
+        ...(def.useLabel ? [{ title: def.useLabel, field: 'uses', width: 76, hozAlign: 'right', sorter: 'number', cssClass: 'mt-num', formatter: cell => cell.getValue() ? num(cell.getValue()) : '<span class="mt-zero">0</span>' }] : []),
+        { title: 'チェック', field: '_flags', minWidth: 160, headerFilter: 'input', headerFilterPlaceholder: 'しぼる', formatter: cell => String(cell.getValue() || '').split('、').filter(Boolean).map(f => `<span class="mt-flag">${esc(f)}</span>`).join('') },
+      ];
+      table = new Tabulator('#mt-table', {
+        data: build(), index: 'key', columns, layout: 'fitColumns', height: '100%', placeholder: '該当するものはありません',
+        columnDefaults: { headerSortTristate: true, vertAlign: 'middle' },
+        editTriggerEvent: 'dblclick', selectableRange: 1, selectableRangeColumns: false, selectableRangeRows: false, selectableRangeClearCells: false,
+        clipboard: 'copy', clipboardCopyStyled: false, clipboardCopyRowRange: 'range', clipboardCopyConfig: { columnHeaders: false, rowHeaders: false },
+        rowFormatter: row => row.getElement().classList.toggle('is-new', !!row.getData().isNew),
+      });
+      table.on('tableBuilt', () => { table.setFilter(pass); chips(); });
+      table.on('dataFiltered', (f, rows) => { $('mt-count').textContent = `${num(rows.length)}件`; });
+      table.on('cellEdited', cell => {
+        const c = cols.find(x => x.k === cell.getField());
+        if (!c) return;
+        const d = cell.getData(), v = String(cell.getValue() ?? ''), ch = setVal({ ...d, [c.k]: cell.getOldValue() }, c, v);
+        if (!ch) return;
+        undoStack.push([ch]); saveMs(); drawNavCount();
+        refresh();
+        note(ch.n ? `${c.l}を直しました。ほかの画面の${ch.n}か所にも反映しました` : `${c.l}を直しました`);
+      });
+      $('mt-filter').addEventListener('sl-change', e => { filter = e.currentTarget.value; table.refreshFilter(); });
+      $('mt-q').addEventListener('sl-input', () => table.refreshFilter());
+      $('mt-q').addEventListener('sl-clear', () => table.refreshFilter());
+      $('mt-undo').addEventListener('click', () => {
+        const rec = undoStack.pop();
+        if (!rec) return;
+        const byKey = new Map(msRows(kind).map(r => [r.key, r]));
+        rec.reverse().forEach(x => { const r = byKey.get(x.r); if (r) setVal(r, cols.find(c => c.k === x.k), x.before); });
+        saveMs(); refresh(); note('元に戻しました');
+      });
+      $('mt-reset').addEventListener('click', () => {
+        msRows(kind).forEach(r => { if (!r.isNew) Object.keys(edited()[r.key] || {}).forEach(k => { reflectRename(kind, k, r[k], r.orig[k]); if (kind === 'materials') applyMaterialPrice(r.key, r.orig[k]); }); });
+        delete msEdits[kind]; delete msAdded[kind]; undoStack.length = 0; saveMs(); refresh(); note('すべて戻しました');
+      });
+      $('mt-add').addEventListener('click', () => {
+        const key = `new-${Date.now()}`, row = { key };
+        cols.forEach(c => { row[c.k] = c.k === 'id' ? '新規' : ''; });
+        msAdded[kind] = [row, ...(msAdded[kind] || [])];
+        saveMs();
+        filter = 'all'; $('mt-q').value = ''; table.clearHeaderFilter(); table.clearSort();
+        refresh().then(() => table.scrollToRow(key, 'top', false)).then(() => { const f = (cols.find(c => !c.ro && (c.k === 'name' || c.k === 'company')) || cols.find(c => !c.ro)).k; table.getRow(key).getCell(f).edit(true); }).catch(() => {});
+        note('行を足しました。そのまま打てます');
+      });
+      $('mt-csv').addEventListener('click', () => {
+        const safe = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const text = [cols.map(c => safe(c.l)).join(','), ...table.getData('active').map(r => cols.map(c => safe(r[c.k])).join(','))].join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' }));
+        a.download = `${def.title}マスタ.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+    },
+
     masterSheet(kind, query) {
+      if (kind === 'customers' && window.Tabulator && !isNarrow()) return views.masterTab(kind, query);
       if (kind === 'vehicles' && (query || {}).old != null && store.get('vehicleMode') !== 'table' && window.Figures3D?.supported()) return views.vehicleGallery();
       const def = MS_DEF[kind];
       const cols = def.cols;
