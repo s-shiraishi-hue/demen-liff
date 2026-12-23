@@ -719,7 +719,9 @@
   function chooseMe() {
     let dlg = document.getElementById('me-dlg');
     if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'me-dlg'; dlg.className = 'me-dlg'; dlg.setAttribute('aria-labelledby', 'me-title'); document.body.append(dlg); }
-    const people = OWN_PEOPLE();
+    // 作業員のマスタが無い所（GitHub）では、人員配置に出ている名前から選ぶ
+    let people = OWN_PEOPLE();
+    if (!people.length) { const seen = new Set(); people = ((M.plan && M.plan.rows) || []).filter(r => r && r[1] && /白石|中嶋|山下/.test(r[0] || '') && !seen.has(r[1]) && seen.add(r[1])).map(r => ({ name: r[1], company: r[0] })); }
     dlg.innerHTML = `<h2 id="me-title">あなたの名前を選んでください</h2>
       <input id="me-q" type="search" placeholder="名前で探す" aria-label="名前で探す" autocomplete="off">
       <ul id="me-list" class="me-list"></ul>
@@ -728,7 +730,7 @@
     const draw = () => {
       const q = normName(dlg.querySelector('#me-q').value);
       const shown = people.filter(r => !q || normName(r.name).includes(q));
-      list.innerHTML = shown.length ? shown.map(r => `<li><button type="button" data-me="${esc(r.name)}"><span>${esc(r.name)}</span><small>${esc(r.company)}</small></button></li>`).join('') : '<li class="me-none">見つかりません</li>';
+      list.innerHTML = shown.length ? shown.map(r => `<li><button type="button" data-me="${esc(r.name)}"><span>${esc(r.name)}</span><small>${esc(r.company)}</small></button></li>`).join('') : (q && !people.length ? `<li><button type="button" data-me="${esc(dlg.querySelector('#me-q').value.trim())}"><span>${esc(dlg.querySelector('#me-q').value.trim())}</span><small>この名前で入る</small></button></li>` : '<li class="me-none">見つかりません</li>');
     };
     draw();
     dlg.querySelector('#me-q').addEventListener('input', draw);
