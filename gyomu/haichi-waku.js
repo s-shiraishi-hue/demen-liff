@@ -9,7 +9,7 @@
   if (!main) return;
   if (!ok) {
     // claude.ai の中：枠に入れられないので、表を操作できる画面（GitHub 側）を別のタブで開くボタンを出す
-    var PC = 'https://s-shiraishi-hue.github.io/demen-liff/haichi-pc.html';
+    var PC = 'https://s-shiraishi-hue.github.io/demen-liff/gyomu/#/plan';
     var put = function () {
       if (!/^#\/plan(\?|$)/.test(location.hash) || document.getElementById('hw-go')) return;
       var tabs = main.querySelector('.view-tabs');
@@ -30,8 +30,16 @@
   function makeBox() {
     box = document.createElement('div');
     box.id = 'hw-box';
-    box.innerHTML = '<iframe id="hw-frame" title="人員配置表" src="' + URL_EDIT + '?rm=embedded" allow="clipboard-read; clipboard-write"></iframe>' +
-      '<a id="hw-open" href="' + URL_EDIT + '" target="_blank" rel="noopener">別のタブで開く</a>';
+    // 月ごとのタブの番号。開いたときに今月のタブ・今日の列を出す（タブを足したらここにも足す。無い月はいちばん左のタブが開く）
+    var GID = { '2026-12': 1509382338, '2027-01': 1342076252, '2027-02': 1336720975 };
+    var d = new Date(), g = GID[d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2)], url = URL_EDIT;
+    if (g != null) {
+      var n = 4 + d.getDate(), col = '';   // E列が1日
+      while (n > 0) { col = String.fromCharCode(65 + (n - 1) % 26) + col; n = Math.floor((n - 1) / 26); }
+      url += '#gid=' + g + '&range=' + col + '1';
+    }
+    box.innerHTML = '<iframe id="hw-frame" title="人員配置表" src="' + url + '" allow="clipboard-read; clipboard-write"></iframe>' +
+      '<a id="hw-open" href="' + url + '" target="_blank" rel="noopener">別のタブで開く</a>';
     return box;
   }
 
