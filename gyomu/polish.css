@@ -1,0 +1,25 @@
+/* 細かい所の磨き（2026-12-23 平川さん「他も細かいところまでみて」）。色は表示の明暗どちらでも合うよう、今の文字色・地の色から混ぜて作る */
+
+/* 上の帯：長い説明文はしまい、「読み先」のボタンだけ残す（文は押さなくてもボタンに乗せると出る） */
+@media (min-width: 48rem) {
+  .header #source-text, .header .source-close { display: none; }
+  .header .source { flex: 0 0 auto; overflow: visible; }
+  .header .source .nx-sbd-open { display: inline-flex; align-items: center; gap: calc(6 / 16 * 1rem); }
+  .header .source .nx-sbd-open::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 0 3px rgba(61, 220, 151, .18); }
+}
+
+/* 表：縦の線を薄く、横の線で読ませる。行に乗ると色がつく */
+.ms-grid td, main .dads-table__table td { border-right-color: color-mix(in srgb, currentColor 7%, transparent) !important; border-bottom-color: color-mix(in srgb, currentColor 13%, transparent) !important; }
+.ms-grid th, main .dads-table__table th { border-right-color: color-mix(in srgb, currentColor 10%, transparent) !important; }
+.ms-wrap, main .dads-table { border-radius: calc(10 / 16 * 1rem); }
+@media (hover: hover) {
+  .ms-grid tbody tr:hover td:not(.is-sel):not(.is-changed):not(.is-active):not(.is-editing),
+  main .dads-table__table tbody tr:hover td:not(.pg-sel):not(.pg-fill-range) { background-color: color-mix(in srgb, var(--color-key-600) 7%, var(--color-neutral-white)); }
+  .kb-sum > div:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--color-key-600) 55%, transparent); }
+}
+
+/* 数字のタイル：数字は等幅でそろえ、動いて入ってもがたつかない */
+.kb-sum b { font-variant-numeric: tabular-nums; }
+
+/* 加工の状況：中の画面にも題があるので、外の題は読み上げ用にだけ残す */
+main.kako-full > h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

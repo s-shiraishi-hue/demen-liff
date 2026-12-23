@@ -1,0 +1,47 @@
+/* 工事ページ（概要）の手直し 2026-12-17 白石さん「ここもこだわろう」
+   帯：段階は帯の中に1回・数字4つは「大きい数字＋補足1行」・バーは工期だけ
+   現場の今：長い LINE はたたむ／今週の配置：協力会社は人数、休みの日は細く／しろが表に重ならない */
+
+/* --- 帯の段階バー（下の白い段階バーは概要では出さない） --- */
+main.nx-has-cover .nx-cover:not(.is-slim) + .progress { display: none; }
+.nx-steps-row { display: flex; align-items: center; gap: 12px; max-width: 46rem; }
+.nx-steps { display: flex; flex: 1; min-width: 30rem; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.nx-steps li { flex: 1 1 0; padding-top: 6px; border-top: 4px solid rgba(255, 255, 255, .2); font-size: .8125rem; line-height: 1.3; color: rgba(255, 255, 255, .6); white-space: nowrap; }
+.nx-steps li.is-done { border-top-color: rgba(207, 224, 255, .7); color: rgba(255, 255, 255, .82); }
+.nx-steps li.is-now { border-top-color: var(--nx-sun); color: var(--nx-sun); font-weight: 700; }
+.nx-steps-edit { flex: none; padding: 3px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: none; font: inherit; font-size: .75rem; font-weight: 700; color: #fff; cursor: pointer; }
+.nx-steps-edit:hover { background: rgba(255, 255, 255, .14); }
+.nx-steps-row .cell-input { width: auto; min-width: 8rem; padding: 3px 8px; border: 0; border-radius: 8px; background: #fff; font: inherit; font-size: .8125rem; color: #1a1a1c; }
+
+/* --- 帯の数字4つ --- */
+.nx-cover:has(.nx-tag) .nx-cover-three { align-items: start; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.nx-cover:has(.nx-tag) .nx-cover-three > div { gap: 4px; align-content: start; }
+.nx-cover:has(.nx-tag) .nx-cover-three small { opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nx-cover:has(.nx-tag) .nx-cover-three .nx-seam { height: 6px; margin: 2px 0; }
+.nx-cover:has(.nx-tag) .nx-cover-three .nx-seam::after { background: none; }
+.nx-cover-three > div.is-dim b { opacity: .45; }
+.nx-cover-three small a { color: #cfe0ff; font-weight: 700; }
+
+/* --- 現場の今：長い LINE はたたむ --- */
+.nx-now-more { margin-top: 4px; }
+.nx-now-more summary { width: fit-content; font-size: .8125rem; font-weight: 700; color: #00733a; cursor: pointer; }
+.nx-now-more[open] summary { margin-bottom: 4px; }
+
+/* --- 今週の配置 --- */
+.nx-week-t td em { font-style: normal; font-family: var(--h-num); font-weight: 600; color: #0017c1; }
+[data-theme="dark"] .nx-week-t td em { color: #7096f8; }
+.nx-week-t tbody tr.is-co:first-of-type > *, .nx-week-t tbody tr:not(.is-co) + tr.is-co > * { border-top: 1px dashed var(--color-neutral-solid-gray-300); }
+.nx-week-t .is-off { width: 14px; padding-inline: 0; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--color-neutral-solid-gray-100) 4px 6px); }
+.nx-week-t thead th.is-off b, .nx-week-t thead th.is-off small { font-size: .625rem; }
+
+/* --- しろが右の表に重ならないように：右の列の上にマウスがあるあいだは薄くして通す --- */
+#nx-shiro { transition: opacity .2s; }
+body:has(.room-side:hover) #nx-shiro { opacity: .12; pointer-events: none; }
+main.nx-has-cover .room.is-v2 { padding-bottom: 5rem; }
+
+/* 幅のせまい画面：段階は字を小さくして折り返さない */
+@media (max-width: 47.99rem) {
+  .nx-steps { min-width: 0; }
+  .nx-steps li { font-size: .625rem; }
+  .nx-cover:has(.nx-tag) .nx-cover-three small { white-space: normal; }
+}

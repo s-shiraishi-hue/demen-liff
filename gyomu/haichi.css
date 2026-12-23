@@ -1,0 +1,74 @@
+/* 人員配置（PC）の見た目。2026-12-17 人員配置表（スプシ）を土台に作り直し
+   ・マスに現場名をそのまま書き、現場の色で塗る（灰色の丸いボタンをやめる）
+   ・名前は「…」で切らずに2行まで折り返す
+   ・現場ごとは、表の上の段（現場×日の人数）と同じ見方。続いている日は1本の帯
+   別のチャットも app.css / next.css を直すので、人員配置の見た目はこのファイルにまとめる */
+
+.pg-table :is(.pg-bar, .pg-day-card) { --pg-tint: color-mix(in srgb, var(--site-line) 15%, var(--color-neutral-white)); --pg-tint-hover: color-mix(in srgb, var(--site-line) 26%, var(--color-neutral-white)); }
+.pg-table .pg-avatar { display: none; }
+.pg-table .pg-name { padding-left: calc(14 / 16 * 1rem); }
+
+/* ===== 人ごと（見る・編集）：スプシのマスのように ===== */
+:root .pg-table.pg-table .pg-bar:not(.ghost) { background: var(--pg-tint) !important; box-shadow: inset 3px 0 0 var(--site-line); color: var(--color-neutral-solid-gray-900); }
+@media (hover: hover) { :root .pg-table.pg-table .pg-bar:not(.ghost):hover { background: var(--pg-tint-hover) !important; } }
+.pg-table.pg-week, .pg-table.pg-view:not(.pg-sites) { --pg-day: calc(6.5rem * var(--table-zoom)); }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-cell { padding: 3px 2px; }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-bar { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; height: calc(46 / 16 * 1rem * var(--table-zoom)); padding: 0 calc(6 / 16 * 1rem) 0 calc(9 / 16 * 1rem); border-radius: calc(5 / 16 * 1rem); font-size: calc(.75rem * var(--table-zoom)); font-weight: 400; line-height: 1.25; white-space: normal; text-align: left; }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-bar-text { display: -webkit-box; min-width: 0; overflow: hidden; overflow-wrap: anywhere; text-overflow: clip; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-bar small { display: block; overflow: hidden; font-size: .625rem; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; color: var(--color-neutral-solid-gray-600); }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-bar.ghost { display: flex; border-radius: calc(5 / 16 * 1rem); background: none; box-shadow: inset 0 0 0 1px var(--color-neutral-solid-gray-300); line-height: 1.25; color: var(--color-neutral-solid-gray-600); }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-empty { height: calc(46 / 16 * 1rem * var(--table-zoom)); border-radius: calc(5 / 16 * 1rem); }
+/* 職長は左上の小さな印。名前の場所をとらない */
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-bar .fm-mark { position: absolute; top: 1px; right: 1px; width: auto; height: auto; margin: 0; padding: 0 3px; border-radius: 3px; background: #ffd43d; box-shadow: none; font-size: .5625rem; line-height: 1.4; color: #1a1a1a; }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-bar .fm-mark.guess { background: var(--color-neutral-white); box-shadow: inset 0 0 0 1px var(--color-neutral-solid-gray-600); }
+.pg-table:is(.pg-week, .pg-view):not(.pg-sites) .pg-bar:has(.fm-mark) .pg-bar-text { padding-right: .55rem; }
+.pg-view:not(.pg-sites) .pg-bar.is-short.is-fm { box-shadow: inset 3px 0 0 var(--site-line); }
+
+/* ===== 現場ごと：1日ずつのマス。人数を大きく、その日の人の名前を下に ===== */
+.pg-runs tbody td.pg-cell { height: 1px; padding: 4px 3px; vertical-align: top; }
+.pg-runs .pg-day-card { box-sizing: border-box; height: 100%; }
+.pg-runs .pg-day-card { display: grid; align-content: start; min-height: calc(58 / 16 * 1rem * var(--table-zoom)); overflow: hidden; border-radius: calc(6 / 16 * 1rem); background: var(--pg-tint); box-shadow: inset 3px 0 0 var(--site-line); }
+@media (hover: hover) { .pg-runs .pg-day-card:hover { background: var(--pg-tint-hover); } }
+.pg-runs .pg-run-day { display: flex; align-items: baseline; gap: 1px; width: 100%; padding: calc(3 / 16 * 1rem) calc(8 / 16 * 1rem) 0 calc(10 / 16 * 1rem); border: 0; background: none; font: inherit; text-align: left; color: var(--color-neutral-solid-gray-900); cursor: pointer; }
+.pg-runs .pg-run-day b { font-family: var(--h-num); font-size: calc(1.25rem * var(--table-zoom)); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pg-runs .pg-run-day small { font-size: .625rem; color: var(--color-neutral-solid-gray-600); }
+.pg-runs .pg-run-day:focus-visible { outline: 2px solid var(--color-key-900); outline-offset: -2px; border-radius: calc(6 / 16 * 1rem); }
+.pg-runs .pg-day-card p { margin: 0; padding: 1px calc(6 / 16 * 1rem) calc(6 / 16 * 1rem) calc(10 / 16 * 1rem); overflow-wrap: anywhere; font-size: calc(.6875rem * var(--table-zoom)); line-height: 1.4; color: var(--color-neutral-solid-gray-800); }
+.pg-runs .pg-site-name small { color: var(--color-neutral-solid-gray-600); }
+/* 合計：数と、多い日が分かる細い棒 */
+.pg-runs .pg-sum td { vertical-align: middle; }
+.pg-runs .pg-tot { display: grid; gap: 3px; }
+.pg-runs .pg-tot i { display: block; max-width: 100%; height: 3px; border-radius: 2px; background: var(--color-neutral-solid-gray-420); }
+/* 月間：マスは数だけ */
+.pg-month.pg-runs tbody td.pg-cell { padding: 3px 1px; vertical-align: middle; }
+.pg-month.pg-runs .pg-day-card { height: auto; min-height: 0; border-radius: calc(4 / 16 * 1rem); box-shadow: inset 2px 0 0 var(--site-line); }
+.pg-month.pg-runs .pg-run-day { justify-content: center; padding: 0; line-height: calc(24 / 16 * 1rem * var(--table-zoom)); }
+.pg-month.pg-runs .pg-run-day b { font-size: .75rem; }
+.pg-month.pg-runs .pg-run-day small { display: none; }
+.pg-month.pg-runs .pg-tot i { display: none; }
+:root[data-theme="dark"] .pg-table :is(.pg-bar, .pg-day-card) { --pg-tint: color-mix(in srgb, var(--site-line) 28%, var(--color-neutral-white)); --pg-tint-hover: color-mix(in srgb, var(--site-line) 40%, var(--color-neutral-white)); }
+
+/* ===== 上の操作列：高さをそろえて、まとまりごとに並べる ===== */
+main .filters:has(#plan-span-field) { align-items: center; gap: calc(8 / 16 * 1rem) calc(14 / 16 * 1rem); }
+main .filters:has(#plan-span-field) .pg-seg button { min-height: calc(30 / 16 * 1rem); }
+main .filters:has(#plan-span-field) .pg-nav button { min-width: calc(30 / 16 * 1rem); min-height: calc(30 / 16 * 1rem); border-radius: calc(8 / 16 * 1rem); }
+main .filters:has(#plan-span-field) .pg-nav b { min-width: 6.5rem; font-size: .9375rem; }
+main .filters:has(#plan-span-field) .check-field { margin-left: auto; }
+
+/* ===== 日ごとの現場：人ごと・現場ごとと同じ色の付け方。見出しを現場の色で薄く塗り、左に色の線 ===== */
+.plan-board { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: calc(10 / 16 * 1rem); align-items: start; }
+.plan-board .plan-site { --pg-tint: color-mix(in srgb, var(--site-line) 15%, var(--color-neutral-white)); border-radius: calc(8 / 16 * 1rem); box-shadow: inset 3px 0 0 var(--site-line); }
+:root .plan-board .plan-site header { align-items: center; padding: calc(9 / 16 * 1rem) calc(12 / 16 * 1rem) calc(9 / 16 * 1rem) calc(15 / 16 * 1rem) !important; background: var(--pg-tint) !important; }
+.plan-board .plan-site h2 { font-size: .9375rem; line-height: 1.4; }
+.plan-board .plan-site h2 .dads-link { text-decoration: none; color: var(--color-neutral-solid-gray-900); }
+.plan-board .plan-site h2 .dads-link:hover { text-decoration: underline; }
+.plan-board .plan-site header b { font-family: var(--h-num); font-size: 1.5rem; font-weight: 600; line-height: 1; }
+.plan-board .plan-site ul { gap: 0; padding: calc(4 / 16 * 1rem) calc(6 / 16 * 1rem) calc(8 / 16 * 1rem) calc(9 / 16 * 1rem); }
+.plan-board .plan-site li { min-height: calc(30 / 16 * 1rem); font-size: .875rem; }
+.plan-board .plan-site li + li { box-shadow: inset 0 1px 0 var(--color-neutral-solid-gray-50); border-radius: 0; }
+.plan-board .pg-avatar { display: none; }
+.plan-board .plan-site li:not(:has(.fm-btn)) .pg-person-name { color: var(--color-neutral-solid-gray-700); }
+.plan-board .plan-site .fm-mark { margin-left: calc(6 / 16 * 1rem); padding: 0 calc(5 / 16 * 1rem); border-radius: 3px; background: #ffd43d; box-shadow: none; font-size: .625rem; line-height: 1.6; color: #1a1a1a; }
+.plan-board .plan-site .fm-mark.guess { background: var(--color-neutral-white); box-shadow: inset 0 0 0 1px var(--color-neutral-solid-gray-600); }
+.plan-board .plan-site .fm-none { margin: calc(6 / 16 * 1rem) calc(12 / 16 * 1rem) 0 calc(15 / 16 * 1rem); font-size: .75rem; }
+:root[data-theme="dark"] .plan-board .plan-site { --pg-tint: color-mix(in srgb, var(--site-line) 28%, var(--color-neutral-white)); }

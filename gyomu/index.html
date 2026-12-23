@@ -1,0 +1,108 @@
+<!doctype html><html><head>
+<meta name="robots" content="noindex,nofollow"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>白石グループ 業務管理</title>
+<meta name="claude:search" content="建設・板金の会社グループの業務管理の試作。工事の一覧、人員配置、加工の状況、加工の請求と金額の計算、請求、出面、勤怠、アルコールチェック、マスタを左のメニューから開く。加工の請求では、案件を締め日や顧客で絞り込み、明細を入れて計算し、請求の状況をまとめて変える。表が中心の画面で、明るい色と暗い色がある。">
+<script>
+// 色を読み込む前に決めて、白く光るのを防ぐ
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('theme'); } catch (e) { /* 読めなくても動く */ }
+  if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Barlow+Condensed:wght@500;600&display=swap">
+<!-- デジタル庁デザインシステムをもとに作成（HTML版 v20261021・トークン 2.1.0。MIT。vendor/dads/LICENSE） -->
+<link rel="stylesheet" href="vendor/dads/tokens.css">
+<link rel="stylesheet" href="vendor/dads/global.css">
+<link rel="stylesheet" href="vendor/dads/button.css">
+<link rel="stylesheet" href="vendor/dads/link.css">
+<link rel="stylesheet" href="vendor/dads/form-control-label.css">
+<link rel="stylesheet" href="vendor/dads/input-text.css">
+<link rel="stylesheet" href="vendor/dads/select.css">
+<link rel="stylesheet" href="vendor/dads/checkbox.css">
+<link rel="stylesheet" href="vendor/dads/chip-label.css">
+<link rel="stylesheet" href="vendor/dads/table.css">
+<link rel="stylesheet" href="vendor/dads/tab.css">
+<link rel="stylesheet" href="vendor/dads/menu-list.css">
+<link rel="stylesheet" href="vendor/dads/breadcrumb.css">
+<link rel="stylesheet" href="vendor/dads/notification-banner.css">
+<link rel="stylesheet" href="vendor/dads/drawer.css">
+<link rel="stylesheet" href="vendor/dads/hamburger-menu-button.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="next.css">
+<link rel="stylesheet" href="kakobill.css">
+<link rel="stylesheet" href="haichi.css">
+<link rel="stylesheet" href="kouji.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="polish.css">
+<link rel="stylesheet" href="kata.css">
+<a class="skip dads-link" href="#main">本文へ移動</a>
+<header class="header">
+  <button id="menu" class="dads-hamburger-menu-button" type="button">
+    <svg class="dads-hamburger-menu-button__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V16H21V18H3ZM3 13V11H21V13H3ZM3 8V6H21V8H3Z" fill="currentcolor"/></svg>
+    <span class="menu-text">メニュー</span>
+  </button>
+  <a class="brand" href="#/"><span class="brand-en">SHIRAISHI</span><span class="brand-co">白石グループ </span>業務管理</a>
+  <span class="dads-chip-label" id="proto-chip" data-style="outlined" data-color="gray">試作</span>
+  <p class="source" id="source"><span id="source-text"></span><button type="button" id="source-close" class="source-close" aria-label="説明を閉じる" title="閉じる">×</button></p>
+  <div class="header-right">
+    <button type="button" id="search-open" class="search-open" aria-haspopup="dialog" aria-label="どこからでも探す" title="どこからでも探す（Ctrl＋K）">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.3 1.3-4.8-4.8A7.5 7.5 0 1 1 10.5 3Zm0 1.8a5.7 5.7 0 1 0 0 11.4 5.7 5.7 0 0 0 0-11.4Z" fill="currentcolor"/></svg>
+      <span class="search-open-text">探す</span><kbd>Ctrl＋K</kbd>
+    </button>
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダーク表示" aria-pressed="false">
+      <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a.8.8 0 0 0-1-1A10.5 10.5 0 1 0 21.5 15.6a.8.8 0 0 0-1-1Z" fill="currentcolor"/></svg>
+      <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm-1-5h2v3h-2V2Zm0 17h2v3h-2v-3ZM2 11h3v2H2v-2Zm17 0h3v2h-3v-2ZM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1Zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1ZM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4ZM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4Z" fill="currentcolor"/></svg>
+    </button>
+    <label for="company">会社</label>
+    <span class="dads-select"><span class="dads-select__control">
+      <select id="company" class="dads-select__select" data-size="sm"><option value="">3社すべて</option><option value="1">白石</option><option value="3">中嶋</option><option value="5">山下</option></select>
+      <svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/></svg>
+    </span></span>
+  </div>
+</header>
+<div class="layout">
+  <aside id="nav-box"><nav aria-label="メインメニュー" class="nav" id="nav"></nav><button type="button" id="nav-rail" class="nav-rail"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2"/><path d="M9.500 4.500v15"/></svg></button></aside>
+  <main id="main" tabindex="-1" aria-busy="true"><div class="loading"><p>読み込み中…</p><div class="sk sk-title"></div><div class="sk sk-bar"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div></main>
+</div>
+<dialog id="nav-drawer" class="dads-drawer" data-placement="left" aria-labelledby="nav-drawer-title">
+  <h2 id="nav-drawer-title" class="dads-u-visually-hidden">メニュー</h2>
+  <div class="dads-drawer__header">
+    <button id="nav-close" class="dads-hamburger-menu-button" type="button">
+      <svg class="dads-hamburger-menu-button__icon" width="24" height="24" viewBox="0 0 120 120" aria-hidden="true"><path d="M32 95L25 88L53 60L25 32L32 25L60 53L88 25L95 32L67 60L95 88L88 95L60 67L32 95Z" fill="currentcolor"/></svg>
+      閉じる
+    </button>
+  </div>
+  <div class="dads-drawer__body"><nav aria-label="メインメニュー" class="nav" id="nav-m"></nav><p class="drawer-note"><span class="dads-chip-label" data-style="outlined" data-color="gray">試作</span> <span id="source-text-m"></span></p></div>
+</dialog>
+<dialog id="search-dlg" class="search-dlg" aria-label="どこからでも探す">
+  <div class="search-box">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.3 1.3-4.8-4.8A7.5 7.5 0 1 1 10.5 3Zm0 1.8a5.7 5.7 0 1 0 0 11.4 5.7 5.7 0 0 0 0-11.4Z" fill="currentcolor"/></svg>
+    <input id="search-input" type="text" role="combobox" aria-expanded="true" aria-controls="search-list" aria-autocomplete="list" aria-label="現場名、人の名前、協力会社、顧客、加工ID、画面の名前で探す" placeholder="現場名、人、協力会社、顧客、加工ID、画面の名前" autocomplete="off">
+    <button type="button" id="search-close" class="search-close">閉じる</button>
+  </div>
+  <div id="search-list" class="search-list" role="listbox" aria-label="探した結果"></div>
+  <p class="search-hint">矢印キーで選んで Enter で開きます。「/」キーでもここを開けます。</p>
+</dialog>
+<div id="live" class="dads-u-visually-hidden" aria-live="polite"></div>
+<script src="vendor/dads/scroll-shadow.js"></script>
+<script src="data/empty.js"></script>
+<script src="data-local.js"></script>
+<script src="data-github.js"></script>
+<script src="model.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="map3d.js"></script>
+<script src="figures3d.js"></script>
+<script src="shiro3d.js"></script>
+<script src="next.js"></script>
+<script src="kakobill.js"></script>
+<script src="app.js"></script>
+<script src="polish.js"></script>
+<script src="kata.js"></script>
+<script src="haichi-waku.js"></script>
+
+
+</body></html>

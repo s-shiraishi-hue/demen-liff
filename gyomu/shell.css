@@ -1,0 +1,42 @@
+/* 枠（上の帯と左メニュー）を紺にそろえる。携帯は 12/07 に紺にしてあるので、PC幅だけここで合わせる（2026-12-23 平川さん「ここがダサい」） */
+@media (min-width: 48rem) {
+  :root { --shell-navy: #0a1538; --shell-navy-2: #0e1e52; --shell-line: rgba(255, 255, 255, .10); --shell-text: #c6d0ea; --shell-dim: #7f90bd; --shell-gold: #ffd43d; }
+
+  /* 上の帯 */
+  .header { position: relative; z-index: 5; flex-wrap: nowrap; min-height: 3.5rem; padding-block: calc(6 / 16 * 1rem); border-bottom: 0; background: var(--shell-navy); color: #fff; }
+  .header .brand { flex: none; display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: calc(10 / 16 * 1rem); padding-left: calc(12 / 16 * 1rem); border-left: 2px solid var(--shell-gold); font-size: .9375rem; font-weight: 500; line-height: 1.15; letter-spacing: .04em; color: #fff; }
+  .header .brand-en { display: block; grid-column: 1 / -1; font-family: "Barlow Condensed", var(--font-family-sans); font-size: .8125rem; font-weight: 600; letter-spacing: .3em; color: var(--shell-gold); }
+  .header .brand-co { font-weight: 400; color: var(--shell-text); }
+  .header #proto-chip { border-color: rgba(255, 255, 255, .3); background: transparent; color: var(--shell-text); font-size: .6875rem; }
+  .header .source { color: var(--shell-dim); white-space: nowrap; overflow: hidden; }
+  .header .source #source-text { overflow: hidden; text-overflow: ellipsis; }
+  .header .source button, .header .source .dads-chip-label { border-color: rgba(255, 255, 255, .28) !important; background: transparent !important; color: var(--shell-text) !important; }
+  .header .source-close { color: var(--shell-dim); }
+  .header .header-right label { color: var(--shell-dim); font-size: .8125rem; white-space: nowrap; }
+  .header .search-open, .header .theme-toggle { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); color: #fff; }
+  .header .search-open { min-width: 13rem; justify-content: flex-start; }
+  .header .search-open kbd { margin-left: auto; color: var(--shell-dim); }
+  .header .dads-select__select { border-color: rgba(255, 255, 255, .22); background-color: rgba(255, 255, 255, .06); color: #fff; }
+  .header .dads-select__select option { color: #1a1a1c; }
+  .header .dads-select__chevron { color: #fff; }
+
+  /* 左メニュー */
+  #nav-box { border-right: 0 !important; background: linear-gradient(180deg, var(--shell-navy) 0%, var(--shell-navy-2) 100%) !important; color: var(--shell-text); }
+  #nav-box .nav h2 { margin-top: calc(20 / 16 * 1rem) !important; letter-spacing: .14em; color: var(--shell-dim); }
+  #nav-box .nav h2::after { display: none; }
+  #nav-box .nav .dads-menu-list__item { position: relative; color: var(--shell-text); transition: background-color .15s, color .15s; }
+  #nav-box .nav-icon { color: currentColor; opacity: .85; }
+  #nav-box .nav .dads-menu-list__item[data-current] { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+  #nav-box .nav .dads-menu-list__item[data-current]::before { content: ''; display: block; position: absolute; left: 0; top: calc(8 / 16 * 1rem); bottom: calc(8 / 16 * 1rem); width: 3px; border-radius: 2px; background: var(--shell-gold); }
+  #nav-box .nav .dads-menu-list__item[data-current] .nav-icon { color: var(--shell-gold); opacity: 1; }
+  #nav-box .nav .dads-menu-list__item:focus-visible { outline: 2px solid var(--shell-gold); outline-offset: -2px; }
+  #nav-box .nav .nav-count { background: var(--shell-gold); color: var(--shell-navy); }
+  #nav-box .nav-rail { color: var(--shell-dim); }
+  .rail #nav-box .nav h2 { background: var(--shell-line); }
+}
+@media (min-width: 48rem) and (hover: hover) {
+  #nav-box .nav .dads-menu-list__item:hover:not([data-current]) { background: rgba(255, 255, 255, .07) !important; color: #fff; }
+  #nav-box .nav .dads-menu-list__item:hover:not([data-current]) .nav-icon { color: #fff; }
+  #nav-box .nav-rail:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+  .header .search-open:hover, .header .theme-toggle:hover, .header .source-close:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+}

@@ -1,0 +1,150 @@
+/* 画面の型をそろえる（2026-12-23）。PC幅だけ。中身は変えない。
+   探す欄・絞り込みの札・ボタン・空のとき・フォーカスの形を、どの画面でも同じにする。 */
+@media (min-width: 48rem) {
+  :root {
+    --kata-r: 8px;
+    --kata-h: 2.125rem;
+    --kata-line: var(--color-neutral-solid-gray-300);
+    --kata-navy: #0a1538;
+    --kata-focus: #0017c1;
+  }
+  [data-theme="dark"] { --kata-focus: #7096f8; }
+
+  /* ── 題：どの画面も同じ大きさ・同じ位置 ── */
+  #main > h1, #main .view-head h1 { font-size: 1.25rem; letter-spacing: .02em; }
+
+  /* ── 探す欄：形を1つに（角8・高さ34・虫めがね） ── */
+  #main input[type="search"] {
+    box-sizing: border-box;
+    height: var(--kata-h) !important; min-height: var(--kata-h) !important;
+    padding: 0 12px 0 34px !important;
+    border: 1px solid var(--kata-line) !important;
+    border-radius: var(--kata-r) !important;
+    background-color: var(--color-neutral-white);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 10px 50%; background-size: 16px;
+    font-size: .875rem;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #main input[type="search"]:hover { border-color: var(--color-neutral-solid-gray-500) !important; }
+  #main input[type="search"]:focus {
+    outline: 0 !important;
+    border-color: var(--kata-focus) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--kata-focus) 22%, transparent) !important;
+  }
+  /* 「探す」の文字は欄の中に入れたので、外の見出しは目だけ隠す */
+  #main .kata-q-label {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* ── 絞り込みの札：丸・高さ30・選んだら紺 ── */
+  #main :is(.flow-chip, .kbx-fb) {
+    height: 1.875rem; min-height: 1.875rem;
+    border: 1px solid var(--kata-line); border-radius: 999px;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  #main .flow-chip.is-on { border-color: var(--kata-navy); background: var(--kata-navy); color: #fff; }
+  [data-theme="dark"] #main .flow-chip.is-on { border-color: #ffd43d; background: #ffd43d; color: #0a1538; }
+
+  /* ── ふつうのボタン：角8・高さ34（白地に線） ── */
+  #main :is(.ms-btn, .more-btn, .table-tools .dads-button, .kbx-tools button, .kbx-tools select) {
+    min-height: var(--kata-h); height: var(--kata-h);
+    border: 1px solid var(--kata-line); border-radius: var(--kata-r);
+    font-size: .8125rem;
+    transition: background-color .15s, border-color .15s;
+  }
+  #main .zoom { height: var(--kata-h); border-color: var(--kata-line); border-radius: var(--kata-r); align-items: stretch; }
+  #main .zoom button { height: auto; }
+  #main :is(.ms-btn, .more-btn, .table-tools .dads-button):hover { border-color: var(--color-neutral-solid-gray-500); background: var(--color-neutral-solid-gray-50); }
+  /* 主のボタン：角8にそろえる */
+  #main .nx-reg-open { border-radius: var(--kata-r) !important; }
+
+  /* ── 切り替え（見る／編集 など）：台の色と角を、上のタブと同じに ── */
+  #main :is(.pg-seg, .day-chips) { border-radius: 10px; }
+
+  /* ── 空のとき：まん中に、うすい線の箱 ── */
+  #main .empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    min-height: 11rem; padding: 24px;
+    border: 1px dashed var(--kata-line); border-radius: 12px;
+    background: none; color: var(--color-neutral-solid-gray-600); font-size: .9375rem; text-align: center;
+  }
+  #main .empty::before {
+    content: ""; width: 44px; height: 44px; opacity: .45;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13.5 5.6 5.8A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3L21 13.5v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M3 13.5h5l1.2 2.5h5.6l1.2-2.5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13.5 5.6 5.8A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3L21 13.5v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3Cpath d='M3 13.5h5l1.2 2.5h5.6l1.2-2.5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* ── 表：数字は桁をそろえる・見出しは下にうすい影 ── */
+  #main :is(.dads-table__table, .ms-grid) td { font-variant-numeric: tabular-nums; }
+  #main .dads-table__table thead th { box-shadow: 0 1px 0 var(--kata-line), 0 6px 8px -8px rgba(10, 21, 56, .35); }
+
+  /* ── スクロールの棒：細く ── */
+  #main, #main .dads-table, #main .dads-table * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent; }
+
+  /* ── キーで動かすときの枠：どこでも同じ ── */
+  #main :is(button, a, select, [tabindex]):focus-visible { outline: 2px solid var(--kata-focus); outline-offset: 2px; }
+}
+
+/* ── 画面を切り替えたときの、上の細い線 ── */
+#kata-bar {
+  position: fixed; left: 0; top: 0; z-index: 9999; height: 2px; width: 100%;
+  background: linear-gradient(90deg, #ffd43d, #fff3b0);
+  transform: scaleX(0); transform-origin: 0 50%; opacity: 0; pointer-events: none;
+}
+#kata-bar.go { opacity: 1; transform: scaleX(.85); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+#kata-bar.done { opacity: 0; transform: scaleX(1); transition: transform .18s ease-out, opacity .3s .12s; }
+@media (prefers-reduced-motion: reduce) { #kata-bar { display: none; } }
+
+/* ── 詰める（2026-12-23 白石さん「もう少し小さくてもぎゅっと入れていいよ」）──
+   PC幅だけ、もとの大きさを一段小さくして、1画面に入る量を増やす。 */
+@media (min-width: 48rem) {
+  html { font-size: 87.5%; }
+  #main :is(.dads-table__table, .ms-grid) :is(td, th) { line-height: 1.35; }
+  #main .kb-sum > div { padding-block: 6px; }
+  #nav-box .nav .dads-menu-list__item { min-height: 0; height: 2.25rem; }
+}
+@media (min-width: 48rem) {
+  /* 表の行：スプレッドシートに近い詰まり具合に */
+  #main .dads-table__table tbody td { height: 1.75rem; padding-block: 1px; }
+  #main .dads-table__table thead th { height: 1.75rem; }
+  #main .dads-table__table .dads-chip-label { line-height: 1.25; }
+  /* 数字のタイル：低く */
+  #main .kb-sum > div { padding-block: 4px; line-height: 1.4; }
+  #main .kb-sum b { font-size: 1.5rem; line-height: 1.1; }
+}
+
+/* ── 工事管理のボード：札を小さく詰める（2026-12-23 白石さん）── */
+@media (min-width: 48rem) {
+  #main .board:not(.kako-board) { gap: 6px; }
+  #main .board:not(.kako-board) .b-col { flex-basis: 13.5rem; max-width: 13.5rem; padding: 4px; }
+  #main .board:not(.kako-board) .b-head { padding: 2px 4px 4px; align-items: baseline; }
+  #main .board:not(.kako-board) .b-head h2 { font-size: .9rem; }
+  #main .board:not(.kako-board) .b-head small { font-size: .75rem; line-height: 1.3; }
+  #main .board:not(.kako-board) .b-col ul { gap: 3px; }
+  #main .board:not(.kako-board) .b-card { min-height: 0; padding: 4px 6px; gap: 0 6px; border-radius: 6px; font-size: .75rem; line-height: 1.35; }
+  #main .board:not(.kako-board) .b-card.has-thumb { grid-template-columns: minmax(0, 1fr) 34px; column-gap: 6px; }
+  #main .board:not(.kako-board) .b-thumb { width: 34px; height: 34px; border-radius: 4px; }
+  #main .board:not(.kako-board) .b-row { margin-top: 2px; padding-top: 2px; font-size: .72rem; }
+  /* 名前は1行、番号と元請は横に並べる */
+  #main .board:not(.kako-board) .b-text { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+  #main .board:not(.kako-board) .b-text > strong { flex: 0 0 100%; min-width: 0; font-size: .875rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main .board:not(.kako-board) .b-text > span { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main .board:not(.kako-board) .b-idline { flex: none; gap: 3px; }
+  #main .board:not(.kako-board) .b-card .dads-chip-label { min-height: 0; padding: 0 4px; font-size: 10.5px; line-height: 1.4; }
+  #main .board:not(.kako-board) .b-idline > :not(:first-child) { transform: scale(.82); transform-origin: 0 50%; margin-right: -3px; }
+}
+
+/* ── 人員配置：「人ごと」は表そのものを枠で出す（GitHub のURL・手元だけ。haichi-waku.js）── */
+#hw-box { display: none; }
+@media (min-width: 48rem) {
+  main#main.hw-on .view-tabs li:has(> [data-pmode="day"]), main#main.hw-on .view-tabs .dads-tab__tab[data-pmode="day"] { display: none !important; }
+  main.hw-sheet #hw-box { display: block; position: relative; margin-top: 6px; }
+  main.hw-sheet :is(form.filters, #plan-edit-bar, #area) { display: none !important; }
+  #hw-frame { display: block; width: 100%; height: calc(100vh - 7.5rem); min-height: 24rem; border: 1px solid var(--color-neutral-solid-gray-300); border-radius: 8px; background: var(--color-neutral-white); }
+  #hw-open { position: absolute; right: 0; top: -2.1rem; font-size: .8125rem; }
+}
+#hw-go { display: inline-flex; align-items: center; height: 2.125rem; padding: 0 12px; border-radius: 8px; background: #0a1538; color: #ffd43d; font-size: .8125rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+#hw-go:hover { filter: brightness(1.25); }
