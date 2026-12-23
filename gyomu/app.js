@@ -3445,13 +3445,14 @@
         p.remaining = p.contract == null ? null : p.contract + p.additional - p.billed;
       });
       // 請求管理で変えた分を、一度だけ重ねる（このブラウザの中だけ）
-      if (!M.billDraftsApplied) {
-        M.billDraftsApplied = true;
+      // 印は請求の並びそのものに付ける（データを読み直すと並びが新しくなるので、そのときはもう一度重ねる）
+      if (!M.billing._draftsApplied) {
+        M.billing._draftsApplied = true;
         const drafts = loadBill('billDrafts', {});
         M.billing.forEach(b => Object.assign(b, drafts[billId(b)] || {}));
         M.billing.push(...loadBill('billAdded', []).filter(b => M.byCode[b.code]));
-        recalcBills();
       }
+      recalcBills();
       const saveBills = () => {
         const added = M.billing.filter(b => b.added);
         store.set('billAdded', JSON.stringify(added));
@@ -4012,7 +4013,7 @@
         msAdded[kind] = [row, ...(msAdded[kind] || [])];
         saveMs();
         filter = 'all'; $('mt-q').value = ''; table.clearHeaderFilter(); table.clearSort();
-        refresh().then(() => table.scrollToRow(key, 'top', false)).then(() => { const f = (cols.find(c => !c.ro && (c.k === 'name' || c.k === 'company')) || cols.find(c => !c.ro)).k; table.getRow(key).getCell(f).edit(true); }).catch(() => {});
+        refresh().then(() => table.scrollToRow(key, 'top', false)).then(() => { const f = (cols.find(c => !c.ro && c.k === 'name') || cols.find(c => !c.ro)).k; table.getRow(key).getCell(f).edit(true); }).catch(() => {});
         note('行を足しました。そのまま打てます');
       });
       $('mt-csv').addEventListener('click', () => {
