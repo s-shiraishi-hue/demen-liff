@@ -389,7 +389,7 @@
       const tcols = columns.map((c, i) => ({
         title: c.label, field: c.key, hozAlign: c.num ? 'right' : 'left', headerHozAlign: c.num ? 'right' : 'left', minWidth: 56,
         ...(widths[c.key] ? { width: widths[c.key] } : {}),
-        cssClass: `${c.num ? 'num' : ''}${c.wrap ? ' wrap' : ''}`,
+        cssClass: [c.num && 'num', c.wrap && 'wrap'].filter(Boolean).join(' '),
         formatter: cell => { const r = cell.getData(); const raw = c.html ? c.html(r) : esc(r[c.key] ?? '—'); return String(raw).replace(/>—</, '><span class="dash">—</span><').replace(/^—$/, '<span class="dash">—</span>'); },
         sorter: (a, b, ar, br, column, dir) => { const x = val(c, ar.getData()), y = val(c, br.getData()), last = dir === 'asc' ? 1 : -1; if (x == null || x === '') return (y == null || y === '') ? 0 : last; if (y == null || y === '') return -last; return x > y ? 1 : x < y ? -1 : 0; },
         headerFilter: 'input', headerFilterPlaceholder: 'しぼる', headerFilterFunc: (head, v, r) => normName(plain(c, r)).includes(normName(head)),
