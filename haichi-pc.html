@@ -112,6 +112,15 @@ td .m em { font-style: normal; color: var(--dim); }
   var SB_URL = 'https://smhyelpqubglqaqvxtcd.supabase.co', SB_KEY = 'sb_publishable_3uPK9GbdsCVsOnJUjGae1g_c6Pdn510';   // 公開してよい鍵（携帯の人員配置と同じ。合言葉の窓口 get_days だけ）
   var PASS_KEY = 'gyomu-pass';
   var SHEET = 'https://docs.google.com/spreadsheets/d/1gj0Tx3qHWLWxjnW52xfhot8CCQeqYQychQJE25IhcKk/edit';   // 開けるのは Google で権限のある人だけ
+  // 月ごとのタブの番号。開いたときに今月のタブ・今日の列を出す（タブを足したらここにも足す。無い月はいちばん左のタブが開く）
+  var GID = { '2026-12': 1509382338, '2027-01': 1342076252, '2027-02': 1336720975 };
+  function sheetUrl() {
+    var d = new Date(), g = GID[d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2)];
+    if (g == null) return SHEET;
+    var n = 4 + d.getDate(), col = '';   // E列が1日
+    while (n > 0) { col = String.fromCharCode(65 + (n - 1) % 26) + col; n = Math.floor((n - 1) / 26); }
+    return SHEET + '#gid=' + g + '&range=' + col + '1';
+  }
   var WD = '日月火水木金土';
   var CO = { sh: ['白石工業', 'var(--sh)'], nk: ['中嶋板金', 'var(--nk)'], ym: ['山下板金', 'var(--ym)'], kakou: ['加工（工場）', 'var(--kk)'] };
   var $ = function (id) { return document.getElementById(id); };
@@ -199,8 +208,8 @@ td .m em { font-style: normal; color: var(--dim); }
   function show() {
     [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.setAttribute('aria-pressed', b.dataset.v === view ? 'true' : 'false'); });
     $('sheet').hidden = view !== 'sheet'; $('sites').hidden = view !== 'sites';
-    $('open').hidden = false; $('open').href = SHEET;
-    if (view === 'sheet' && !sheetMade) { sheetMade = true; $('sheet').innerHTML = '<iframe title="人員配置表" src="' + SHEET + '" allow="clipboard-read; clipboard-write"></iframe>'; }
+    $('open').hidden = false; $('open').href = sheetUrl();
+    if (view === 'sheet' && !sheetMade) { sheetMade = true; $('sheet').innerHTML = '<iframe title="人員配置表" src="' + sheetUrl() + '" allow="clipboard-read; clipboard-write"></iframe>'; }
     if (view === 'sites') showSites(false);
   }
   [].forEach.call(document.querySelectorAll('.seg button'), function (b) { b.addEventListener('click', function () { view = b.dataset.v; try { localStorage.setItem('haichi-pc-view', view); } catch (e) {} show(); }); });
