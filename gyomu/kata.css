@@ -214,3 +214,15 @@ main.compact .view-tabs .dads-tab__tab[aria-current], main.compact .view-tabs .d
 main.compact .view-tabs .dads-tab__tab[aria-current] .nx-vt-ic { color: #ffd43d; }
 [data-theme="dark"] main.compact .view-tabs .dads-tab__list { background: transparent !important; }
 [data-theme="dark"] main.compact .view-tabs .dads-tab__list::before { background: #3b4a8a; }
+/* 切り替えの札：4つ以上あるときも、印の幅と位置を合わせる（請求は7つ） */
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(4)) { --n: 4; }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(5)) { --n: 5; }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(6)) { --n: 6; }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(7)) { --n: 7; }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(8)) { --n: 8; }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(4) > [aria-current])::before { transform: translateX(300%); }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(5) > [aria-current])::before { transform: translateX(400%); }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(6) > [aria-current])::before { transform: translateX(500%); }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(7) > [aria-current])::before { transform: translateX(600%); }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(8) > [aria-current])::before { transform: translateX(700%); }
+main.compact .view-tabs .dads-tab__list:has(> li:nth-child(4)) .dads-tab__tab { padding: 0 12px !important; white-space: nowrap; }
