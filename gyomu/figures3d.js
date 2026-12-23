@@ -307,7 +307,7 @@
       scene.add(fig);
       const box = new THREE.Box3().setFromObject(fig), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
       const cam = new THREE.PerspectiveCamera(26, w / h, 0.1, 100);
-      const dist = Math.max(size.x, size.z) * 1.85 + 0.8;
+      const dist = Math.max(size.x, size.z) * 1.5 + 0.6; // 車に寄せる（小さい枠でも車が大きく見えるように 2026-12-23）
       cam.position.set(c.x + dist * 0.35, c.y + dist * 0.28, c.z + dist * 0.9);
       cam.lookAt(c.x, c.y - 0.05, c.z);
       snapRenderer.render(scene, cam);

@@ -735,6 +735,8 @@ b.is-ok { background: color-mix(in srgb, #1d8a57 14%, transparent); color: #1d8a
 .nx-vd-3d { height: 11rem; background: radial-gradient(ellipse 55% 18% at 50% 84%, rgba(20, 30, 60, .12), transparent 70%), linear-gradient(180deg, #ffffff 0%, #eef1f6 100%); }
 .nx-vd-3d canvas { display: block; width: 100%; height: 100%; }
 .nx-veh-dlg header h2 { color: #fff; }
+.nx-veh-cal > div:not(.is-open) button:nth-of-type(n+5) { display: none; }
+.nx-veh-cal em[data-vmore] { cursor: pointer; text-decoration: underline; }
 .nx-veh-cal > div { min-height: 4.5rem; }
 
 /* ===== テーブル／ボードの切り替え（2026-11-26 白石さん「もっとこだわって」）：白い札がすべって動く ===== */

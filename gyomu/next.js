@@ -548,7 +548,7 @@ window.AppNext = function (c) {
         else {
           const items = mine.flatMap(car => checks(car).filter(x => x.n != null).map(x => ({ car, ...x })));
           const chip = x => `<button type="button" data-vcar="${esc(x.car.name)}" class="t-${tone(x.n)}" title="${esc(x.car.name)}：${esc(x.l)} ${esc(x.iso.replace(/-/g, '/'))}（${esc(say(x.n))}）">${esc(x.l === '任意保険' ? '任意' : x.l)} ${esc(digits(x.car.plate) || x.car.name)}</button>`;
-          const cell = (head, xs, cls) => `<div class="${cls || ''}${xs.length ? '' : ' is-empty'}"><h3>${head}</h3>${xs.slice(0, 4).map(chip).join('')}${xs.length > 4 ? `<em>ほか ${xs.length - 4}件</em>` : ''}</div>`;
+          const cell = (head, xs, cls) => `<div class="${cls || ''}${xs.length ? '' : ' is-empty'}"><h3>${head}</h3>${xs.map(chip).join('')}${xs.length > 4 ? `<em data-vmore role="button" tabindex="0">ほか ${xs.length - 4}件</em>` : ''}</div>`;
           const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(t0.getFullYear(), t0.getMonth() + i, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; });
           const overX = items.filter(x => x.n < 0).sort((a, b) => a.n - b.n);
           cal.innerHTML = (overX.length ? cell('切れ', overX, 'is-over') : '') + months.map((k, i) => cell(`${Number(k.slice(5))}月${i === 0 || k.endsWith('-01') ? `<small>${k.slice(0, 4)}</small>` : ''}`, items.filter(x => x.n >= 0 && x.iso.slice(0, 7) === k).sort((a, b) => a.n - b.n), i === 0 ? 'is-now' : '')).join('');
@@ -597,6 +597,7 @@ window.AppNext = function (c) {
     $('#nx-veh-dlg').addEventListener('close', () => { if (spin) { spin.destroy(); spin = null; } });
     main.querySelector('.nx-veh').addEventListener('click', e => {
       const t = e.target.closest('[data-vco]'); if (t) { coTab = t.dataset.vco; store.set('vehCo', coTab); draw(); return; }
+      const mo = e.target.closest('[data-vmore]'); if (mo) { const open = mo.parentElement.classList.toggle('is-open'); if (!mo.dataset.t) mo.dataset.t = mo.textContent; mo.textContent = open ? 'たたむ' : mo.dataset.t; return; }
       const c2 = e.target.closest('[data-vcar]'); if (c2) { showCar(c2.dataset.vcar); return; }
       if (e.target.closest('[data-close]') || e.target.id === 'nx-veh-dlg') { $('#nx-veh-dlg').close(); if (spin) { spin.destroy(); spin = null; } }
     });
