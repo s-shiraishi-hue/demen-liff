@@ -88,3 +88,37 @@ main .tabulator .tabulator-row.tabulator-group small { margin-left: 8px; font-we
 .tabulator-menu { padding: 4px; border: 1px solid var(--color-neutral-solid-gray-200); border-radius: 10px; background: #fff; box-shadow: 0 8px 28px rgba(16, 24, 48, .16); font-family: var(--font-family-sans, 'Noto Sans JP', sans-serif); font-size: .8125rem; }
 .tabulator-menu .tabulator-menu-item { padding: 6px 12px; border-radius: 6px; color: #1a1a1c; }
 .tabulator-menu .tabulator-menu-item:not(.tabulator-menu-item-disabled):hover { background: #eef1fa; color: #16204a; }
+
+/* 字の色は業務管理の色に（部品の既定は固定の灰色） */
+main .tabulator .tabulator-row, main .tabulator .tabulator-row .tabulator-cell { color: var(--color-neutral-solid-gray-900); }
+main .tabulator .tabulator-header .tabulator-col { background: #16204a !important; }
+/* 暗い画面 */
+[data-theme="dark"] main .tabulator { background: #0f1630; }
+[data-theme="dark"] main .tabulator .tabulator-header, [data-theme="dark"] main .tabulator .tabulator-header .tabulator-col { background: #0f1630 !important; }
+[data-theme="dark"] main .tabulator .tabulator-tableholder, [data-theme="dark"] main .tabulator .tabulator-row, [data-theme="dark"] main .tabulator .tabulator-row.tabulator-row-even { background: var(--color-neutral-white); }
+[data-theme="dark"] main .tabulator .tabulator-row { border-bottom-color: rgba(255, 255, 255, .07); }
+[data-theme="dark"] main .tabulator .tabulator-row .tabulator-cell { border-right-color: rgba(255, 255, 255, .06); }
+[data-theme="dark"] main .tabulator .tabulator-row:hover { background: rgba(255, 255, 255, .06) !important; }
+[data-theme="dark"] main .tabulator .tabulator-row .tabulator-cell a { color: #b7c4ff; }
+[data-theme="dark"] main .tabulator .tabulator-header .tabulator-calcs-holder, [data-theme="dark"] main .tabulator .tabulator-header .tabulator-calcs-holder .tabulator-row { background: #1a2448 !important; color: #fff; }
+[data-theme="dark"] main .tabulator .tabulator-header .tabulator-calcs-holder .tabulator-row .tabulator-cell { color: #fff; }
+[data-theme="dark"] main .tabulator .tabulator-row .tabulator-cell.is-changed { background: rgba(255, 212, 61, .16); }
+[data-theme="dark"] main .tabulator .tabulator-row.is-new .tabulator-cell { background: rgba(120, 170, 255, .12); }
+[data-theme="dark"] main .tabulator .tabulator-row.tabulator-group { background: #1a2448; color: #fff; }
+[data-theme="dark"] main .tabulator .tabulator-row .tabulator-cell.tabulator-editing { background: #0b1020; outline-color: #ffd43d; }
+[data-theme="dark"] main .tabulator .tabulator-range-overlay .tabulator-range, [data-theme="dark"] main .tabulator .tabulator-range-overlay .tabulator-range-cell-active { border-color: #ffd43d; }
+[data-theme="dark"] .mt-wrap .mt-ok { border-color: rgba(255, 255, 255, .45); }
+[data-theme="dark"] .mt-wrap .mt-ok.is-on { border-color: #ffd43d; background: #ffd43d; color: #16204a; }
+[data-theme="dark"] .mt-wrap .mt-flag { background: rgba(229, 72, 77, .2); color: #ffb4ab; }
+[data-theme="dark"] .dt-wrap, [data-theme="dark"] .mt-wrap { border-color: rgba(255, 255, 255, .1); }
+[data-theme="dark"] .dt-bar .dt-tool { border-color: rgba(255, 255, 255, .25); background: transparent; color: #e6e9f5; }
+[data-theme="dark"] .dt-bar .dt-tool.is-on { border-color: #ffd43d; background: #ffd43d; color: #16204a; }
+[data-theme="dark"] .tabulator-edit-list, [data-theme="dark"] .tabulator-menu { border-color: rgba(255, 255, 255, .14); background: #1a2448; }
+[data-theme="dark"] .tabulator-edit-list .tabulator-edit-list-item, [data-theme="dark"] .tabulator-menu .tabulator-menu-item { color: #e6e9f5; }
+[data-theme="dark"] .tabulator-edit-list .tabulator-edit-list-item:hover, [data-theme="dark"] .tabulator-edit-list .tabulator-edit-list-item.focused, [data-theme="dark"] .tabulator-menu .tabulator-menu-item:not(.tabulator-menu-item-disabled):hover { background: rgba(255, 255, 255, .1); color: #fff; }
+[data-theme="dark"] .tabulator-edit-list .tabulator-edit-list-item.active { background: #ffd43d; color: #16204a; }
+/* Shoelace の暗い色（sl-theme-dark は sl-load.js が付ける） */
+.sl-theme-dark { --sl-color-primary-600: #ffd43d; --sl-color-primary-500: #ffdf70; --sl-color-primary-700: #e6bb1f; --sl-color-neutral-0: #0b1020; }
+.sl-theme-dark sl-button[variant="primary"]::part(base), .sl-theme-dark sl-radio-button[checked]::part(button) { color: #16204a; }
+/* 人数などの見出しが切れない幅 */
+.mt-wrap .tabulator .tabulator-header .tabulator-col .tabulator-col-title { text-overflow: clip; }

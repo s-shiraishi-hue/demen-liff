@@ -10,3 +10,7 @@ import './vendor/shoelace/components/option/option.js';
 import './vendor/shoelace/components/dialog/dialog.js';
 import './vendor/shoelace/components/tooltip/tooltip.js';
 setBasePath(new URL('./vendor/shoelace/', import.meta.url).href);
+// 暗い画面のときは Shoelace も暗い色に
+const syncTheme = () => document.documentElement.classList.toggle('sl-theme-dark', document.documentElement.dataset.theme === 'dark');
+new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+syncTheme();

@@ -3971,7 +3971,7 @@
             sorter: (x, y) => String(x ?? '').localeCompare(String(y ?? ''), 'ja', { numeric: true }),
             formatter: cell => { cell.getElement().classList.toggle('is-changed', !c.ro && !!isChanged(cell.getData(), c.k)); return esc(cell.getValue() ?? ''); } };
         }),
-        ...(def.useLabel ? [{ title: def.useLabel, field: 'uses', width: 76, hozAlign: 'right', sorter: 'number', cssClass: 'mt-num', formatter: cell => cell.getValue() ? num(cell.getValue()) : '<span class="mt-zero">0</span>' }] : []),
+        ...(def.useLabel ? [{ title: def.useLabel, field: 'uses', width: 92, hozAlign: 'right', sorter: 'number', cssClass: 'mt-num', formatter: cell => cell.getValue() ? num(cell.getValue()) : '<span class="mt-zero">0</span>' }] : []),
         { title: 'チェック', field: '_flags', minWidth: 160, headerFilter: 'input', headerFilterPlaceholder: 'しぼる', formatter: cell => String(cell.getValue() || '').split('、').filter(Boolean).map(f => `<span class="mt-flag">${esc(f)}</span>`).join('') },
       ];
       table = new Tabulator('#mt-table', {
