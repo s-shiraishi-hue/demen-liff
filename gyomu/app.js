@@ -2387,7 +2387,7 @@
       // 短期（2週間）と長期（月間）。月間は全体の絵を見るためのもので、編集は2週間で行う
       let span = store.get('planSpan') === 'month' ? 'month' : 'week';
       // PCは見る画面が基本。編集は切り替えてから。携帯でここに来るのは編集を選んだときだけ
-      let viewMode = isNarrow() ? 'edit' : (store.get('planPcMode') === 'edit' ? 'edit' : 'view');
+      let viewMode = isNarrow() ? 'edit' : 'view';   // PC は見るだけ。直すのは埋め込んだスプレッドシートで（2026-12-23）
       if (viewMode === 'edit' && span === 'month') viewMode = 'view';
       const merged = () => span === 'month' || viewMode === 'view';
       const todayIdx = Math.max(0, days.findIndex(([date]) => date === today));
@@ -2493,7 +2493,7 @@
         document.getElementById('plan-day-field').hidden = mode !== 'day';
         document.getElementById('plan-span-field').hidden = mode === 'day';
         const modeSeg = document.getElementById('plan-mode-seg');
-        modeSeg.hidden = mode === 'day' || isNarrow();
+        modeSeg.hidden = true;   // 「見る／編集」は出さない（2026-12-23）
         modeSeg.querySelectorAll('[data-viewmode]').forEach(b => { const on = b.dataset.viewmode === (mode === 'people' ? viewMode : 'view'); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
         document.querySelector('.fm-legend')?.toggleAttribute('hidden', span === 'month' || mode !== 'people');
         document.querySelectorAll('[data-span]').forEach(b => { const on = b.dataset.span === span; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -2574,6 +2574,10 @@
         const shown = rows.filter(x => seenTotal(x)).sort((a, b) => seenTotal(b) - seenTotal(a));
         // 人員配置表の上の段（現場×日の人数）と同じ見方。1日ずつのマスに人数と、その日の人の名前
         const maxTotal = Math.max(1, ...seen.map(dayTotal));
+        // 現場ごとの表は、出ている順に色を配る（色の数より現場が多いと同じ色が並ぶため）
+        const RUN_COLORS = ['#2563eb', '#059669', '#ea580c', '#7c3aed', '#0891b2', '#c026d3', '#ca8a04', '#65a30d', '#4f46e5', '#0d9488', '#b45309', '#db2777', '#0284c7', '#16a34a', '#9333ea', '#a16207'];
+        const runOrder = shown.filter(x => x.site !== '加工').map(x => x.site);
+        const siteColor = site => site === '加工' ? '--site-line:#6b7280' : `--site-line:${RUN_COLORS[Math.max(0, runOrder.indexOf(site)) % RUN_COLORS.length]}`;
         const runCells = x => seen.map(d => x.n[d]
           ? `<td class="pg-cell"><div class="pg-day-card" style="${siteColor(x.site)}"><button type="button" class="pg-run-day" data-goday="${d}" title="${esc(`${dayLabel(days[d])} ${x.n[d]}人：${namesText(x.site, d)}`)}" aria-label="${esc(`${dayLabel(days[d])} ${x.site} ${x.n[d]}人。押すとこの日の現場を開く`)}"><b>${num(x.n[d])}</b><small>人</small></button>${showNames && span !== 'month' ? `<p>${namesHtml(x.site, d)}</p>` : ''}</div></td>`
           : '<td class="pg-cell"></td>').join('');

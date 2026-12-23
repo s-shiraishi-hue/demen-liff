@@ -155,3 +155,51 @@
 #h-layers { display: none !important; }
 /* 切り替えタブ：白い札はすべる印（::before）だけにする。文字の下地にも白と影が付いて二重に見えていた */
 main.compact .view-tabs .dads-tab__tab[aria-current] > span { background: none !important; box-shadow: none !important; }
+
+/* 人員配置「現場ごと」：すっきりした表に。日曜も同じ幅で、色だけ変える（2026-12-23） */
+.pg-table.pg-runs:not(.pg-month) col.pg-off-col { width: auto; }
+.pg-table.pg-runs { --pg-sun: color-mix(in srgb, #e5484d 5%, var(--color-neutral-white)); }
+.pg-table.pg-runs:not(.pg-month) .pg-day-head.is-off { padding: 0 calc(10 / 16 * 1rem); text-align: left; }
+.pg-table.pg-runs:not(.pg-month) .pg-day-head.is-off .pg-date { font-size: 1.0625rem; font-weight: 600; }
+.pg-table.pg-runs .pg-day-head, .pg-table.pg-runs tbody td { border-right: 1px solid var(--color-neutral-solid-gray-100); }
+.pg-table.pg-runs tbody :is(td, th) { border-bottom: 1px solid var(--color-neutral-solid-gray-100); }
+.pg-table.pg-runs thead th { border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+.pg-table.pg-runs .pg-day-head .pg-wd { font-size: .6875rem; letter-spacing: .04em; color: var(--color-neutral-solid-gray-536, var(--color-neutral-solid-gray-600)); }
+.pg-table.pg-runs:not(.pg-month) .pg-day-head .pg-date { font-family: var(--h-num); font-size: 1.0625rem; font-weight: 600; letter-spacing: .01em; }
+.pg-table.pg-runs .pg-day-head.is-sat :is(.pg-wd, .pg-date) { color: #2f6fd0; }
+.pg-table.pg-runs .pg-day-head.is-off :is(.pg-wd, .pg-date) { color: #d43d3d; }
+.pg-table.pg-runs .pg-day-head.is-today .pg-date { color: var(--nx-navy, #16204a); }
+/* 合計の行：白地に数字と細い線 */
+.pg-table.pg-runs .pg-sum :is(th, td) { height: calc(38 / 16 * 1rem); background: var(--color-neutral-white); border-bottom: 1px solid var(--color-neutral-solid-gray-200); }
+.pg-table.pg-runs .pg-sum td { font-family: var(--h-num); font-size: 1.0625rem; font-weight: 600; }
+.pg-table.pg-runs .pg-sum small { font-family: var(--font-family-sans); font-size: .625rem; color: var(--color-neutral-solid-gray-600); }
+.pg-table.pg-runs .pg-tot i { height: 2px; background: var(--nx-navy, #16204a); opacity: .55; }
+.pg-table.pg-runs .pg-sum th { font-size: .75rem; letter-spacing: .08em; }
+/* 現場の名前 */
+.pg-table.pg-runs .pg-site-name .dads-link, .pg-table.pg-runs .pg-site-name > span { font-size: .875rem; }
+.pg-table.pg-runs .pg-site-name small { margin-top: 1px; font-size: .6875rem; }
+.pg-table.pg-runs .pg-dot { width: calc(8 / 16 * 1rem); height: calc(8 / 16 * 1rem); }
+/* 1日のマス：うすい色の札。名前は3行まで（全部は上に乗せると出る） */
+.pg-table.pg-runs:not(.pg-month) tbody td.pg-cell { padding: 5px 4px; }
+.pg-table.pg-runs:not(.pg-month) .pg-day-card { --pg-tint: color-mix(in srgb, var(--site-line) 9%, var(--color-neutral-white)); --pg-tint-hover: color-mix(in srgb, var(--site-line) 17%, var(--color-neutral-white)); min-height: calc(50 / 16 * 1rem * var(--table-zoom)); border-radius: calc(8 / 16 * 1rem); box-shadow: inset 3px 0 0 var(--site-line); transition: background .12s; }
+.pg-table.pg-runs:not(.pg-month) .pg-run-day { padding-top: calc(5 / 16 * 1rem); }
+.pg-table.pg-runs:not(.pg-month) .pg-run-day b { font-size: calc(1.375rem * var(--table-zoom)); line-height: 1.1; }
+.pg-table.pg-runs:not(.pg-month) .pg-day-card p { display: -webkit-box; margin-bottom: calc(6 / 16 * 1rem); padding-top: 2px; padding-bottom: 0; overflow: hidden; font-size: calc(.75rem * var(--table-zoom)); line-height: 1.45; color: var(--color-neutral-solid-gray-700); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+:root[data-theme="dark"] .pg-table.pg-runs:not(.pg-month) .pg-day-card { --pg-tint: color-mix(in srgb, var(--site-line) 24%, var(--color-neutral-white)); --pg-tint-hover: color-mix(in srgb, var(--site-line) 34%, var(--color-neutral-white)); }
+#plan-mode-seg { display: none !important; }
+/* 見出しは紺。枠の色とそろえる */
+.pg-table.pg-runs thead th { background: #16204a; border-bottom: 0; color: rgba(255, 255, 255, .72); }
+.pg-table.pg-runs thead th.pg-day-head { border-right-color: rgba(255, 255, 255, .08); }
+.pg-table.pg-runs thead th.pg-corner { border-right-color: rgba(255, 255, 255, .08); font-size: .75rem; letter-spacing: .12em; }
+.pg-table.pg-runs thead .pg-day-head :is(.pg-wd, .pg-date) { color: #fff; }
+.pg-table.pg-runs thead .pg-day-head .pg-wd { color: rgba(255, 255, 255, .6); }
+.pg-table.pg-runs thead .pg-day-head.is-sat :is(.pg-wd, .pg-date) { color: #8fc0ff; }
+.pg-table.pg-runs thead .pg-day-head.is-off { background: #16204a; }
+.pg-table.pg-runs thead .pg-day-head.is-off :is(.pg-wd, .pg-date) { color: #ff9c92; }
+.pg-table.pg-runs thead .pg-day-head.is-today { background: #16204a; }
+.pg-table.pg-runs thead .pg-day-head.is-today .pg-date { background: #ffd43d; color: #16204a; }
+.pg-table.pg-runs thead .pg-day-head.is-today .pg-wd { color: #ffd43d; }
+.pg-table.pg-runs .pg-sum :is(th, td) { background: var(--color-neutral-solid-gray-50); }
+.pg-table.pg-runs:not(.pg-month) .pg-run-day b { color: color-mix(in srgb, var(--site-line) 78%, #000); }
+.pg-table.pg-runs .pg-site-name { box-shadow: inset 3px 0 0 var(--site-line); }
+.pg-table.pg-runs .pg-dot { display: none; }
