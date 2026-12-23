@@ -19,46 +19,72 @@
 
 /* 表 */
 .mt-wrap { height: calc(100vh - 9.25rem); min-height: 20rem; overflow: hidden; border: 1px solid var(--color-neutral-solid-gray-200); border-radius: 12px; background: var(--color-neutral-white); }
-.mt-wrap .tabulator { height: 100%; border: 0; background: var(--color-neutral-white); font-family: var(--font-family-sans, 'Noto Sans JP', sans-serif); font-size: .8125rem; color: var(--color-neutral-solid-gray-900); }
-.mt-wrap .tabulator .tabulator-header { border-bottom: 0; background: #16204a; color: #fff; font-weight: 400; }
-.mt-wrap .tabulator .tabulator-header .tabulator-col { border-right: 1px solid rgba(255, 255, 255, .08); background: #16204a; }
-.mt-wrap .tabulator .tabulator-header .tabulator-col .tabulator-col-content { padding: 8px 10px 6px; }
-.mt-wrap .tabulator .tabulator-header .tabulator-col .tabulator-col-title { font-size: .75rem; font-weight: 700; letter-spacing: .06em; color: rgba(255, 255, 255, .9); }
-.mt-wrap .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover { background: #1f2c63; }
-.mt-wrap .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter .tabulator-arrow { border-bottom-color: rgba(255, 255, 255, .35); border-top-color: rgba(255, 255, 255, .35); }
-.mt-wrap .tabulator .tabulator-header .tabulator-col[aria-sort="ascending"] .tabulator-arrow { border-bottom-color: #ffd43d; }
-.mt-wrap .tabulator .tabulator-header .tabulator-col[aria-sort="descending"] .tabulator-arrow { border-top-color: #ffd43d; }
-.mt-wrap .tabulator .tabulator-header .tabulator-header-filter { margin-top: 6px; }
-.mt-wrap .tabulator .tabulator-header .tabulator-header-filter input { box-sizing: border-box; width: 100%; height: 1.625rem; padding: 0 8px !important; border: 1px solid rgba(255, 255, 255, .18) !important; border-radius: 6px; background-color: rgba(255, 255, 255, .08) !important; background-image: none !important; font: inherit; font-size: .75rem; color: #fff; outline: 0; box-shadow: none; }
-.mt-wrap .tabulator .tabulator-header .tabulator-header-filter input::placeholder { color: rgba(255, 255, 255, .4); }
-.mt-wrap .tabulator .tabulator-header .tabulator-header-filter input:focus { border-color: #ffd43d !important; background-color: rgba(255, 255, 255, .14) !important; }
-.mt-wrap .tabulator .tabulator-tableholder { background: var(--color-neutral-white); }
-.mt-wrap .tabulator .tabulator-row { min-height: 2.125rem; border-bottom: 1px solid var(--color-neutral-solid-gray-100); background: var(--color-neutral-white); }
-.mt-wrap .tabulator .tabulator-row.tabulator-row-even { background: var(--color-neutral-white); }
-@media (hover: hover) { .mt-wrap .tabulator .tabulator-row.tabulator-selectable:hover, .mt-wrap .tabulator .tabulator-row:hover { background: #f4f6fc; } }
-.mt-wrap .tabulator .tabulator-row .tabulator-cell { padding: 0 10px; border-right: 1px solid var(--color-neutral-solid-gray-100); line-height: 2.125rem; }
-.mt-wrap .tabulator .tabulator-row .tabulator-cell.mt-ro { color: var(--color-neutral-solid-gray-600); font-variant-numeric: tabular-nums; }
-.mt-wrap .tabulator .tabulator-row .tabulator-cell.mt-num { font-variant-numeric: tabular-nums; }
-.mt-wrap .tabulator .tabulator-row .tabulator-cell.is-changed { background: #fff7d6; box-shadow: inset 2px 0 0 #e0a800; }
-.mt-wrap .tabulator .tabulator-row.is-new .tabulator-cell { background: #f2f8ff; }
+main .tabulator { height: 100%; border: 0; background: var(--color-neutral-white); font-family: var(--font-family-sans, 'Noto Sans JP', sans-serif); font-size: .8125rem; color: var(--color-neutral-solid-gray-900); }
+main .tabulator .tabulator-header { border-bottom: 0; background: #16204a; color: #fff; font-weight: 400; }
+main .tabulator .tabulator-header .tabulator-col { border-right: 1px solid rgba(255, 255, 255, .08); background: #16204a; }
+main .tabulator .tabulator-header .tabulator-col .tabulator-col-content { padding: 8px 10px 6px; }
+main .tabulator .tabulator-header .tabulator-col .tabulator-col-title { font-size: .75rem; font-weight: 700; letter-spacing: .06em; color: rgba(255, 255, 255, .9); }
+main .tabulator .tabulator-header .tabulator-col.tabulator-sortable.tabulator-col-sorter-element:hover { background: #1f2c63; }
+main .tabulator .tabulator-header .tabulator-col .tabulator-col-sorter .tabulator-arrow { border-bottom-color: rgba(255, 255, 255, .35); border-top-color: rgba(255, 255, 255, .35); }
+main .tabulator .tabulator-header .tabulator-col[aria-sort="ascending"] .tabulator-arrow { border-bottom-color: #ffd43d; }
+main .tabulator .tabulator-header .tabulator-col[aria-sort="descending"] .tabulator-arrow { border-top-color: #ffd43d; }
+main .tabulator .tabulator-header .tabulator-header-filter { margin-top: 6px; }
+main .tabulator .tabulator-header .tabulator-header-filter input { box-sizing: border-box; width: 100%; height: 1.625rem; padding: 0 8px !important; border: 1px solid rgba(255, 255, 255, .18) !important; border-radius: 6px; background-color: rgba(255, 255, 255, .08) !important; background-image: none !important; font: inherit; font-size: .75rem; color: #fff; outline: 0; box-shadow: none; }
+main .tabulator .tabulator-header .tabulator-header-filter input::placeholder { color: rgba(255, 255, 255, .4); }
+main .tabulator .tabulator-header .tabulator-header-filter input:focus { border-color: #ffd43d !important; background-color: rgba(255, 255, 255, .14) !important; }
+main .tabulator .tabulator-tableholder { background: var(--color-neutral-white); }
+main .tabulator .tabulator-row { min-height: 2.125rem; border-bottom: 1px solid var(--color-neutral-solid-gray-100); background: var(--color-neutral-white); }
+main .tabulator .tabulator-row.tabulator-row-even { background: var(--color-neutral-white); }
+@media (hover: hover) { main .tabulator .tabulator-row.tabulator-selectable:hover, main .tabulator .tabulator-row:hover { background: #f4f6fc; } }
+main .tabulator .tabulator-row .tabulator-cell { padding: 0 10px; border-right: 1px solid var(--color-neutral-solid-gray-100); line-height: 2.125rem; }
+main .tabulator .tabulator-row .tabulator-cell.mt-ro { color: var(--color-neutral-solid-gray-600); font-variant-numeric: tabular-nums; }
+main .tabulator .tabulator-row .tabulator-cell.mt-num { font-variant-numeric: tabular-nums; }
+main .tabulator .tabulator-row .tabulator-cell.is-changed { background: #fff7d6; box-shadow: inset 2px 0 0 #e0a800; }
+main .tabulator .tabulator-row.is-new .tabulator-cell { background: #f2f8ff; }
 .mt-wrap .mt-zero { color: var(--color-neutral-solid-gray-300); }
 .mt-wrap .mt-flag { display: inline-block; margin-right: 4px; padding: 0 8px; border-radius: 999px; background: #fdecea; font-size: .6875rem; line-height: 1.375rem; color: #b3261e; }
 .mt-wrap .mt-okcol { padding: 0 !important; cursor: pointer; }
 .mt-wrap .mt-ok { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; border: 1.5px solid var(--color-neutral-solid-gray-420, #9aa0a6); border-radius: 5px; vertical-align: middle; color: transparent; transition: background .12s, border-color .12s; }
 .mt-wrap .mt-ok.is-on { border-color: #16204a; background: #16204a; color: #fff; }
 /* 選んだマス（範囲） */
-.mt-wrap .tabulator .tabulator-range-overlay .tabulator-range { border: 2px solid #16204a; background: rgba(22, 32, 74, .06); }
-.mt-wrap .tabulator .tabulator-range-overlay .tabulator-range.tabulator-range-active::after { display: none; }
-.mt-wrap .tabulator .tabulator-range-overlay .tabulator-range-cell-active { border: 2px solid #16204a; }
+main .tabulator .tabulator-range-overlay .tabulator-range { border: 2px solid #16204a; background: rgba(22, 32, 74, .06); }
+main .tabulator .tabulator-range-overlay .tabulator-range.tabulator-range-active::after { display: none; }
+main .tabulator .tabulator-range-overlay .tabulator-range-cell-active { border: 2px solid #16204a; }
 /* 打つ欄 */
-.mt-wrap .tabulator .tabulator-row .tabulator-cell.tabulator-editing { padding: 0; border: 0; outline: 2px solid #16204a; outline-offset: -2px; background: #fff; }
-.mt-wrap .tabulator .tabulator-row .tabulator-cell.tabulator-editing input { box-sizing: border-box; width: 100%; height: 100%; padding: 0 10px !important; border: 0; background: none; font: inherit; color: inherit; outline: 0; }
-.mt-wrap .tabulator .tabulator-placeholder .tabulator-placeholder-contents { font-size: .875rem; font-weight: 400; color: var(--color-neutral-solid-gray-600); }
+main .tabulator .tabulator-row .tabulator-cell.tabulator-editing { padding: 0; border: 0; outline: 2px solid #16204a; outline-offset: -2px; background: #fff; }
+main .tabulator .tabulator-row .tabulator-cell.tabulator-editing input { box-sizing: border-box; width: 100%; height: 100%; padding: 0 10px !important; border: 0; background: none; font: inherit; color: inherit; outline: 0; }
+main .tabulator .tabulator-placeholder .tabulator-placeholder-contents { font-size: .875rem; font-weight: 400; color: var(--color-neutral-solid-gray-600); }
 /* プルダウン（表の外に出る） */
 .tabulator-edit-list { max-height: 18rem; margin-top: 2px; padding: 4px; border: 1px solid var(--color-neutral-solid-gray-200); border-radius: 10px; background: #fff; box-shadow: 0 8px 28px rgba(16, 24, 48, .16); font-family: var(--font-family-sans, 'Noto Sans JP', sans-serif); font-size: .8125rem; }
 .tabulator-edit-list .tabulator-edit-list-item { padding: 6px 10px; border-radius: 6px; color: #1a1a1c; }
 .tabulator-edit-list .tabulator-edit-list-item:hover, .tabulator-edit-list .tabulator-edit-list-item.focused { background: #eef1fa; color: #16204a; outline: 0; }
 .tabulator-edit-list .tabulator-edit-list-item.active { background: #16204a; color: #fff; }
 .tabulator-edit-list .tabulator-edit-list-placeholder { padding: 6px 10px; color: #767676; }
-.mt-wrap .tabulator .tabulator-header .tabulator-header-filter input { text-align: left; }
-.mt-wrap .tabulator .tabulator-header .tabulator-col:not([aria-sort="ascending"]):not([aria-sort="descending"]) .tabulator-arrow { opacity: .35; }
+main .tabulator .tabulator-header .tabulator-header-filter input { text-align: left; }
+main .tabulator .tabulator-header .tabulator-col:not([aria-sort="ascending"]):not([aria-sort="descending"]) .tabulator-arrow { opacity: .35; }
+
+/* 共通の一覧（dataTable）も同じ見た目に */
+main .tabulator { background: #16204a; }
+.dt-wrap { overflow: hidden; border: 1px solid var(--color-neutral-solid-gray-200); border-radius: 12px; background: var(--color-neutral-white); }
+.dt-wrap .tabulator { border: 0; font-size: calc(.8125rem * var(--table-zoom, 1)); }
+.dt-wrap:not(.dt-filter-on) .tabulator-header-filter { display: none; }
+main .tabulator .tabulator-row .tabulator-cell.num { font-variant-numeric: tabular-nums; }
+main .tabulator .tabulator-row .tabulator-cell.wrap { white-space: normal; line-height: 1.5; padding-top: 6px; padding-bottom: 6px; }
+main .tabulator .tabulator-row .tabulator-cell .dash { color: var(--color-neutral-solid-gray-300); }
+main .tabulator .tabulator-row .tabulator-cell a { color: #16204a; font-weight: 700; text-decoration: none; }
+main .tabulator .tabulator-row .tabulator-cell a:hover { text-decoration: underline; }
+main .tabulator .tabulator-header .tabulator-col .tabulator-header-popup-button { padding: 0 4px; color: rgba(255, 255, 255, .5); }
+main .tabulator .tabulator-header .tabulator-col .tabulator-header-popup-button:hover { color: #fff; opacity: 1; }
+main .tabulator .tabulator-header .tabulator-calcs-holder { border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: #f4f6fc !important; }
+main .tabulator .tabulator-header .tabulator-calcs-holder .tabulator-row { background: #f4f6fc !important; color: #16204a; font-weight: 700; }
+main .tabulator .tabulator-header .tabulator-calcs-holder .tabulator-row .tabulator-cell { border-right-color: transparent; }
+main .tabulator .tabulator-row.tabulator-group { min-height: 2rem; padding: 0 10px; border: 0; border-bottom: 1px solid var(--color-neutral-solid-gray-200); background: var(--color-neutral-solid-gray-50); font-size: .8125rem; font-weight: 700; line-height: 2rem; color: #16204a; }
+main .tabulator .tabulator-row.tabulator-group small { margin-left: 8px; font-weight: 400; color: var(--color-neutral-solid-gray-600); }
+.dt-bar .dt-tool { height: 1.75rem; padding: 0 12px; border: 1px solid var(--color-neutral-solid-gray-300); border-radius: 7px; background: var(--color-neutral-white); font: inherit; font-size: .75rem; color: var(--color-neutral-solid-gray-800); cursor: pointer; }
+.dt-bar .dt-tool:hover { border-color: #16204a; color: #16204a; }
+.dt-bar .dt-tool.is-on { border-color: #16204a; background: #16204a; color: #fff; }
+.dt-bar .table-tools { display: inline-flex; align-items: center; gap: 8px; }
+/* 見出しのメニュー */
+.tabulator-menu { padding: 4px; border: 1px solid var(--color-neutral-solid-gray-200); border-radius: 10px; background: #fff; box-shadow: 0 8px 28px rgba(16, 24, 48, .16); font-family: var(--font-family-sans, 'Noto Sans JP', sans-serif); font-size: .8125rem; }
+.tabulator-menu .tabulator-menu-item { padding: 6px 12px; border-radius: 6px; color: #1a1a1c; }
+.tabulator-menu .tabulator-menu-item:not(.tabulator-menu-item-disabled):hover { background: #eef1fa; color: #16204a; }

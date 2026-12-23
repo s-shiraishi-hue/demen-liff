@@ -326,7 +326,7 @@
       sorted = ordered.flatMap(([, list]) => list);
     }
     const rowHtml = r => `<tr>${columns.map(c => { const raw = c.html ? c.html(r) : esc(r[c.key] ?? '—'); const body = String(raw).replace(/>—</, '><span class="dash">—</span><').replace(/^—$/, '<span class="dash">—</span>'); return `<td class="${c.num ? 'num' : ''}${c.wrap ? ' wrap' : ''}" ${c.wrap ? '' : `title="${esc(String(body).replace(/<[^>]+>/g, ''))}"`}>${body}</td>`; }).join('')}</tr>`;
-    if (!rows.length) { el.innerHTML = `<p class="empty">${esc(empty)}</p>`; return; }
+    if (!rows.length) { if (el._tab) { try { el._tab.destroy(); } catch { /* もう無い */ } el._tab = null; } el.innerHTML = `<p class="empty">${esc(empty)}</p>`; return; }
     const exportCsv = () => {
       const safe = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return `"${t.replaceAll('"', '""')}"`; };
       const csvCols = groupBy ? [{ key: groupBy.key, label: groupBy.label }, ...columns] : columns.filter(c => !c.noCsv);
@@ -364,6 +364,72 @@
       afterDraw?.();
       return;
     }
+    // PC の表は出来合いの部品（Tabulator）で描く。うまく作れないときだけ、下の自前の表に戻る（2026-12-23）
+    const tabTable = () => {
+      let keepTop = 0, keepLeft = 0;
+      if (el._tab) { try { const h = el._tab.element.querySelector('.tabulator-tableholder'); if (h && h.isConnected) { keepTop = h.scrollTop; keepLeft = h.scrollLeft; } el._tab.destroy(); } catch { /* 前の表がもう無い */ } el._tab = null; }
+      const filterOn = store.get('dtFilter') === '1';
+      const strip = v => String(v ?? '').replace(/<[^>]+>/g, '');
+      const plain = (c, r) => String(c.csv ? c.csv(r) ?? '' : c.html ? strip(c.html(r)) : r[c.key] ?? '');
+      el.innerHTML = `
+        <div class="table-bar dt-bar"><span><span data-dt-count>${rows.length.toLocaleString()}件</span>${barNote ? `<small class="bar-note">${esc(barNote)}</small>` : ''}</span><span class="table-tools"><button type="button" class="dt-tool${filterOn ? ' is-on' : ''}" data-dt-filter aria-pressed="${filterOn}">列でしぼる</button><span class="zoom" role="group" aria-label="表の大きさ"><button type="button" data-zoom="-1" aria-label="表を小さくする" title="表を小さくする">−</button><button type="button" data-zoom="0" class="zoom-v" title="押すと100%に戻す">${tableZoom}%</button><button type="button" data-zoom="1" aria-label="表を大きくする" title="表を大きくする">＋</button></span>${csvName ? '<button type="button" class="dt-tool" data-csv>CSV</button>' : ''}</span></div>
+        <div class="dt-wrap${filterOn ? ' dt-filter-on' : ''}"><div class="dt-table"></div></div>`;
+      const rerender = () => dataTable(el, opts);
+      const movable = columns.filter(x => !x.fixed);
+      const menuOf = c => {
+        const mi = movable.findIndex(x => x.key === c.key), items = [];
+        if (onFilter) items.push({ label: 'この項目で絞り込む', action: () => onFilter(c.key) });
+        if (reorder && !c.fixed && mi > 0) items.push({ label: '← 左へ移す', action: () => reorder(c.key, movable[mi - 1].key) });
+        if (reorder && !c.fixed && mi >= 0 && mi < movable.length - 1) items.push({ label: '→ 右へ移す', action: () => reorder(c.key, movable[mi + 1].key) });
+        if (Object.keys(widths).length) items.push({ label: '全部の列の幅を元に戻す', action: () => { store.set(widthKey, '{}'); rerender(); } });
+        if (onHide && !c.fixed) items.push({ label: 'この項目を隠す', action: () => onHide(c.key) });
+        return items.length ? items : undefined;
+      };
+      const val = (c, r) => (c.sortVal || (x => x[c.key]))(r);
+      const tcols = columns.map((c, i) => ({
+        title: c.label, field: c.key, hozAlign: c.num ? 'right' : 'left', headerHozAlign: c.num ? 'right' : 'left', minWidth: 56,
+        ...(widths[c.key] ? { width: widths[c.key] } : {}),
+        cssClass: `${c.num ? 'num' : ''}${c.wrap ? ' wrap' : ''}`,
+        formatter: cell => { const r = cell.getData(); const raw = c.html ? c.html(r) : esc(r[c.key] ?? '—'); return String(raw).replace(/>—</, '><span class="dash">—</span><').replace(/^—$/, '<span class="dash">—</span>'); },
+        sorter: (a, b, ar, br, column, dir) => { const x = val(c, ar.getData()), y = val(c, br.getData()), last = dir === 'asc' ? 1 : -1; if (x == null || x === '') return (y == null || y === '') ? 0 : last; if (y == null || y === '') return -last; return x > y ? 1 : x < y ? -1 : 0; },
+        headerFilter: 'input', headerFilterPlaceholder: 'しぼる', headerFilterFunc: (head, v, r) => normName(plain(c, r)).includes(normName(head)),
+        headerMenu: menuOf(c),
+        ...(total ? { topCalc: () => i === 0 ? '合計' : (total[c.key] != null ? (total[c.key].html ?? esc(total[c.key])) : ''), topCalcFormatter: cell => cell.getValue() } : {}),
+      }));
+      const box = el.querySelector('.dt-table');
+      const top = el.getBoundingClientRect().top + 44;
+      const t = new Tabulator(box, {
+        data: sorted, columns: tcols, layout: hasWidths ? 'fitData' : 'fitDataFill', placeholder: empty,
+        maxHeight: `${Math.max(320, Math.round(window.innerHeight - Math.max(0, top) - 28))}px`,
+        renderVertical: rows.length > 600 && !afterDraw ? 'virtual' : 'basic',
+        columnDefaults: { headerSortTristate: true, vertAlign: 'middle', resizable: 'header' },
+        ...(col && columns.some(c => c.key === state.key) ? { initialSort: [{ column: state.key, dir: state.dir === 'desc' ? 'desc' : 'asc' }] } : {}),
+        ...(groupBy ? { groupBy: groupBy.key, groupValues: [[...groups.keys()]], groupHeader: (v, n) => `${esc(v)}<small>${n}件</small>` } : {}),
+      });
+      el._tab = t;
+      let built = false;
+      t.on('tableBuilt', () => { built = true; const h = box.querySelector('.tabulator-tableholder'); if (h) { h.scrollTop = keepTop; h.scrollLeft = keepLeft; } afterDraw?.(); });
+      t.on('dataSorted', sorters => { if (!built) return; el._sort = sorters[0] ? { key: sorters[0].field, dir: sorters[0].dir } : {}; });
+      t.on('columnResized', column => { widths[column.getField()] = Math.round(column.getWidth()); store.set(widthKey, JSON.stringify(widths)); });
+      t.on('dataFiltered', (f, list) => { const n = el.querySelector('[data-dt-count]'); if (n) n.textContent = `${list.length.toLocaleString()}件`; });
+      el.querySelectorAll('[data-zoom]').forEach(z => z.addEventListener('click', () => {
+        const dir = Number(z.dataset.zoom);
+        setTableZoom(dir === 0 ? 100 : tableZoom + dir * 5);
+        el.querySelectorAll('.zoom-v').forEach(v => { v.textContent = `${tableZoom}%`; });
+        live.textContent = `表の大きさ ${tableZoom}%`;
+        t.redraw(true);
+      }));
+      el.querySelector('[data-dt-filter]').addEventListener('click', e => {
+        const on = !el.querySelector('.dt-wrap').classList.contains('dt-filter-on');
+        store.set('dtFilter', on ? '1' : '0');
+        el.querySelector('.dt-wrap').classList.toggle('dt-filter-on', on);
+        e.currentTarget.classList.toggle('is-on', on); e.currentTarget.setAttribute('aria-pressed', String(on));
+        if (!on) t.clearHeaderFilter();
+        t.redraw(true);
+      });
+      el.querySelector('[data-csv]')?.addEventListener('click', exportCsv);
+    };
+    if (window.Tabulator && store.get('oldTable') !== '1') { try { tabTable(); return; } catch (e) { console.warn('表の部品で描けませんでした', e); el._tab = null; } }
     const sortName = c => state.key === c.key ? (state.dir === 'desc' ? 'descending' : 'ascending') : '';
     const oldBox = el.querySelector('dads-scroll-shadow');
     const keep = oldBox ? [oldBox.scrollTop, oldBox.scrollLeft] : null;
@@ -3849,6 +3915,7 @@
           <span class="mt-count" id="mt-count" aria-live="polite"></span>
           <span class="mt-note" id="mt-note" aria-live="polite"></span>
           <span class="mt-actions">
+            ${kind === 'vehicles' ? '<sl-button id="mt-gallery" size="small" variant="default" outline>ギャラリー</sl-button>' : ''}
             <sl-button id="mt-undo" size="small" variant="text" hidden>元に戻す</sl-button>
             <sl-button id="mt-reset" size="small" variant="text" hidden>すべて戻す</sl-button>
             <sl-button id="mt-add" size="small" variant="primary">＋ 行を足す</sl-button>
@@ -3858,6 +3925,7 @@
         <div class="mt-wrap"><div id="mt-table"></div></div>`);
       const $ = id => document.getElementById(id);
       const note = t => { $('mt-note').textContent = t; };
+      $('mt-gallery')?.addEventListener('click', () => { store.set('vehicleMode', 'gallery'); route(false); });
       const build = () => msInspect(kind, msRows(kind)).map(r => ({ ...r, _ok: !!checked()[r.key], _flags: r.flags.join('、'), _chg: r.isNew ? '*' : Object.keys(edited()[r.key] || {}).join(',') }));
       const isChanged = (d, k) => d.isNew || (edited()[d.key] && k in edited()[d.key]);
       const setVal = (r, col, v) => {
@@ -3959,7 +4027,7 @@
     },
 
     masterSheet(kind, query) {
-      if (kind === 'customers' && window.Tabulator && !isNarrow()) return views.masterTab(kind, query);
+      if (window.Tabulator && !isNarrow() && store.get('oldTable') !== '1') return views.masterTab(kind, query);
       if (kind === 'vehicles' && (query || {}).old != null && store.get('vehicleMode') !== 'table' && window.Figures3D?.supported()) return views.vehicleGallery();
       const def = MS_DEF[kind];
       const cols = def.cols;
