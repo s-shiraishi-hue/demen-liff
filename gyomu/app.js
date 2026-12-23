@@ -408,7 +408,7 @@
       });
       el._tab = t;
       let built = false;
-      t.on('tableBuilt', () => { built = true; const h = box.querySelector('.tabulator-tableholder'); if (h) { h.scrollTop = keepTop; h.scrollLeft = keepLeft; } afterDraw?.(); });
+      t.on('tableBuilt', () => { if (!box.isConnected) return; built = true; const h = box.querySelector('.tabulator-tableholder'); if (h) { h.scrollTop = keepTop; h.scrollLeft = keepLeft; } afterDraw?.(); });
       t.on('dataSorted', sorters => { if (!built) return; el._sort = sorters[0] ? { key: sorters[0].field, dir: sorters[0].dir } : {}; });
       t.on('columnResized', column => { widths[column.getField()] = Math.round(column.getWidth()); store.set(widthKey, JSON.stringify(widths)); });
       t.on('dataFiltered', (f, list) => { const n = el.querySelector('[data-dt-count]'); if (n) n.textContent = `${list.length.toLocaleString()}件`; });
@@ -3981,8 +3981,8 @@
         clipboard: 'copy', clipboardCopyStyled: false, clipboardCopyRowRange: 'range', clipboardCopyConfig: { columnHeaders: false, rowHeaders: false },
         rowFormatter: row => row.getElement().classList.toggle('is-new', !!row.getData().isNew),
       });
-      table.on('tableBuilt', () => { table.setFilter(pass); chips(); });
-      table.on('dataFiltered', (f, rows) => { $('mt-count').textContent = `${num(rows.length)}件`; });
+      table.on('tableBuilt', () => { if (!$('mt-filter')) return; table.setFilter(pass); chips(); });   // 作っている間に別の画面へ移ったときは何もしない
+      table.on('dataFiltered', (f, rows) => { const n = $('mt-count'); if (n) n.textContent = `${num(rows.length)}件`; });
       table.on('cellEdited', cell => {
         const c = cols.find(x => x.k === cell.getField());
         if (!c) return;
