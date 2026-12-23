@@ -316,5 +316,65 @@
       return snapCache[key];
     } catch (e) { return ''; }
   }
-  window.Figures3D = { supported: () => { try { return !!window.THREE && !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } }, create, snapshot, typeOf };
+  // 車両の詳細用：1台を台の上でゆっくり回す。つかむと左右に回せる（2026-12-23）
+  function spin(stage, name) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.setClearColor(0x000000, 0);
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.append(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa3b5, 1.0));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.85);
+    sun.position.set(5, 9, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 });
+    scene.add(sun);
+    const fig = makeVehicle(typeOf(name), colorOf({ name }));
+    fig.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const b0 = new THREE.Box3().setFromObject(fig), c0 = b0.getCenter(new THREE.Vector3()), size = b0.getSize(new THREE.Vector3());
+    fig.position.x -= c0.x; fig.position.z -= c0.z;
+    const turn = new THREE.Group();
+    turn.add(fig);
+    scene.add(turn);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.ShadowMaterial({ opacity: 0.18 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = b0.min.y;
+    floor.receiveShadow = true;
+    scene.add(floor);
+    const cam = new THREE.PerspectiveCamera(26, 2, 0.1, 100);
+    const dist = Math.max(size.x, size.z) * 1.75 + 1.2;
+    cam.position.set(0, c0.y + dist * 0.3, dist);
+    cam.lookAt(0, c0.y - 0.05, 0);
+    let rot = -0.6, vel = reduced ? 0 : 0.35, drag = false, px = 0, raf = 0, last = 0, dead = false;
+    const resize = () => { const w = stage.clientWidth || 300, h = stage.clientHeight || 180; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (reduced) draw(); };
+    const draw = () => { turn.rotation.y = rot; renderer.render(scene, cam); };
+    const frame = t => {
+      if (dead) return;
+      // 窓が閉じた・中身が入れ替わったら、自分で片づける（close の合図が来ない所があるため）
+      const dg = stage.closest('dialog');
+      if (!el.isConnected || (dg && !dg.open)) { api.destroy(); return; }
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+      if (!drag) rot += vel * dt;
+      draw();
+    };
+    const el = renderer.domElement;
+    const down = e => { drag = true; px = e.clientX; el.setPointerCapture?.(e.pointerId); };
+    const move = e => { if (!drag) return; rot += (e.clientX - px) * 0.012; px = e.clientX; if (reduced) draw(); };
+    const up = () => { drag = false; };
+    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.style.touchAction = 'pan-y'; el.style.cursor = 'grab';
+    const ro = new ResizeObserver(resize);
+    ro.observe(stage);
+    resize();
+    if (reduced) draw(); else raf = requestAnimationFrame(frame);
+    const api = { destroy() { if (dead) return; dead = true; cancelAnimationFrame(raf); ro.disconnect(); scene.traverse(o => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); renderer.dispose(); el.remove(); } };
+    return api;
+  }
+  window.Figures3D = { supported: () => { try { return !!window.THREE && !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } }, create, snapshot, spin, typeOf };
 })();

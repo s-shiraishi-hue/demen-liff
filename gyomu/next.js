@@ -511,6 +511,7 @@ window.AppNext = function (c) {
       <div class="nx-veh-top"><div class="nx-veh-tabs" role="group" aria-label="会社">${[['', '全部'], ['1', '白石'], ['3', '中嶋'], ['5', '山下'], ['p', '協力']].map(([k, l]) => `<button type="button" data-vco="${k}">${l}</button>`).join('')}</div>
         <small class="nx-veh-src" id="nx-veh-src">車両管理を読んでいます…</small><a class="nx-veh-old" href="#/m/vehicles?old=1">模型のギャラリー</a></div>
       <div class="nx-veh-alert" id="nx-veh-alert"></div>
+      <div class="nx-veh-cal" id="nx-veh-cal"></div>
       <div class="nx-veh-grid" id="nx-veh-grid"></div>
       <dialog class="nx-veh-dlg" id="nx-veh-dlg" aria-label="車両の詳細"></dialog></div>`);
     main.classList.add('nx-veh-page');
@@ -535,9 +536,24 @@ window.AppNext = function (c) {
     const draw = () => {
       main.querySelectorAll('[data-vco]').forEach(b => b.classList.toggle('is-on', b.dataset.vco === coTab));
       const list = cars.filter(car => !coTab || car.co === coTab);
-      const all = list.flatMap(car => checks(car).filter(x => x.n != null && x.n <= 30).map(x => ({ car, ...x }))).sort((a, b) => a.n - b.n);
+      // 期限の数え方は自社の車だけ（協力会社の車は下にまとめる）。「協力」を選んだときだけ協力会社の車で数える（2026-12-23 作り直し）
+      const own = list.filter(car => car.co !== 'p'), mine = coTab === 'p' ? list : own;
+      const all = mine.flatMap(car => checks(car).filter(x => x.n != null && x.n <= 30).map(x => ({ car, ...x }))).sort((a, b) => a.n - b.n);
       const over = all.filter(x => x.n < 0), soon = all.filter(x => x.n >= 0);
-      $('#nx-veh-alert').innerHTML = loaded ? (all.length ? `<b class="is-over">期限切れ ${over.length}件</b><b class="is-soon">30日以内 ${soon.length}件</b><span>${all.slice(0, 6).map(x => `<button type="button" data-vcar="${esc(x.car.name)}" class="${x.n < 0 ? 'is-over' : 'is-soon'}">${esc(x.car.name)}：${esc(x.l)} ${esc(say(x.n))}</button>`).join('')}${all.length > 6 ? `<em>ほか ${all.length - 6}件</em>` : ''}</span>` : '<b class="is-ok">期限が近いものはありません</b>') : '';
+      $('#nx-veh-alert').innerHTML = loaded ? (all.length ? `<b class="is-over">期限切れ ${over.length}件</b><b class="is-soon">30日以内 ${soon.length}件</b>` : '<b class="is-ok">期限が近いものはありません</b>') : '';
+      // 期限の暦：切れているもの＋今月から12か月。押すとその車の詳細
+      const cal = $('#nx-veh-cal');
+      if (cal) {
+        if (!loaded) cal.innerHTML = '';
+        else {
+          const items = mine.flatMap(car => checks(car).filter(x => x.n != null).map(x => ({ car, ...x })));
+          const chip = x => `<button type="button" data-vcar="${esc(x.car.name)}" class="t-${tone(x.n)}" title="${esc(x.car.name)}：${esc(x.l)} ${esc(x.iso.replace(/-/g, '/'))}（${esc(say(x.n))}）">${esc(x.l === '任意保険' ? '任意' : x.l)} ${esc(digits(x.car.plate) || x.car.name)}</button>`;
+          const cell = (head, xs, cls) => `<div class="${cls || ''}${xs.length ? '' : ' is-empty'}"><h3>${head}</h3>${xs.slice(0, 4).map(chip).join('')}${xs.length > 4 ? `<em>ほか ${xs.length - 4}件</em>` : ''}</div>`;
+          const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(t0.getFullYear(), t0.getMonth() + i, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; });
+          const overX = items.filter(x => x.n < 0).sort((a, b) => a.n - b.n);
+          cal.innerHTML = (overX.length ? cell('切れ', overX, 'is-over') : '') + months.map((k, i) => cell(`${Number(k.slice(5))}月${i === 0 || k.endsWith('-01') ? `<small>${k.slice(0, 4)}</small>` : ''}`, items.filter(x => x.n >= 0 && x.iso.slice(0, 7) === k).sort((a, b) => a.n - b.n), i === 0 ? 'is-now' : '')).join('');
+        }
+      }
       // 車の形ごとにまとめる（白石さんの見本：「ダンプ・トラック 12台」のように）。絵は模型を斜め前から描いたもの
       // ユニックは分けない（2026-11-26 白石さん）。トラック／軽／バン・乗用車の3つにまとめる
       const F = window.Figures3D, TYPE = { truck: 'トラック', kei: '軽トラ・軽バン', van: 'バン・乗用車' };
@@ -545,35 +561,44 @@ window.AppNext = function (c) {
       const typeOfCar = car => { const tp = F && F.typeOf ? F.typeOf(car.name) : 'flat'; return ['unic', 'flat', 'wcab'].includes(tp) ? 'truck' : ['kei', 'keivan'].includes(tp) ? 'kei' : 'van'; };
       const BADGE = { 1: '白', 3: '中', 5: '山', p: '協' };
       const plateMain = car => { const m = String(car.plate || '').normalize('NFKC').replace(/\s+/g, ' ').match(/(\d{3})\s*(\S)\s*(\d{1,4})\s*$/); return m ? `${m[1]}${m[2]}${m[3]}` : ''; };
+      const sayS = n => n == null ? '未入力' : n < 0 ? `${-n}日切れ` : n === 0 ? '今日まで' : `あと${n}日`;
+      const worstN = car => { const xs = checks(car).filter(x => x.n != null); return xs.length ? Math.min(...xs.map(x => x.n)) : 1e9; };
+      const byUrgent = l => loaded ? [...l].sort((a, b) => worstN(a) - worstN(b)) : l;
       const card = car => {
         // 絵は Blender で作ったもの（covers/veh3d/◯.png）。無いときだけ、ブラウザの模型を描く
         const rawType = F && F.typeOf ? F.typeOf(car.name) : 'flat';
         const img = `covers/veh3d/${rawType}.png`, ld = loaded ? lastDriver(car) : null;
         const worst = loaded ? checks(car).filter(x => x.n != null).sort((a, b) => a.n - b.n)[0] : null, alert = worst && worst.n <= 30;
         const pm = plateMain(car);
-        return `<button type="button" class="nx-vc co-${esc(car.co)}" data-vcar="${esc(car.name)}" aria-label="${esc(car.name)}${alert ? `、${esc(worst.l)} ${esc(say(worst.n))}` : ''}">
-          <span class="nx-vc-img"><img src="${img}" alt="" loading="lazy" data-vname="${esc(car.name)}" onerror="this.onerror=null;var F=window.Figures3D;this.src=F&amp;&amp;F.snapshot?F.snapshot(this.dataset.vname):''">${alert ? `<i class="nx-vc-dot ${worst.n < 0 ? 'is-over' : 'is-soon'}" title="${esc(worst.l)} ${esc(say(worst.n))}"></i>` : ''}<b class="nx-vc-badge">${BADGE[car.co] || '協'}</b></span>
-          <span class="nx-vc-body"><strong>${esc(pm || car.name)}</strong><small>${esc(pm ? car.name : (car.plate || car.owner || ''))}</small>
-            ${loaded ? `<span class="nx-vc-rows">${checks(car).map(x => { const co = x.l === '自賠責' ? car.jibaiCo : x.l === '任意保険' ? car.niniCo : (car.booked ? '予約済み' : ''); return `<span class="t-${tone(x.n)}"><i>${esc(x.l)}</i><b>${x.iso ? esc(x.iso.slice(2).replace(/-/g, '/')) : '—'}</b><em>${esc(say(x.n))}</em>${co ? `<small>${esc(shortIns(co))}</small>` : ''}</span>`; }).join('')}</span>` : ''}
-            ${ld ? `<span class="nx-vc-last">最後に乗った人：${esc(c.familyName ? c.familyName(ld.who) : ld.who)}（${esc(ld.at.slice(5, 10))}）</span>` : ''}</span></button>`;
+        return `<button type="button" class="nx-vc co-${esc(car.co)}${alert ? (worst.n < 0 ? ' is-late' : ' is-near') : ''}" data-vcar="${esc(car.name)}" aria-label="${esc(car.name)}${alert ? `、${esc(worst.l)} ${esc(say(worst.n))}` : ''}">
+          <span class="nx-vc-head"><span class="nx-vc-img"><img src="${img}" alt="" loading="lazy" data-vname="${esc(car.name)}" onerror="this.onerror=null;var F=window.Figures3D;this.src=F&amp;&amp;F.snapshot?F.snapshot(this.dataset.vname):''"></span>
+            <span class="nx-vc-id"><strong><b class="nx-vc-badge">${BADGE[car.co] || '協'}</b>${esc(pm || car.name)}</strong><small>${esc(pm ? car.name : (car.plate || car.owner || ''))}</small>${ld ? `<span class="nx-vc-last">${esc(c.familyName ? c.familyName(ld.who) : ld.who)}（${esc(ld.at.slice(5, 10))}）</span>` : ''}</span></span>
+          ${loaded ? `<span class="nx-vc-rows">${checks(car).map(x => `<span class="t-${tone(x.n)}"><i>${esc(x.l)}</i><em>${esc(sayS(x.n))}</em><b>${x.iso ? esc(x.iso.slice(2).replace(/-/g, '/')) : '—'}</b></span>`).join('')}</span>` : ''}</button>`;
       };
-      const groups = ORDER.map(tp => [tp, list.filter(car => typeOfCar(car) === tp)]).filter(([, l]) => l.length);
-      $('#nx-veh-grid').innerHTML = groups.length ? groups.map(([tp, l]) => `<section class="nx-veh-group"><h2>${esc(TYPE[tp] || tp)}<small>${l.length}台</small></h2><div class="nx-veh-cards">${l.map(card).join('')}</div></section>`).join('') : '<p class="room-empty">車両がありません</p>';
+      const groups = (coTab === 'p' ? [['協力会社', list]] : [...ORDER.map(tp => [TYPE[tp] || tp, own.filter(car => typeOfCar(car) === tp)]), ['協力会社', list.filter(car => car.co === 'p')]]).filter(([, l]) => l.length);
+      $('#nx-veh-grid').innerHTML = groups.length ? groups.map(([nm, l]) => `<section class="nx-veh-group"><h2>${esc(nm)}<small>${l.length}台</small></h2><div class="nx-veh-cards">${byUrgent(l).map(card).join('')}</div></section>`).join('') : '<p class="room-empty">車両がありません</p>';
     };
+    let spin = null;
     const showCar = name => {
       const car = cars.find(x => x.name === name); if (!car) return;
       const dlg = $('#nx-veh-dlg'), ld = lastDriver(car);
       const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v ? esc(v) : '<span class="muted">—</span>'}</dd></div>`;
       dlg.innerHTML = `<header><h2>${esc(car.name)}</h2><button type="button" data-close aria-label="閉じる">×</button></header>
+        <div class="nx-vd-3d" id="nx-vd-3d"></div>
         <div class="nx-vd-checks">${checks(car).map(x => `<div class="t-${tone(x.n)}"><span>${esc(x.l)}</span><b>${esc(say(x.n))}</b><small>${x.iso ? esc(x.iso.replace(/-/g, '/')) : ''}</small></div>`).join('')}</div>
         <dl>${row('ナンバー', car.plate)}${row('所有者', car.owner)}${row('安全運転管理者', car.manager)}${row('形式', car.model)}${row('車検の満期', car.shaken ? car.shaken.replace(/-/g, '/') : '')}${row('自賠責', [car.jibaiCo, car.jibaiNo && `証券 ${car.jibaiNo}`, car.jibaiFrom && car.jibai && `${car.jibaiFrom.replace(/-/g, '/')}〜${car.jibai.replace(/-/g, '/')}`].filter(Boolean).join('　'))}${row('任意保険', [car.niniCo, car.niniNo && `証券 ${car.niniNo}`, car.niniFrom && car.nini && `${car.niniFrom.replace(/-/g, '/')}〜${car.nini.replace(/-/g, '/')}`].filter(Boolean).join('　'))}${row('搭乗者（万円）', car.rider)}${row('対人／対物', car.cover)}${row('運転できる免許', car.license)}${row('最後に乗った人', ld ? `${ld.who}（${ld.at}）` : '')}${row('車検の予約', car.booked ? '済み' : '')}</dl>
         <p class="nx-vd-note">車両管理のスプレッドシートを読んでいます。直すときはスプレッドシートで（この画面は読むだけ）</p>`;
       dlg.showModal();
+      // 立体の車：勝手にゆっくり回る。つかんで回せる。閉じたら片づける
+      if (spin) { spin.destroy(); spin = null; }
+      const F3 = window.Figures3D, st = $('#nx-vd-3d');
+      if (st && F3 && F3.spin && F3.supported()) spin = F3.spin(st, car.name); else if (st) st.hidden = true;
     };
+    $('#nx-veh-dlg').addEventListener('close', () => { if (spin) { spin.destroy(); spin = null; } });
     main.querySelector('.nx-veh').addEventListener('click', e => {
       const t = e.target.closest('[data-vco]'); if (t) { coTab = t.dataset.vco; store.set('vehCo', coTab); draw(); return; }
       const c2 = e.target.closest('[data-vcar]'); if (c2) { showCar(c2.dataset.vcar); return; }
-      if (e.target.closest('[data-close]') || e.target.id === 'nx-veh-dlg') $('#nx-veh-dlg').close();
+      if (e.target.closest('[data-close]') || e.target.id === 'nx-veh-dlg') { $('#nx-veh-dlg').close(); if (spin) { spin.destroy(); spin = null; } }
     });
     draw();
     Promise.resolve(sbMcp()).catch(() => null).then(async mcp => {

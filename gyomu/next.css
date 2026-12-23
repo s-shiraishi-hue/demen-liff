@@ -700,6 +700,42 @@ b.is-ok { background: color-mix(in srgb, #1d8a57 14%, transparent); color: #1d8a
 .nx-vc-rows b { font-family: var(--h-num); font-size: .875rem; font-weight: 600; }
 .nx-vc-rows em { justify-self: end; font-style: normal; font-weight: 700; }
 .nx-vc-rows small { grid-column: 2 / -1; font-size: .6875rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 車両：作り直し（2026-12-23）。上に期限の暦、カードは横長に詰める、詳細に回せる立体 */
+.nx-veh-alert { margin-bottom: 10px; }
+.nx-veh-cal { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.75rem, 1fr); gap: 4px; padding-bottom: 4px; margin-bottom: 20px; overflow-x: auto; }
+.nx-veh-cal:empty { display: none; }
+.nx-veh-cal > div { display: grid; align-content: start; gap: 3px; min-height: 5.25rem; padding: 6px 6px 8px; border-radius: 10px; background: var(--color-neutral-solid-gray-50, #f4f5f7); }
+.nx-veh-cal > div.is-now { box-shadow: inset 0 2px 0 #ffd43d; }
+.nx-veh-cal > div.is-over { background: color-mix(in srgb, #e5484d 8%, transparent); }
+.nx-veh-cal > div.is-empty h3 { opacity: .45; }
+.nx-veh-cal h3 { display: flex; align-items: baseline; gap: 4px; margin: 0 2px 2px; font-size: .8125rem; font-weight: 700; }
+.nx-veh-cal h3 small { font-size: .625rem; font-weight: 400; opacity: .7; }
+.nx-veh-cal button { padding: 2px 6px; border: 0; border-radius: 6px; font: inherit; font-size: .6875rem; font-weight: 700; line-height: 1.45; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.nx-veh-cal button.t-ok { background: var(--color-neutral-white); color: inherit; font-weight: 400; box-shadow: inset 0 0 0 1px var(--color-neutral-solid-gray-200); }
+.nx-veh-cal button:hover { filter: brightness(.95); }
+.nx-veh-cal em { margin: 0 2px; font-size: .625rem; font-style: normal; color: var(--color-neutral-solid-gray-600); }
+.nx-veh-grid { gap: 20px; }
+.nx-veh-cards { grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr)); gap: 10px; }
+.nx-vc { grid-template-rows: auto auto; gap: 8px; padding: 10px 12px 12px; border-radius: 12px; }
+.nx-vc.is-late { box-shadow: inset 3px 0 0 #d92d34, 0 1px 2px rgba(8, 14, 38, .06); }
+.nx-vc.is-near { box-shadow: inset 3px 0 0 #f2b600, 0 1px 2px rgba(8, 14, 38, .06); }
+.nx-vc-head { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 10px; }
+.nx-vc-img { aspect-ratio: 4 / 3; border-radius: 8px; }
+.nx-vc-img img { padding: 2px; }
+.nx-vc-id { display: grid; gap: 1px; min-width: 0; }
+.nx-vc-id strong { display: flex; align-items: center; gap: 6px; font-size: 1.125rem; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+.nx-vc-id small { font-size: .75rem; color: var(--color-neutral-solid-gray-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nx-vc-badge { position: static; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 5px; font-size: .6875rem; font-weight: 700; }
+.nx-vc-last { margin: 0; font-size: .6875rem; }
+.nx-vc-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.nx-vc-rows > span { grid-template-columns: none; gap: 0; padding: 5px 8px 6px; white-space: nowrap; }
+.nx-vc-rows i { font-size: .6875rem; font-weight: 400; opacity: .85; }
+.nx-vc-rows em { justify-self: start; font-size: .875rem; line-height: 1.35; }
+.nx-vc-rows b { font-size: .6875rem; font-weight: 400; opacity: .8; }
+.nx-vd-3d { height: 11rem; background: radial-gradient(ellipse 55% 18% at 50% 84%, rgba(20, 30, 60, .12), transparent 70%), linear-gradient(180deg, #ffffff 0%, #eef1f6 100%); }
+.nx-vd-3d canvas { display: block; width: 100%; height: 100%; }
+.nx-veh-dlg header h2 { color: #fff; }
+.nx-veh-cal > div { min-height: 4.5rem; }
 
 /* ===== テーブル／ボードの切り替え（2026-11-26 白石さん「もっとこだわって」）：白い札がすべって動く ===== */
 main.compact .view-tabs .dads-tab__list { position: relative; display: inline-grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 !important; padding: 3px !important; border-radius: 12px !important; background: var(--color-neutral-solid-gray-100) !important; box-shadow: inset 0 0 0 1px rgba(16, 24, 48, .06); --n: 2; }
